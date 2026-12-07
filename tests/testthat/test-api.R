@@ -136,3 +136,49 @@ test_that("wc_get_download parses archive, cleans up, leaves options intact", {
   expect_true(all(c("histos", "haulout", "timelines") %in% names(out)))
   expect_equal(nrow(out$haulout), 2)
 })
+
+test_that("wc_get_locations builds params and parses argos + fastloc XML", {
+  # Example from the Portal API whitepaper (malformed </time_error> fixed)
+  xml <- '<?xml version="1.0"?><data version="1.0">
+  <argos><location><date>1408050495</date><latitude>48.2278</latitude>
+    <longitude>-118.4789</longitude><location_class>A</location_class>
+    <error_radius>8680</error_radius><error_semi_major_axis>38264</error_semi_major_axis>
+    <error_semi_minor_axis>1969</error_semi_minor_axis>
+    <error_ellipse_orientation>88</error_ellipse_orientation></location></argos>
+  <fastloc><location><date>1325441806</date><latitude>50.32718658</latitude>
+    <longitude>-109.89632416</longitude><residual>16.9</residual>
+    <time_error>0.2</time_error><satellites>5</satellites>
+    <bad_satellites>0</bad_satellites></location></fastloc></data>'
+  seen <- NULL
+  local_mocked_bindings(wc_http_post = function(params, ...) {
+    seen <<- params
+    fake_response(200, charToRaw(xml))
+  })
+  out <- wc_get_locations("abc", start = as.POSIXct("2014-01-01", tz = "UTC"),
+                          wc.key = "k", wc.secret = "s")
+  expect_equal(seen, "action=get_locations&id=abc&start_date=1388534400")
+  expect_equal(out$source, c("fastloc", "argos"))
+  expect_equal(attr(out$date_time, "tzone"), "UTC")
+  expect_equal(out$error_radius, c(NA, 8680))
+  expect_equal(out$satellites, c(5, NA))
+  expect_equal(out$location_class, c(NA, "A"))
+})
+
+test_that("wc_get_download: gpe3 flag and owner deprecation", {
+  seen <- NULL
+  local_mocked_bindings(wc_request = function(params, ...) {
+    seen <<- params
+    stop("stop-here")
+  })
+  expect_error(wc_get_download("abc", "k", "s", gpe3 = TRUE), "stop-here")
+  expect_equal(seen, "action=download_deployment&id=abc&flags=gpe3")
+  lifecycle::expect_deprecated(
+    try(wc_get_download("abc", "k", "s", owner = "me"), silent = TRUE)
+  )
+})
+
+test_that("to_lower is deprecated on readers", {
+  lifecycle::expect_deprecated(
+    read_behav(test_path("fixtures", "66977-Behavior.csv"), to_lower = TRUE)
+  )
+})

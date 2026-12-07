@@ -28,8 +28,11 @@
 #' @param id a single data portal unique deployment identifier
 #' @inheritParams wc_post
 #' @param tidy whether to tidy the histogram data streams
-#' @param owner reserved for future use; currently ignored
+#' @param owner `r lifecycle::badge("deprecated")` never had an effect; ignored
+#'   with a warning. To filter deployments by owner use
+#'   `wc_post(params = "action=get_deployments&owner_id=...")`.
 #' @param max_tries maximum download attempts for a corrupt archive
+#' @param gpe3 if `TRUE`, include the default GPE3 run (`flags=gpe3`)
 #'
 #' @return a named list of data frames
 #' @examples
@@ -44,11 +47,16 @@ wc_get_download <- function(id,
                           keyfile = NULL,
                           tidy = TRUE,
                           owner = NULL,
-                          max_tries = 3) {
+                          max_tries = 3,
+                          gpe3 = FALSE) {
+  if (!is.null(owner)) {
+    lifecycle::deprecate_warn("0.3.0", "wc_get_download(owner)",
+                              details = "The argument never had an effect.")
+  }
   keys <- wc_keys(wc.key, wc.secret, keyfile)
   tmp <- withr::local_tempdir(pattern = "wcUtils-")
   zip_file <- wc_download_zip(id, keys, file.path(tmp, "download.zip"),
-                              max_tries = max_tries)
+                              max_tries = max_tries, gpe3 = gpe3)
   exdir <- file.path(tmp, "extract")
   utils::unzip(zip_file, exdir = exdir)
   parse_deployment_dir(exdir, tidy = tidy)

@@ -4,12 +4,12 @@
 \alias{read_behav}
 \title{Parse a *-Behavior.csv file into a proper data.frame}
 \usage{
-read_behav(behav_file, to_lower = TRUE, fix_csv = FALSE)
+read_behav(behav_file, to_lower = lifecycle::deprecated(), fix_csv = FALSE)
 }
 \arguments{
 \item{behav_file}{file path or file connection to a *-Behavior.csv file}
 
-\item{to_lower}{unused; retained for backward compatibility. Column names are always snake_case.}
+\item{to_lower}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} column names are always snake_case.}
 
 \item{fix_csv}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} no longer supported; ignored with a warning.}
 }

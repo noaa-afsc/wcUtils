@@ -4,12 +4,17 @@
 \alias{read_histos}
 \title{Parse a *-Histos.csv files into a proper data.frame}
 \usage{
-read_histos(histo_file, to_lower = TRUE, dt_fmt = wc_dt_fmt, fix_csv = FALSE)
+read_histos(
+  histo_file,
+  to_lower = lifecycle::deprecated(),
+  dt_fmt = wc_dt_fmt,
+  fix_csv = FALSE
+)
 }
 \arguments{
 \item{histo_file}{file path or file connection to a *-Histos.csv file}
 
-\item{to_lower}{unused; retained for backward compatibility. Column names are always snake_case.}
+\item{to_lower}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} column names are always snake_case.}
 
 \item{dt_fmt}{format for the Date column}
 

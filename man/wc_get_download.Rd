@@ -11,7 +11,8 @@ wc_get_download(
   keyfile = NULL,
   tidy = TRUE,
   owner = NULL,
-  max_tries = 3
+  max_tries = 3,
+  gpe3 = FALSE
 )
 }
 \arguments{
@@ -26,9 +27,13 @@ takes precedence over \code{wc.key}/\code{wc.secret}}
 
 \item{tidy}{whether to tidy the histogram data streams}
 
-\item{owner}{reserved for future use; currently ignored}
+\item{owner}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} never had an effect; ignored
+with a warning. To filter deployments by owner use
+\code{wc_post(params = "action=get_deployments&owner_id=...")}.}
 
 \item{max_tries}{maximum download attempts for a corrupt archive}
+
+\item{gpe3}{if \code{TRUE}, include the default GPE3 run (\code{flags=gpe3})}
 }
 \value{
 a named list of data frames

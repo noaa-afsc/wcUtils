@@ -1,13 +1,17 @@
 #' Parse a *-FastGPS.csv files into a proper data.frame
 #'
 #' @param gps_file file path or file connection to a *-FastGPS.csv file
-#' @param to_lower unused; retained for backward compatibility. Column names are always snake_case.
+#' @param to_lower `r lifecycle::badge("deprecated")` column names are always snake_case.
 #' @param fix_csv `r lifecycle::badge("deprecated")` no longer supported; ignored with a warning.
 #'
 #' @return a tibble sorted by `deployid` and time (UTC)
 #' @export
-read_fastgps <- function(gps_file,to_lower = TRUE, fix_csv = FALSE) {
+read_fastgps <- function(gps_file,to_lower = lifecycle::deprecated(), fix_csv = FALSE) {
   check_fix_csv(fix_csv)
+  if (lifecycle::is_present(to_lower)) {
+    lifecycle::deprecate_warn("0.3.0", "read_fastgps(to_lower)",
+                              details = "Column names are always snake_case.")
+  }
   
   col_types <- readr::cols_only(
     Name = readr::col_character(),

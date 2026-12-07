@@ -1,7 +1,7 @@
 #' Parse a *-Histos.csv files into a proper data.frame
 #'
 #' @param histo_file file path or file connection to a *-Histos.csv file
-#' @param to_lower unused; retained for backward compatibility. Column names are always snake_case.
+#' @param to_lower `r lifecycle::badge("deprecated")` column names are always snake_case.
 #' @param dt_fmt format for the Date column
 #' @param fix_csv `r lifecycle::badge("deprecated")` no longer supported; ignored with a warning.
 #'
@@ -9,11 +9,15 @@
 #' @export
 read_histos <- function(
   histo_file,
-  to_lower = TRUE,
+  to_lower = lifecycle::deprecated(),
   dt_fmt = wc_dt_fmt,
   fix_csv = FALSE
 ) {
   check_fix_csv(fix_csv)
+  if (lifecycle::is_present(to_lower)) {
+    lifecycle::deprecate_warn("0.3.0", "read_histos(to_lower)",
+                              details = "Column names are always snake_case.")
+  }
 
   col_types <- do.call(readr::cols, c(
     list(

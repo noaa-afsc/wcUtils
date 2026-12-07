@@ -95,9 +95,11 @@ wc_download_zip <- function(
   keys,
   dest,
   max_tries = 3,
+  gpe3 = FALSE,
   call = rlang::caller_env()
 ) {
   params <- paste0("action=download_deployment&id=", id)
+  if (isTRUE(gpe3)) params <- paste0(params, "&flags=gpe3")
   for (i in seq_len(max_tries)) {
     wc_request(params, keys, path = dest, call = call)
     ok <- tryCatch(
