@@ -13,7 +13,6 @@ read_series_range(range_file)
 a tibble with \code{start}/\code{end} (UTC) sorted by \code{deployid} and \code{start}
 }
 \description{
-Companion to \verb{*-Series.csv}: minimum/maximum depth and temperature and
-summarized activity per period. Values come from higher-rate sampling and
-may not appear in the Series file.
+Minimum/maximum depth and temperature and summarized activity per
+period, from higher-rate sampling than transmitted time series.
 }

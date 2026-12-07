@@ -75,27 +75,6 @@ read_status <- function(status_file) {
   )
 }
 
-#' Parse a *-DDN.csv (Dry/Deep/Neither) file
-#'
-#' Each row classifies one hour as dry, deep, or neither, using definitions set
-#' when the tag was configured. `code` is converted to a factor `disposition`
-#' using the documented coding: 0 = dry, 1 = deep, 2 = neither.
-#'
-#' @param ddn_file path to a `*-DDN.csv` file
-#' @return a tibble with `date_time` (start of the hour, UTC), `code`
-#'   (integer), and `disposition` (factor: dry, deep, neither)
-#' @export
-read_ddn <- function(ddn_file) {
-  df <- read_wc_generic(ddn_file, "date", NULL) |>
-    dplyr::rename(date_time = "date")
-  df$code <- as.integer(df$code)
-  df$disposition <- factor(
-    c("dry", "deep", "neither")[df$code + 1L],
-    levels = c("dry", "deep", "neither")
-  )
-  finalize_reader(df, "date_time")
-}
-
 #' Parse a *-MinMaxDepth.csv file
 #'
 #' Minimum and maximum depth per summary period, with accuracy (m) and the
@@ -110,32 +89,10 @@ read_minmaxdepth <- function(minmax_file) {
     finalize_reader("date_time")
 }
 
-#' Parse a *-Series.csv (time-series depth/temperature) file
-#'
-#' `Day` and `Time` are combined into `date_time` (UTC). `d_range` and
-#' `a_range` give the +/- range of the depth and activity values.
-#'
-#' @param series_file path to a `*-Series.csv` file
-#' @return a tibble sorted by `deployid` and `date_time`
-#' @export
-read_series <- function(series_file) {
-  df <- read_wc_generic(series_file)
-  df$date_time <- lubridate::parse_date_time(
-    paste(df$day, df$time),
-    c("dbY HMS", "dmY HMS"),
-    tz = "UTC",
-    quiet = TRUE
-  )
-  df <- dplyr::relocate(df, "date_time", .after = "time") |>
-    dplyr::select(-"day", -"time")
-  finalize_reader(df, "date_time")
-}
-
 #' Parse a *-SeriesRange.csv file
 #'
-#' Companion to `*-Series.csv`: minimum/maximum depth and temperature and
-#' summarized activity per period. Values come from higher-rate sampling and
-#' may not appear in the Series file.
+#' Minimum/maximum depth and temperature and summarized activity per
+#' period, from higher-rate sampling than transmitted time series.
 #'
 #' @param range_file path to a `*-SeriesRange.csv` file
 #' @return a tibble with `start`/`end` (UTC) sorted by `deployid` and `start`

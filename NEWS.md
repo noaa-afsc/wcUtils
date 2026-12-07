@@ -30,8 +30,8 @@
 
 ## New features
 
-* New readers: `read_status()`, `read_ddn()`, `read_minmaxdepth()`,
-  `read_series()`, `read_series_range()`, `read_sst()`. All are wired into
+* New readers: `read_status()`, `read_minmaxdepth()`, `read_series_range()`,
+  `read_sst()`. All are wired into
   `wc_get_download()`.
 * `wc_get_locations()` wraps the API `get_locations` action.
 * `wc_get_download(gpe3 = TRUE)` requests the default GPE3 run, and `tidy` can

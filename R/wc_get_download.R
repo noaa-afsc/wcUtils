@@ -22,9 +22,7 @@
 #' | `histos` | `*-Histos.csv` | [read_histos()] |
 #' | `messages` | `*-All.csv` | [read_allmsg()] |
 #' | `status` | `*-Status.csv` | [read_status()] |
-#' | `ddn` | `*-DDN.csv` | [read_ddn()] |
 #' | `minmaxdepth` | `*-MinMaxDepth.csv` | [read_minmaxdepth()] |
-#' | `series` | `*-Series.csv` | [read_series()] |
 #' | `series_range` | `*-SeriesRange.csv` | [read_series_range()] |
 #' | `sst` | `*-SST.csv` | [read_sst()] |
 #'
@@ -106,9 +104,7 @@ classify_wc_file <- function(files) {
     histos = pick(suffix("Histos")),
     messages = pick(suffix("All")),
     status = pick(suffix("Status")),
-    ddn = pick(suffix("DDN")),
     minmaxdepth = pick(suffix("MinMaxDepth")),
-    series = pick(suffix("Series")),
     series_range = pick(suffix("SeriesRange")),
     sst = pick(suffix("SST"))
   )
@@ -152,7 +148,7 @@ wc_readers <- function() {
     fastgps_raw = read_fastgps, fastgps = read_fastgps,
     behavior = read_behav, ecdf = read_ecdf, pdt = read_pdt,
     haulout = read_haulout, histos = read_histos, messages = read_allmsg,
-    status = read_status, ddn = read_ddn, minmaxdepth = read_minmaxdepth,
-    series = read_series, series_range = read_series_range, sst = read_sst
+    status = read_status, minmaxdepth = read_minmaxdepth,
+    series_range = read_series_range, sst = read_sst
   )
 }

@@ -21,7 +21,7 @@ test_that("classify_wc_file handles hyphenated DeployIDs and run numbers", {
   expect_equal(out$histos, f[7])
   expect_equal(out$messages, f[8])
   expect_equal(out$series_range, f[9])
-  expect_equal(out$series, f[10])
+  expect_false("series" %in% names(out))
   expect_false("rtc" %in% names(out))
 })
 
