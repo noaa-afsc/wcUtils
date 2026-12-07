@@ -54,3 +54,23 @@ test_that("all-empty columns are read as numeric NA (SPOT6 MinMaxDepth artifact)
   expect_true(all(is.na(m$max_depth)))
   expect_equal(attr(m$date_time, "tzone"), "UTC")
 })
+
+# PL2024_1010_22U3198 (PTT 264709): SPLASH on a different seal
+test_that("read_ecdf on a second SPLASH deployment: monotone ECDFs ending at 1", {
+  e <- read_ecdf(test_path("fixtures", "264709-ECDHistos.csv"))
+  expect_true(all(e$ecdf_status %in% c("ok", "no_wet_time")))
+  for (x in e$full_ecdf[e$ecdf_status == "ok"]) {
+    expect_false(is.unsorted(x$depth_break))
+    expect_false(is.unsorted(x$ecd_prop))
+    expect_equal(tail(x$ecd_prop, 1), 1)
+  }
+  expect_true(all(e$percent_dry[e$ecdf_status == "no_wet_time"] == 100))
+})
+
+test_that("X-Locations keeps FastGPS fractional seconds and Argos types", {
+  l <- read_locs(test_path("fixtures", "PL2024_1010_22U3198-264709-1-Locations.csv"))
+  expect_true(all(c("Argos", "FastGPS") %in% l$type))
+  expect_false(anyNA(l$date_time))
+  expect_equal(as.character(unique(l$satellite_system[l$type == "Argos"])), "Argos")
+  expect_true(all(is.na(l$satellite_system[l$type == "FastGPS"])))
+})
