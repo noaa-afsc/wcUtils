@@ -10,7 +10,7 @@
 #'
 #' @param haulout_file file path to a `*-HaulOut.csv` file
 #'
-#' @return a data frame with columns `deployid`, `ptt`, `instr`, `id`,
+#' @return a tibble with columns `deployid`, `ptt`, `instr`, `id`,
 #'   `start`, `end`, `duration_min_minutes`, `duration_max_minutes`, sorted by
 #'   `deployid` and `start`
 #' @export
@@ -40,6 +40,5 @@ read_haulout <- function(haulout_file) {
       dplyr::across(dplyr::any_of(c("duration_min_minutes",
                                     "duration_max_minutes")), as.numeric)
     ) |>
-    dplyr::arrange(.data$deployid, .data$start) |>
-    as.data.frame()
+    finalize_reader("start")
 }

@@ -16,7 +16,7 @@ read_histos(histo_file, to_lower = TRUE, dt_fmt = wc_dt_fmt, fix_csv = FALSE)
 \item{fix_csv}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} no longer supported; ignored with a warning.}
 }
 \value{
-a list of two data frames
+a list with \code{histos} (tibble) and \code{limits} (the *LIMITS rows)
 }
 \description{
 Parse a *-Histos.csv files into a proper data.frame

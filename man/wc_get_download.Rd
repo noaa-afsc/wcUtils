@@ -45,8 +45,9 @@ and parses the recognised data streams. Elements are only present when the
 corresponding file exists in the archive:\tabular{lll}{
    element \tab source file \tab parser \cr
    \code{locations} \tab \verb{*-Locations.csv} \tab \code{\link[=read_locs]{read_locs()}} \cr
-   \code{fastgps} \tab \verb{*-<n>-FastGPS.csv} \tab \code{\link[=read_fastgps]{read_fastgps()}} \cr
-   \code{all_locations} \tab \verb{*-<n>-Locations.csv} \tab \code{\link[=read_locs]{read_locs()}} \cr
+   \code{fastgps_raw} \tab \verb{*-FastGPS.csv} (raw snapshots) \tab \code{\link[=read_fastgps]{read_fastgps()}} \cr
+   \code{fastgps} \tab \verb{*-<n>-FastGPS.csv} (highest GPS Solver run) \tab \code{\link[=read_fastgps]{read_fastgps()}} \cr
+   \code{all_locations} \tab \verb{*-<n>-Locations.csv} (highest run) \tab \code{\link[=read_locs]{read_locs()}} \cr
    \code{behavior} \tab \verb{*-Behavior.csv} \tab \code{\link[=read_behav]{read_behav()}} \cr
    \code{ecdf} \tab \verb{*-ECDHistos.csv} \tab \code{\link[=read_ecdf]{read_ecdf()}} \cr
    \code{pdt} \tab \verb{*-PDTs.csv} \tab \code{\link[=read_pdt]{read_pdt()}} \cr

@@ -4,7 +4,7 @@
 #' @param to_lower unused; retained for backward compatibility. Column names are always snake_case.
 #' @param fix_csv `r lifecycle::badge("deprecated")` no longer supported; ignored with a warning.
 #'
-#' @return a data frame
+#' @return a tibble sorted by `deployid` and time (UTC)
 #' @export
 read_fastgps <- function(gps_file,to_lower = TRUE, fix_csv = FALSE) {
   check_fix_csv(fix_csv)
@@ -45,9 +45,7 @@ read_fastgps <- function(gps_file,to_lower = TRUE, fix_csv = FALSE) {
   gps_df <- gps_df |>
     dplyr::mutate(date_time = lubridate::parse_date_time(paste(day,time),"dbYHMS",tz = "UTC")) |>
     dplyr::select(-day,-time) |>
-    dplyr::group_by(deployid) |>
-    dplyr::arrange(deployid,date_time) |>
-    data.frame()
+    finalize_reader("date_time")
   
   return(gps_df)
 }

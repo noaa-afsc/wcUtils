@@ -4,7 +4,7 @@
 #' @param to_lower unused; retained for backward compatibility. Column names are always snake_case.
 #' @param fix_csv `r lifecycle::badge("deprecated")` no longer supported; ignored with a warning.
 #'
-#' @return a data frame
+#' @return a tibble sorted by `deployid` and `msg_date` (UTC). `satellite_system` is "Argos" or "Kineis" (from `Loc. type`; the Portal mixes both after Kineis import).
 #' @export
 read_allmsg <- function(allmsg_file,to_lower = TRUE, fix_csv = FALSE) {
   check_fix_csv(fix_csv)
@@ -44,15 +44,14 @@ read_allmsg <- function(allmsg_file,to_lower = TRUE, fix_csv = FALSE) {
     `SENSOR #32` = readr::col_character()
   )
   
-  allmsg_df <- readr::read_csv(allmsg_file, col_types = col_types) |>
+  allmsg_df <- readr::read_csv(allmsg_file, col_types = col_types, progress = FALSE) |>
     janitor::clean_names() |>
     dplyr::rename(deployid = deploy_id)
   
   allmsg_df <- allmsg_df |>
     dplyr::rename(ptt = platform_id_no) |>
-    dplyr::group_by(deployid) |>
-    dplyr::arrange(deployid,msg_date) |>
-    data.frame()
+    dplyr::mutate(satellite_system = satellite_system(.data$loc_type)) |>
+    finalize_reader("msg_date")
   
   return(allmsg_df)
   

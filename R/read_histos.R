@@ -5,7 +5,7 @@
 #' @param dt_fmt format for the Date column
 #' @param fix_csv `r lifecycle::badge("deprecated")` no longer supported; ignored with a warning.
 #'
-#' @return a list of two data frames
+#' @return a list with `histos` (tibble) and `limits` (the *LIMITS rows)
 #' @export
 read_histos <- function(
   histo_file,
@@ -36,7 +36,7 @@ read_histos <- function(
     rep_col_spec("Bin%d", 1:72, readr::col_character())
   ))
 
-  histos_df <- readr::read_csv(histo_file, col_types = col_types) |>
+  histos_df <- readr::read_csv(histo_file, col_types = col_types, progress = FALSE) |>
     janitor::clean_names() |>
     dplyr::rename(deployid = deploy_id)
 
@@ -52,9 +52,8 @@ read_histos <- function(
 
   histos_df <- histos_df |>
     dplyr::filter(!grepl("LIMITS", hist_type)) |>
-    # should update this to dplyr::across() once 1.0 is released
     dplyr::mutate(dplyr::across(dplyr::starts_with("bin"), as.numeric)) |>
-    data.frame()
+    finalize_reader("date")
 
   return(list(histos = histos_df, limits = histo_limits))
 }

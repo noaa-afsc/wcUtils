@@ -14,7 +14,7 @@ read_allmsg(allmsg_file, to_lower = TRUE, fix_csv = FALSE)
 \item{fix_csv}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} no longer supported; ignored with a warning.}
 }
 \value{
-a data frame
+a tibble sorted by \code{deployid} and \code{msg_date} (UTC). \code{satellite_system} is "Argos" or "Kineis" (from \verb{Loc. type}; the Portal mixes both after Kineis import).
 }
 \description{
 Parse a *-All.csv file into a proper data.frame

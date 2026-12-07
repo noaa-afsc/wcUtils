@@ -14,7 +14,7 @@ read_behav(behav_file, to_lower = TRUE, fix_csv = FALSE)
 \item{fix_csv}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} no longer supported; ignored with a warning.}
 }
 \value{
-a data frame
+a tibble sorted by \code{deployid} and time (UTC)
 }
 \description{
 Parse a *-Behavior.csv file into a proper data.frame

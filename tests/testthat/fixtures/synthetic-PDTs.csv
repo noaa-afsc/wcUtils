@@ -1,3 +1,3 @@
-DeployID,Ptt,DepthSensor,Source,Instr,Date,Depth1,MinTemp1,MaxTemp1,Depth2,MinTemp2,MaxTemp2,Depth3,MinTemp3,MaxTemp3
-SYN01,100001,0.5,Transmission,SPLASH10,00:00:00 01-Jan-2020,0,10.2,11.0,50,8.1,8.4,,,
-SYN01,100001,0.5,Transmission,SPLASH10,00:00:00 02-Jan-2020,0,10.0,10.8,40,8.3,8.6,120,4.1,4.3
+DeployID,Ptt,DepthSensor,Source,Instr,Date,Duration,Partial,Depth1,Depth1Error,MinTemp1,MaxTemp1,Discont1,Depth2,Depth2Error,MinTemp2,MaxTemp2,Discont2,Depth3,Depth3Error,MinTemp3,MaxTemp3,Discont3
+SYN01,100001,0.5,Transmission,SPLASH10,00:00:00 01-Jan-2020,30,1,0,0.5,10.2,11.0,0,50,4,8.1,8.4,1,,,,,
+SYN01,100001,0.5,Transmission,SPLASH10,00:00:00 02-Jan-2020,45,,0,0.5,10.0,10.8,0,40,4,8.3,8.6,0,120,8,4.1,4.3,0

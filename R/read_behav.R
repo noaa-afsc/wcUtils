@@ -4,7 +4,7 @@
 #' @param to_lower unused; retained for backward compatibility. Column names are always snake_case.
 #' @param fix_csv `r lifecycle::badge("deprecated")` no longer supported; ignored with a warning.
 #'
-#' @return a data frame
+#' @return a tibble sorted by `deployid` and time (UTC)
 #' @export
 read_behav <- function(behav_file,to_lower = TRUE, fix_csv = FALSE) {
   check_fix_csv(fix_csv)
@@ -29,14 +29,11 @@ read_behav <- function(behav_file,to_lower = TRUE, fix_csv = FALSE) {
     Deep = readr::col_integer()
   )
   
-  behav_df <- readr::read_csv(behav_file,col_types = col_types) |>
+  behav_df <- readr::read_csv(behav_file, col_types = col_types, progress = FALSE) |>
     janitor::clean_names() |>
     dplyr::rename(deployid = deploy_id)
   
-  behav_df <- behav_df |>
-    dplyr::group_by(deployid) |>
-    dplyr::arrange(deployid,start) |>
-    data.frame()
+  behav_df <- finalize_reader(behav_df, "start")
   
   return(behav_df)
   

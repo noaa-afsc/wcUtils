@@ -2,18 +2,26 @@
 % Please edit documentation in R/read_locs.R
 \name{read_locs}
 \alias{read_locs}
-\title{Parse a *-Locations.csv files into a proper data.frame}
+\title{Parse a *-Locations.csv file}
 \usage{
 read_locs(loc_file, fix_csv = FALSE)
 }
 \arguments{
-\item{loc_file}{file path or file connection to a *-Locations.csv file}
+\item{loc_file}{file path to a *-Locations.csv file}
 
 \item{fix_csv}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} no longer supported; ignored with a warning.}
 }
 \value{
-a data frame
+a tibble sorted by \code{deployid} and \code{date_time}
 }
 \description{
-Parse a *-Locations.csv files into a proper data.frame
+Reads \verb{*-Locations.csv} and \verb{*-X-Locations.csv} (consolidated Argos and
+Fastloc GPS locations from GPS Solver run X).
+}
+\details{
+Columns follow the Wildlife Computers spreadsheet description. \code{offset}
+(m) and \code{offset_orientation} (degrees) are numeric. Dates keep fractional
+seconds and are UTC. \code{satellite_system} is \code{"Argos"} or \code{"Kineis"} for
+satellite locations (the Portal labels Kineis-derived locations with
+\code{Type = "Kineis"}), otherwise \code{NA}.
 }

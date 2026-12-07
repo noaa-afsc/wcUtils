@@ -12,8 +12,9 @@
 #' | element | source file | parser |
 #' |---|---|---|
 #' | `locations` | `*-Locations.csv` | [read_locs()] |
-#' | `fastgps` | `*-<n>-FastGPS.csv` | [read_fastgps()] |
-#' | `all_locations` | `*-<n>-Locations.csv` | [read_locs()] |
+#' | `fastgps_raw` | `*-FastGPS.csv` (raw snapshots) | [read_fastgps()] |
+#' | `fastgps` | `*-<n>-FastGPS.csv` (highest GPS Solver run) | [read_fastgps()] |
+#' | `all_locations` | `*-<n>-Locations.csv` (highest run) | [read_locs()] |
 #' | `behavior` | `*-Behavior.csv` | [read_behav()] |
 #' | `ecdf` | `*-ECDHistos.csv` | [read_ecdf()] |
 #' | `pdt` | `*-PDTs.csv` | [read_pdt()] |
@@ -53,38 +54,61 @@ wc_get_download <- function(id,
   parse_deployment_dir(exdir, tidy = tidy)
 }
 
+#' Classify Wildlife Computers output files by data stream
+#'
+#' Matches on the file-name suffix only, so DeployIDs containing hyphens or
+#' other non-word characters are handled. Processed run files (`-X-FastGPS`,
+#' `-X-Locations`) are distinguished from raw files; when several runs exist,
+#' the highest run number is selected.
+#'
+#' @param files character vector of file paths
+#' @return a named list of single file paths (missing streams omitted)
+#' @noRd
+classify_wc_file <- function(files) {
+  b <- basename(files)
+  run <- suppressWarnings(as.integer(
+    sub("^.*-(\\d+)-(FastGPS|Locations)\\.csv$", "\\1", b)
+  ))
+  is_run <- grepl("-\\d+-(FastGPS|Locations)\\.csv$", b)
+  pick <- function(idx) {
+    if (!any(idx)) return(NULL)
+    f <- files[idx]
+    r <- run[idx]
+    if (all(is.na(r))) return(f[1])
+    f[which.max(r)]
+  }
+  suffix <- function(s) grepl(paste0("-", s, "\\.csv$"), b, ignore.case = TRUE)
+  out <- list(
+    locations = pick(suffix("Locations") & !is_run),
+    all_locations = pick(suffix("Locations") & is_run),
+    fastgps_raw = pick(suffix("FastGPS") & !is_run),
+    fastgps = pick(suffix("FastGPS") & is_run),
+    behavior = pick(suffix("Behavior")),
+    ecdf = pick(suffix("ECDHistos")),
+    pdt = pick(suffix("PDTs")),
+    haulout = pick(suffix("HaulOut")),
+    histos = pick(suffix("Histos")),
+    messages = pick(suffix("All")),
+    status = pick(suffix("Status")),
+    ddn = pick(suffix("DDN")),
+    minmaxdepth = pick(suffix("MinMaxDepth")),
+    series = pick(suffix("Series")),
+    series_range = pick(suffix("SeriesRange")),
+    sst = pick(suffix("SST"))
+  )
+  out[!vapply(out, is.null, logical(1))]
+}
+
 #' Parse an extracted deployment directory into a list of data frames
 #' @noRd
 parse_deployment_dir <- function(path, tidy = TRUE) {
-  find <- function(pattern) {
-    list.files(path, full.names = TRUE, pattern = pattern, recursive = TRUE)
-  }
-  files <- list(
-    locations = find("^\\w+-Locations\\.csv$"),
-    fastgps = find("^\\w+-\\d+-FastGPS\\.csv$"),
-    all_locations = find("-[0-9]+-Locations\\.csv$"),
-    behavior = find("^\\w+-Behavior\\.csv$"),
-    ecdf = find("^\\w+-ECDHistos\\.csv$"),
-    pdt = find("^\\w+-PDTs\\.csv$"),
-    haulout = find("^\\w+-HaulOut\\.csv$"),
-    histos = find("^\\w+-Histos\\.csv$"),
-    messages = find("^\\w+-All\\.csv$")
+  files <- classify_wc_file(
+    list.files(path, pattern = "\\.csv$", full.names = TRUE, recursive = TRUE)
   )
-  readers <- list(
-    locations = read_locs, fastgps = read_fastgps, all_locations = read_locs,
-    behavior = read_behav, ecdf = read_ecdf, pdt = read_pdt,
-    haulout = read_haulout, histos = read_histos, messages = read_allmsg
-  )
-
+  readers <- wc_readers()
   out <- list()
-  for (nm in names(files)) {
-    f <- files[[nm]]
-    if (length(f) == 0) next
-    if (length(f) > 1) {
-      cli::cli_warn("Multiple {nm} files found; using {.file {basename(f[1])}}.")
-      f <- f[1]
-    }
-    out[[nm]] <- readers[[nm]](f)
+  for (nm in intersect(names(files), names(readers))) {
+    out[[nm]] <- readers[[nm]](files[[nm]])
   }
 
   if (tidy && !is.null(out$histos)) {
@@ -94,4 +118,15 @@ parse_deployment_dir <- function(path, tidy = TRUE) {
     out$time_depth <- tidy_time_at_depth(out$histos)
   }
   out
+}
+
+#' Map data-stream names to reader functions
+#' @noRd
+wc_readers <- function() {
+  list(
+    locations = read_locs, all_locations = read_locs,
+    fastgps_raw = read_fastgps, fastgps = read_fastgps,
+    behavior = read_behav, ecdf = read_ecdf, pdt = read_pdt,
+    haulout = read_haulout, histos = read_histos, messages = read_allmsg
+  )
 }

@@ -24,56 +24,12 @@
 #'   time-at-depth bin limits (when provided)
 #' @export
 tidy_time_at_depth <- function(histos) {
-  histos_tbl <- histos$histos |>
-    dplyr::filter(hist_type %in% c('TAD'))
-  
-  if (nrow(histos_tbl) == 0) {
-    rlang::warn(
-      glue::glue(
-        "{cli::symbol$cross} No Time At Depth histogram \\
-                 types found
-         {cli::symbol$info} returning NULL"
-      )
-    )
-    return(NULL)
-  }
-  
-  limits <- histos$limits
-  if (nrow(limits) == 0) {
-    rlang::warn(
-      glue::glue(
-        "{cli::symbol$cross} Time At Depth limits not correctly specified.
-         {cli::symbol$info} Will use generic bin labels."
-      )
-    )
-  }
-  if (nrow(limits) > 0) {
-    limits <- dplyr::filter(histos$limits,hist_type == 'TADLIMITS') |>
-      dplyr::select(-hist_type) |>
-      tidyr::pivot_longer(dplyr::starts_with("bin"), names_to = "bin", values_to = "bin_upper_limit")
-  }
-  if (nrow(limits) > 0) {
-  tad_out <- histos_tbl |>
-    tidyr::pivot_longer(dplyr::starts_with("bin"), names_to = "bin", values_to = "pct_tad") |>
-    dplyr::rename(tad_start_dt=date) |>
-    dplyr::select(dplyr::all_of(c("deployid","tad_start_dt","bin","pct_tad"))) |>
-    dplyr::inner_join(limits, by = c("deployid", "bin")) |>
-    dplyr::select(deployid,tad_start_dt,bin,bin_upper_limit,pct_tad) |>
-    dplyr::mutate(bin = factor(bin, 
-                               levels = paste0("bin",1:72), 
-                               ordered = TRUE)) |>
-    dplyr::arrange(deployid,tad_start_dt,bin) 
-  } else {
-    tad_out <- histos_tbl |>
-      tidyr::pivot_longer(dplyr::starts_with("bin"), names_to = "bin", values_to = "pct_tad") |>
-      dplyr::rename(tad_start_dt=date) |>
-      dplyr::select(dplyr::all_of(c("deployid","tad_start_dt","bin","pct_tad"))) |>
-      dplyr::select(deployid,tad_start_dt,bin,pct_tad) |>
-      dplyr::mutate(bin = factor(bin, 
-                                 levels = paste0("bin",1:72), 
-                                 ordered = TRUE)) |>
-      dplyr::arrange(deployid,tad_start_dt,bin) 
-  }
-  
-  return(tad_out)
+  tidy_binned_histo(
+    histos,
+    types = "TAD",
+    limit_types = "TADLIMITS",
+    label = "Time At Depth",
+    time_col = "tad_start_dt",
+    value_col = "pct_tad"
+  )
 }

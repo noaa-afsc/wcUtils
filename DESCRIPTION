@@ -15,7 +15,6 @@ Imports:
     digest,
     dplyr,
     fs,
-    glue,
     httr,
     janitor,
     jsonlite,

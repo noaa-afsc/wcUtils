@@ -29,170 +29,51 @@
 #' @export
 
 tidy_timelines <- function(histos, row_min = 1) {
-  histos <- histos$histos
   histos <- dplyr::filter(
-    histos,
-    hist_type %in% c('Percent', '1Percent', 'TwentyMinTimeline')
+    histos$histos,
+    .data$hist_type %in% c("Percent", "1Percent", "TwentyMinTimeline")
   )
-
   if (nrow(histos) == 0) {
-    rlang::warn(
-      glue::glue(
-        "{cli::symbol$cross} No timeline histogram \\
-                 types found
-         {cli::symbol$info} returning NULL"
-      )
-    )
+    cli::cli_warn(c("x" = "No timeline histogram types found.", "i" = "Returning NULL."))
     return(NULL)
   }
   if (nrow(histos) < row_min) {
-    rlang::warn(
-      glue::glue(
-        "{cli::symbol$cross} The number of rows of \\
-                 timeline data found is less than specified by `row_min`
-         {cli::symbol$info} n rows found is {nrow(histos)}
-         {cli::symbol$info} returning NULL"
-      )
-    )
+    cli::cli_warn(c(
+      "x" = "Fewer timeline rows than {.arg row_min}.",
+      "i" = "{nrow(histos)} row{?s} found; returning NULL."
+    ))
     return(NULL)
   }
-
-  types <- histos |> dplyr::distinct(hist_type) |> dplyr::pull()
-
+  types <- unique(histos$hist_type)
   if (length(types) > 1) {
-    rlang::warn(
-      glue::glue(
-        "{cli::symbol$info} more than 1 timeline type found
-         {cli::symbol$info} hist_types found: {types}"
-      )
-    )
+    cli::cli_inform(c("i" = "Multiple timeline types found: {.val {types}}."))
   }
 
-  if (all(types %in% c("Percent", "1Percent"))) {
-    histos_sub <- dplyr::filter(histos, lubridate::hour(date) == 0)
-    bins <- list(bin = paste0("bin", 1:24), hour = 0:23)
-    bins <- as.data.frame(bins)
-    timeline <- histos_sub |>
-      tidyr::pivot_longer(
-        dplyr::starts_with("bin"),
-        names_to = "bin",
-        values_to = "percent_dry"
-      ) |>
-      merge(bins) |>
-      dplyr::mutate(timeline_start_dt = date + lubridate::hours(hour)) |>
-      dplyr::select(dplyr::all_of(
-        c(
-          "deployid",
-          "hist_type",
-          "timeline_start_dt",
-          "percent_dry"
-        )
-      )) |>
-      dplyr::arrange(deployid, timeline_start_dt)
-  }
+  # Only rows starting at 00:00 UTC are full-day timelines
+  histos <- histos |>
+    dplyr::filter(lubridate::hour(.data$date) == 0) |>
+    dplyr::select("deployid", "hist_type", "date", dplyr::starts_with("bin"))
 
-  if (all(types == "TwentyMinTimeline")) {
-    histos_sub <- dplyr::filter(histos, lubridate::hour(date) == 0)
-    bins <- list(
-      bin = paste0("bin", 1:72),
-      secs = seq(
-        from = 0,
-        by = 1200,
-        length.out = 72
-      )
+  long <- histos |>
+    tidyr::pivot_longer(
+      dplyr::starts_with("bin"),
+      names_to = "bin",
+      names_prefix = "bin",
+      names_transform = list(bin = as.integer),
+      values_to = "value"
     )
-    bins <- as.data.frame(bins)
-    timeline <- histos_sub |>
-      tidyr::pivot_longer(
-        dplyr::starts_with("bin"),
-        names_to = "bin",
-        values_to = "dry_status"
-      ) |>
-      merge(bins) |>
-      dplyr::mutate(
-        timeline_start_dt = date + lubridate::seconds(secs),
-        percent_dry = ifelse(dry_status == 0, 100, 0)
-      ) |>
-      dplyr::select(dplyr::all_of(
-        c(
-          "deployid",
-          "hist_type",
-          "timeline_start_dt",
-          "percent_dry"
-        )
-      )) |>
-      dplyr::arrange(deployid, timeline_start_dt)
-  }
+  twenty <- long$hist_type == "TwentyMinTimeline"
+  # Percent/1Percent: 24 hourly bins; TwentyMinTimeline: 72 bins of 1200 s
+  keep <- ifelse(twenty, long$bin <= 72, long$bin <= 24)
+  long <- long[keep, ]
+  twenty <- twenty[keep]
+  step <- ifelse(twenty, 1200, 3600)
+  long$timeline_start_dt <- long$date + (long$bin - 1L) * step
+  # TwentyMinTimeline: 0 = dry for >50% of the period
+  long$percent_dry <- ifelse(twenty, ifelse(long$value == 0, 100, 0), long$value)
 
-  if (
-    any(types %in% c("Percent", "1Percent")) &&
-      any(types == "TwentyMinTimeline")
-  ) {
-    rlang::inform(
-      glue::glue_col(
-        "{cli::symbol$info} hourly and 20-minute timeline data found"
-      )
-    )
-    histos_sub <- dplyr::filter(
-      histos,
-      hist_type %in% c("Percent", "1Percent"),
-      lubridate::hour(date) == 0
-    )
-    bins <- list(bin = paste0("bin", 1:24), hour = 0:23)
-    bins <- as.data.frame(bins)
-    timeline1 <- histos_sub |>
-      tidyr::pivot_longer(
-        dplyr::starts_with("bin"),
-        names_to = "bin",
-        values_to = "percent_dry"
-      ) |>
-      merge(bins) |>
-      dplyr::mutate(timeline_start_dt = date + lubridate::hours(hour)) |>
-      dplyr::select(dplyr::all_of(
-        c(
-          "deployid",
-          "hist_type",
-          "timeline_start_dt",
-          "percent_dry"
-        )
-      )) |>
-      dplyr::arrange(deployid, timeline_start_dt)
-
-    histos_sub <- dplyr::filter(
-      histos,
-      hist_type == "TwentyMinTimeline",
-      lubridate::hour(date) == 0
-    )
-    bins <- list(
-      bin = paste0("bin", 1:72),
-      secs = seq(
-        from = 0,
-        by = 1200,
-        length.out = 72
-      )
-    )
-    bins <- as.data.frame(bins)
-    timeline2 <- histos_sub |>
-      tidyr::pivot_longer(
-        dplyr::starts_with("bin"),
-        names_to = "bin",
-        values_to = "dry_status"
-      ) |>
-      merge(bins) |>
-      dplyr::mutate(
-        timeline_start_dt = date + lubridate::seconds(secs),
-        percent_dry = ifelse(dry_status == 0, 100, 0)
-      ) |>
-      dplyr::select(dplyr::all_of(
-        c(
-          "deployid",
-          "hist_type",
-          "timeline_start_dt",
-          "percent_dry"
-        )
-      )) |>
-      dplyr::arrange(deployid, timeline_start_dt)
-    timeline <- dplyr::bind_rows(timeline1, timeline2)
-  }
-  return(timeline)
+  long |>
+    dplyr::select("deployid", "hist_type", "timeline_start_dt", "percent_dry") |>
+    dplyr::arrange(.data$deployid, .data$timeline_start_dt) |>
+    as.data.frame()
 }

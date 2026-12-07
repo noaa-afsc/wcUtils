@@ -10,7 +10,7 @@ read_haulout(haulout_file)
 \item{haulout_file}{file path to a \verb{*-HaulOut.csv} file}
 }
 \value{
-a data frame with columns \code{deployid}, \code{ptt}, \code{instr}, \code{id},
+a tibble with columns \code{deployid}, \code{ptt}, \code{instr}, \code{id},
 \code{start}, \code{end}, \code{duration_min_minutes}, \code{duration_max_minutes}, sorted by
 \code{deployid} and \code{start}
 }

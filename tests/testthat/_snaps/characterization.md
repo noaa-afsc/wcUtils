@@ -13,12 +13,12 @@
         {
           "type": "integer",
           "attributes": {},
-          "value": [200, 18]
+          "value": [200, 19]
         },
         {
           "type": "character",
           "attributes": {},
-          "value": ["deployid", "ptt", "instr", "date_time", "type", "quality", "latitude", "longitude", "error_radius", "error_semi_major_axis", "error_semi_minor_axis", "error_ellipse_orientation", "offset", "offset_orientation", "gpe_msd", "gpe_u", "count", "comment"]
+          "value": ["deployid", "ptt", "instr", "date_time", "type", "quality", "latitude", "longitude", "error_radius", "error_semi_major_axis", "error_semi_minor_axis", "error_ellipse_orientation", "offset", "offset_orientation", "gpe_msd", "gpe_u", "count", "comment", "satellite_system"]
         },
         {
           "type": "character",
@@ -26,10 +26,10 @@
             "names": {
               "type": "character",
               "attributes": {},
-              "value": ["deployid", "ptt", "instr", "date_time", "type", "quality", "latitude", "longitude", "error_radius", "error_semi_major_axis", "error_semi_minor_axis", "error_ellipse_orientation", "offset", "offset_orientation", "gpe_msd", "gpe_u", "count", "comment"]
+              "value": ["deployid", "ptt", "instr", "date_time", "type", "quality", "latitude", "longitude", "error_radius", "error_semi_major_axis", "error_semi_minor_axis", "error_ellipse_orientation", "offset", "offset_orientation", "gpe_msd", "gpe_u", "count", "comment", "satellite_system"]
             }
           },
-          "value": ["character", "character", "character", "POSIXct", "character", "character", "numeric", "numeric", "integer", "integer", "integer", "integer", "character", "character", "character", "character", "integer", "character"]
+          "value": ["character", "character", "character", "POSIXct", "character", "character", "numeric", "numeric", "integer", "integer", "integer", "integer", "numeric", "numeric", "numeric", "numeric", "integer", "character", "factor"]
         },
         {
           "type": "integer",
@@ -37,15 +37,15 @@
             "names": {
               "type": "character",
               "attributes": {},
-              "value": ["deployid", "ptt", "instr", "date_time", "type", "quality", "latitude", "longitude", "error_radius", "error_semi_major_axis", "error_semi_minor_axis", "error_ellipse_orientation", "offset", "offset_orientation", "gpe_msd", "gpe_u", "count", "comment"]
+              "value": ["deployid", "ptt", "instr", "date_time", "type", "quality", "latitude", "longitude", "error_radius", "error_semi_major_axis", "error_semi_minor_axis", "error_ellipse_orientation", "offset", "offset_orientation", "gpe_msd", "gpe_u", "count", "comment", "satellite_system"]
             }
           },
-          "value": [0, 0, 0, 0, 0, 1, 0, 0, 3, 3, 3, 3, 200, 200, 200, 200, 200, 194]
+          "value": [0, 0, 0, 0, 0, 1, 0, 0, 3, 3, 3, 3, 200, 200, 200, 200, 200, 194, 1]
         },
         {
           "type": "character",
           "attributes": {},
-          "value": ["577e81c2d9a91af25d17183ba608e5b6"]
+          "value": ["f51bda0f3367fa2d10c3cfcb65e25c65"]
         }
       ]
     }
@@ -65,12 +65,12 @@
         {
           "type": "integer",
           "attributes": {},
-          "value": [9698, 18]
+          "value": [9698, 19]
         },
         {
           "type": "character",
           "attributes": {},
-          "value": ["deployid", "ptt", "instr", "date_time", "type", "quality", "latitude", "longitude", "error_radius", "error_semi_major_axis", "error_semi_minor_axis", "error_ellipse_orientation", "offset", "offset_orientation", "gpe_msd", "gpe_u", "count", "comment"]
+          "value": ["deployid", "ptt", "instr", "date_time", "type", "quality", "latitude", "longitude", "error_radius", "error_semi_major_axis", "error_semi_minor_axis", "error_ellipse_orientation", "offset", "offset_orientation", "gpe_msd", "gpe_u", "count", "comment", "satellite_system"]
         },
         {
           "type": "character",
@@ -78,10 +78,10 @@
             "names": {
               "type": "character",
               "attributes": {},
-              "value": ["deployid", "ptt", "instr", "date_time", "type", "quality", "latitude", "longitude", "error_radius", "error_semi_major_axis", "error_semi_minor_axis", "error_ellipse_orientation", "offset", "offset_orientation", "gpe_msd", "gpe_u", "count", "comment"]
+              "value": ["deployid", "ptt", "instr", "date_time", "type", "quality", "latitude", "longitude", "error_radius", "error_semi_major_axis", "error_semi_minor_axis", "error_ellipse_orientation", "offset", "offset_orientation", "gpe_msd", "gpe_u", "count", "comment", "satellite_system"]
             }
           },
-          "value": ["character", "character", "character", "POSIXct", "character", "character", "numeric", "numeric", "integer", "integer", "integer", "integer", "character", "character", "character", "character", "integer", "character"]
+          "value": ["character", "character", "character", "POSIXct", "character", "character", "numeric", "numeric", "integer", "integer", "integer", "integer", "numeric", "numeric", "numeric", "numeric", "integer", "character", "factor"]
         },
         {
           "type": "integer",
@@ -89,15 +89,15 @@
             "names": {
               "type": "character",
               "attributes": {},
-              "value": ["deployid", "ptt", "instr", "date_time", "type", "quality", "latitude", "longitude", "error_radius", "error_semi_major_axis", "error_semi_minor_axis", "error_ellipse_orientation", "offset", "offset_orientation", "gpe_msd", "gpe_u", "count", "comment"]
+              "value": ["deployid", "ptt", "instr", "date_time", "type", "quality", "latitude", "longitude", "error_radius", "error_semi_major_axis", "error_semi_minor_axis", "error_ellipse_orientation", "offset", "offset_orientation", "gpe_msd", "gpe_u", "count", "comment", "satellite_system"]
             }
           },
-          "value": [0, 0, 0, 0, 0, 1, 0, 0, 18, 20, 20, 20, 9698, 9698, 9698, 9698, 9698, 9689]
+          "value": [0, 0, 0, 0, 0, 1, 0, 0, 18, 20, 20, 20, 9698, 9698, 9698, 9698, 9698, 9689, 1]
         },
         {
           "type": "character",
           "attributes": {},
-          "value": ["b5b0bda32ad2f27f972f17ba3e28566c"]
+          "value": ["7fc807b02b90ba2596d79c380819627f"]
         }
       ]
     }
@@ -149,7 +149,7 @@
         {
           "type": "character",
           "attributes": {},
-          "value": ["22c2f7658b6cc9f2ca90e877203dcfa7"]
+          "value": ["69ab89731fe558eb036a07a78d9157a4"]
         }
       ]
     }
@@ -169,12 +169,12 @@
         {
           "type": "integer",
           "attributes": {},
-          "value": [200, 62]
+          "value": [200, 63]
         },
         {
           "type": "character",
           "attributes": {},
-          "value": ["deployid", "ptt", "prg_no", "latitude", "longitude", "loc_quality", "loc_date", "loc_type", "altitude", "pass", "sat", "mote_id", "frequency", "msg_date", "comp", "msg", "x120_db", "best_level", "delta_freq", "long_1", "lat_sol_1", "long_2", "lat_sol_2", "loc_idx", "nopc", "error_radius", "semi_major_axis", "semi_minor_axis", "ellipse_orientation", "gdop", "sensor_number_01", "sensor_number_02", "sensor_number_03", "sensor_number_04", "sensor_number_05", "sensor_number_06", "sensor_number_07", "sensor_number_08", "sensor_number_09", "sensor_number_10", "sensor_number_11", "sensor_number_12", "sensor_number_13", "sensor_number_14", "sensor_number_15", "sensor_number_16", "sensor_number_17", "sensor_number_18", "sensor_number_19", "sensor_number_20", "sensor_number_21", "sensor_number_22", "sensor_number_23", "sensor_number_24", "sensor_number_25", "sensor_number_26", "sensor_number_27", "sensor_number_28", "sensor_number_29", "sensor_number_30", "sensor_number_31", "sensor_number_32"]
+          "value": ["deployid", "ptt", "prg_no", "latitude", "longitude", "loc_quality", "loc_date", "loc_type", "altitude", "pass", "sat", "mote_id", "frequency", "msg_date", "comp", "msg", "x120_db", "best_level", "delta_freq", "long_1", "lat_sol_1", "long_2", "lat_sol_2", "loc_idx", "nopc", "error_radius", "semi_major_axis", "semi_minor_axis", "ellipse_orientation", "gdop", "sensor_number_01", "sensor_number_02", "sensor_number_03", "sensor_number_04", "sensor_number_05", "sensor_number_06", "sensor_number_07", "sensor_number_08", "sensor_number_09", "sensor_number_10", "sensor_number_11", "sensor_number_12", "sensor_number_13", "sensor_number_14", "sensor_number_15", "sensor_number_16", "sensor_number_17", "sensor_number_18", "sensor_number_19", "sensor_number_20", "sensor_number_21", "sensor_number_22", "sensor_number_23", "sensor_number_24", "sensor_number_25", "sensor_number_26", "sensor_number_27", "sensor_number_28", "sensor_number_29", "sensor_number_30", "sensor_number_31", "sensor_number_32", "satellite_system"]
         },
         {
           "type": "character",
@@ -182,10 +182,10 @@
             "names": {
               "type": "character",
               "attributes": {},
-              "value": ["deployid", "ptt", "prg_no", "latitude", "longitude", "loc_quality", "loc_date", "loc_type", "altitude", "pass", "sat", "mote_id", "frequency", "msg_date", "comp", "msg", "x120_db", "best_level", "delta_freq", "long_1", "lat_sol_1", "long_2", "lat_sol_2", "loc_idx", "nopc", "error_radius", "semi_major_axis", "semi_minor_axis", "ellipse_orientation", "gdop", "sensor_number_01", "sensor_number_02", "sensor_number_03", "sensor_number_04", "sensor_number_05", "sensor_number_06", "sensor_number_07", "sensor_number_08", "sensor_number_09", "sensor_number_10", "sensor_number_11", "sensor_number_12", "sensor_number_13", "sensor_number_14", "sensor_number_15", "sensor_number_16", "sensor_number_17", "sensor_number_18", "sensor_number_19", "sensor_number_20", "sensor_number_21", "sensor_number_22", "sensor_number_23", "sensor_number_24", "sensor_number_25", "sensor_number_26", "sensor_number_27", "sensor_number_28", "sensor_number_29", "sensor_number_30", "sensor_number_31", "sensor_number_32"]
+              "value": ["deployid", "ptt", "prg_no", "latitude", "longitude", "loc_quality", "loc_date", "loc_type", "altitude", "pass", "sat", "mote_id", "frequency", "msg_date", "comp", "msg", "x120_db", "best_level", "delta_freq", "long_1", "lat_sol_1", "long_2", "lat_sol_2", "loc_idx", "nopc", "error_radius", "semi_major_axis", "semi_minor_axis", "ellipse_orientation", "gdop", "sensor_number_01", "sensor_number_02", "sensor_number_03", "sensor_number_04", "sensor_number_05", "sensor_number_06", "sensor_number_07", "sensor_number_08", "sensor_number_09", "sensor_number_10", "sensor_number_11", "sensor_number_12", "sensor_number_13", "sensor_number_14", "sensor_number_15", "sensor_number_16", "sensor_number_17", "sensor_number_18", "sensor_number_19", "sensor_number_20", "sensor_number_21", "sensor_number_22", "sensor_number_23", "sensor_number_24", "sensor_number_25", "sensor_number_26", "sensor_number_27", "sensor_number_28", "sensor_number_29", "sensor_number_30", "sensor_number_31", "sensor_number_32", "satellite_system"]
             }
           },
-          "value": ["character", "character", "integer", "numeric", "numeric", "character", "POSIXct", "character", "integer", "integer", "character", "character", "numeric", "POSIXct", "integer", "integer", "integer", "integer", "numeric", "numeric", "numeric", "numeric", "numeric", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "character"]
+          "value": ["character", "character", "integer", "numeric", "numeric", "character", "POSIXct", "character", "integer", "integer", "character", "character", "numeric", "POSIXct", "integer", "integer", "integer", "integer", "numeric", "numeric", "numeric", "numeric", "numeric", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "integer", "character", "factor"]
         },
         {
           "type": "integer",
@@ -193,15 +193,15 @@
             "names": {
               "type": "character",
               "attributes": {},
-              "value": ["deployid", "ptt", "prg_no", "latitude", "longitude", "loc_quality", "loc_date", "loc_type", "altitude", "pass", "sat", "mote_id", "frequency", "msg_date", "comp", "msg", "x120_db", "best_level", "delta_freq", "long_1", "lat_sol_1", "long_2", "lat_sol_2", "loc_idx", "nopc", "error_radius", "semi_major_axis", "semi_minor_axis", "ellipse_orientation", "gdop", "sensor_number_01", "sensor_number_02", "sensor_number_03", "sensor_number_04", "sensor_number_05", "sensor_number_06", "sensor_number_07", "sensor_number_08", "sensor_number_09", "sensor_number_10", "sensor_number_11", "sensor_number_12", "sensor_number_13", "sensor_number_14", "sensor_number_15", "sensor_number_16", "sensor_number_17", "sensor_number_18", "sensor_number_19", "sensor_number_20", "sensor_number_21", "sensor_number_22", "sensor_number_23", "sensor_number_24", "sensor_number_25", "sensor_number_26", "sensor_number_27", "sensor_number_28", "sensor_number_29", "sensor_number_30", "sensor_number_31", "sensor_number_32"]
+              "value": ["deployid", "ptt", "prg_no", "latitude", "longitude", "loc_quality", "loc_date", "loc_type", "altitude", "pass", "sat", "mote_id", "frequency", "msg_date", "comp", "msg", "x120_db", "best_level", "delta_freq", "long_1", "lat_sol_1", "long_2", "lat_sol_2", "loc_idx", "nopc", "error_radius", "semi_major_axis", "semi_minor_axis", "ellipse_orientation", "gdop", "sensor_number_01", "sensor_number_02", "sensor_number_03", "sensor_number_04", "sensor_number_05", "sensor_number_06", "sensor_number_07", "sensor_number_08", "sensor_number_09", "sensor_number_10", "sensor_number_11", "sensor_number_12", "sensor_number_13", "sensor_number_14", "sensor_number_15", "sensor_number_16", "sensor_number_17", "sensor_number_18", "sensor_number_19", "sensor_number_20", "sensor_number_21", "sensor_number_22", "sensor_number_23", "sensor_number_24", "sensor_number_25", "sensor_number_26", "sensor_number_27", "sensor_number_28", "sensor_number_29", "sensor_number_30", "sensor_number_31", "sensor_number_32", "satellite_system"]
             }
           },
-          "value": [0, 0, 0, 0, 0, 0, 0, 0, 200, 0, 0, 200, 0, 0, 0, 0, 200, 0, 0, 0, 0, 200, 200, 95, 200, 1, 1, 1, 1, 200, 0, 0, 0, 1, 1, 1, 1, 37, 37, 37, 37, 153, 153, 153, 153, 199, 199, 199, 199, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200]
+          "value": [0, 0, 0, 0, 0, 0, 0, 0, 200, 0, 0, 200, 0, 0, 0, 0, 200, 0, 0, 0, 0, 200, 200, 95, 200, 1, 1, 1, 1, 200, 0, 0, 0, 1, 1, 1, 1, 37, 37, 37, 37, 153, 153, 153, 153, 199, 199, 199, 199, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 0]
         },
         {
           "type": "character",
           "attributes": {},
-          "value": ["b66032596c6eba98b03335b4c0485be0"]
+          "value": ["22a66946c7d5657bb1b8319198090ba0"]
         }
       ]
     }
@@ -253,7 +253,7 @@
         {
           "type": "character",
           "attributes": {},
-          "value": ["c1e27aec388edff24c8174b119d4ebec"]
+          "value": ["8aae817a69c5cce1fbb5985fc6f9e6e7"]
         }
       ]
     }
@@ -305,7 +305,7 @@
         {
           "type": "character",
           "attributes": {},
-          "value": ["75b61471ea15aff53799218a26eae0cd"]
+          "value": ["f1c2e1cc352bf3c712b207500712b6cc"]
         }
       ]
     }

@@ -10,13 +10,20 @@ read_pdt(pdt_csv)
 \item{pdt_csv}{file path for the \verb{*-PDTs.csv}}
 }
 \value{
-A tibble
+A tibble sorted by \code{deployid}, \code{date}, \code{depth}
 }
 \description{
-All PDT data are stored within a \verb{*-PDTs.csv} file that is output from
-either the Wildlife Computers Data Portal or DAP processing software. The
-function presumes the file is provided as-is from these sources and has not
-been edited. The result is a long \code{tibble} with five columns (\code{deploy_id},
-\code{date}, \code{depth}, \code{min_te}, \code{max_te}), one row per depth record. Rows where a
-depth slot is empty are dropped (\code{values_drop_na}); dates are parsed as UTC.
+Reads a \verb{*-PDTs.csv} (Profile of Depth and Temperature) file from the
+Wildlife Computers Data Portal or DAP and returns one row per profile
+point.
+}
+\details{
+Per-profile columns kept: \code{deployid}, \code{ptt}, \code{date} (start of the PDT
+summary period, UTC), \code{duration} (minutes), \code{bad_therm}, and \code{partial}
+(\code{NA} = complete profile, \code{1} = only the shallow part was received, \code{2} =
+only the deep part). Per-point columns: \code{bin} (profile point index),
+\code{depth}, \code{depth_error} (+/- m), \code{min_temp}, \code{max_temp}, \code{pct_ox} and
+\code{discont} (1 = discontinuity at this depth) when present in the file. Empty
+profile slots are dropped. The meaning of \code{min_temp}/\code{max_temp} depends on
+tag type; see the Wildlife Computers spreadsheet descriptions.
 }
