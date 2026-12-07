@@ -28,9 +28,13 @@ packages to manipulate the data into a more flexible, 'narrow' format. This
 results in a data structure where every row represents a single observation.
 
 This is implemented, here, with the timeline data. For timeline data, tag
-'dryness' is provided as either a percentage of each hour the tag was dry or
-as a binary (1 or 0) value representing whether a tag was dry for a majority
-of a given 20-minute period. For both of these situations, the values for the
+'dryness' is provided as either a percentage of each hour the tag was dry
+(\code{Percent}/\verb{1Percent}) or as a binary value per 20-minute period
+(\code{TwentyMinTimeline}). In the binary form, \strong{0 indicates the tag was dry for
+more than 50\% of the 20-minute period} and 1 indicates it was wet for the
+majority; these are converted to \code{percent_dry} values of 100 and 0
+respectively. Binary-derived \code{percent_dry} is therefore a majority
+classification, not a measured percentage. Timestamps are UTC. For both of these situations, the values for the
 'bin' columns are predictable and we can, in addition to tidying the data
 structure, also turn the bin values into actual time periods.
 }

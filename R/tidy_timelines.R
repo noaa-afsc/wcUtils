@@ -10,9 +10,13 @@
 #' results in a data structure where every row represents a single observation.
 #'
 #' This is implemented, here, with the timeline data. For timeline data, tag
-#' 'dryness' is provided as either a percentage of each hour the tag was dry or
-#' as a binary (1 or 0) value representing whether a tag was dry for a majority
-#' of a given 20-minute period. For both of these situations, the values for the
+#' 'dryness' is provided as either a percentage of each hour the tag was dry
+#' (`Percent`/`1Percent`) or as a binary value per 20-minute period
+#' (`TwentyMinTimeline`). In the binary form, **0 indicates the tag was dry for
+#' more than 50% of the 20-minute period** and 1 indicates it was wet for the
+#' majority; these are converted to `percent_dry` values of 100 and 0
+#' respectively. Binary-derived `percent_dry` is therefore a majority
+#' classification, not a measured percentage. Timestamps are UTC. For both of these situations, the values for the
 #' 'bin' columns are predictable and we can, in addition to tidying the data
 #' structure, also turn the bin values into actual time periods.
 #'
@@ -26,10 +30,11 @@
 
 tidy_timelines <- function(histos, row_min = 1) {
   histos <- histos$histos
-  histos <- dplyr::filter(histos,
-                          hist_type %in% c('Percent', '1Percent', 
-                                           'TwentyMinTimeline'))
-  
+  histos <- dplyr::filter(
+    histos,
+    hist_type %in% c('Percent', '1Percent', 'TwentyMinTimeline')
+  )
+
   if (nrow(histos) == 0) {
     rlang::warn(
       glue::glue(
@@ -51,9 +56,9 @@ tidy_timelines <- function(histos, row_min = 1) {
     )
     return(NULL)
   }
-  
+
   types <- histos |> dplyr::distinct(hist_type) |> dplyr::pull()
-  
+
   if (length(types) > 1) {
     rlang::warn(
       glue::glue(
@@ -62,14 +67,17 @@ tidy_timelines <- function(histos, row_min = 1) {
       )
     )
   }
-  
+
   if (all(types %in% c("Percent", "1Percent"))) {
-    histos_sub <- dplyr::filter(histos,
-                                lubridate::hour(date) == 0)
+    histos_sub <- dplyr::filter(histos, lubridate::hour(date) == 0)
     bins <- list(bin = paste0("bin", 1:24), hour = 0:23)
     bins <- as.data.frame(bins)
     timeline <- histos_sub |>
-      tidyr::pivot_longer(dplyr::starts_with("bin"), names_to = "bin", values_to = "percent_dry") |>
+      tidyr::pivot_longer(
+        dplyr::starts_with("bin"),
+        names_to = "bin",
+        values_to = "percent_dry"
+      ) |>
       merge(bins) |>
       dplyr::mutate(timeline_start_dt = date + lubridate::hours(hour)) |>
       dplyr::select(dplyr::all_of(
@@ -82,19 +90,24 @@ tidy_timelines <- function(histos, row_min = 1) {
       )) |>
       dplyr::arrange(deployid, timeline_start_dt)
   }
-  
+
   if (all(types == "TwentyMinTimeline")) {
-    histos_sub <- dplyr::filter(histos,
-                                lubridate::hour(date) == 0)
-    bins <- list(bin = paste0("bin", 1:72),
-                 secs = seq(
-                   from = 0,
-                   by = 1200,
-                   length.out = 72
-                 ))
+    histos_sub <- dplyr::filter(histos, lubridate::hour(date) == 0)
+    bins <- list(
+      bin = paste0("bin", 1:72),
+      secs = seq(
+        from = 0,
+        by = 1200,
+        length.out = 72
+      )
+    )
     bins <- as.data.frame(bins)
     timeline <- histos_sub |>
-      tidyr::pivot_longer(dplyr::starts_with("bin"), names_to = "bin", values_to = "dry_status") |>
+      tidyr::pivot_longer(
+        dplyr::starts_with("bin"),
+        names_to = "bin",
+        values_to = "dry_status"
+      ) |>
       merge(bins) |>
       dplyr::mutate(
         timeline_start_dt = date + lubridate::seconds(secs),
@@ -110,21 +123,29 @@ tidy_timelines <- function(histos, row_min = 1) {
       )) |>
       dplyr::arrange(deployid, timeline_start_dt)
   }
-  
-  if (any(types %in% c("Percent", "1Percent")) &&
-      any(types == "TwentyMinTimeline")) {
+
+  if (
+    any(types %in% c("Percent", "1Percent")) &&
+      any(types == "TwentyMinTimeline")
+  ) {
     rlang::inform(
       glue::glue_col(
         "{cli::symbol$info} hourly and 20-minute timeline data found"
       )
     )
-    histos_sub <- dplyr::filter(histos,
-                                hist_type %in% c("Percent", "1Percent"),
-                                lubridate::hour(date) == 0)
+    histos_sub <- dplyr::filter(
+      histos,
+      hist_type %in% c("Percent", "1Percent"),
+      lubridate::hour(date) == 0
+    )
     bins <- list(bin = paste0("bin", 1:24), hour = 0:23)
     bins <- as.data.frame(bins)
     timeline1 <- histos_sub |>
-      tidyr::pivot_longer(dplyr::starts_with("bin"), names_to = "bin", values_to = "percent_dry") |>
+      tidyr::pivot_longer(
+        dplyr::starts_with("bin"),
+        names_to = "bin",
+        values_to = "percent_dry"
+      ) |>
       merge(bins) |>
       dplyr::mutate(timeline_start_dt = date + lubridate::hours(hour)) |>
       dplyr::select(dplyr::all_of(
@@ -136,19 +157,27 @@ tidy_timelines <- function(histos, row_min = 1) {
         )
       )) |>
       dplyr::arrange(deployid, timeline_start_dt)
-    
-    histos_sub <- dplyr::filter(histos,
-                                hist_type == "TwentyMinTimeline",
-                                lubridate::hour(date) == 0)
-    bins <- list(bin = paste0("bin", 1:72),
-                 secs = seq(
-                   from = 0,
-                   by = 1200,
-                   length.out = 72
-                 ))
+
+    histos_sub <- dplyr::filter(
+      histos,
+      hist_type == "TwentyMinTimeline",
+      lubridate::hour(date) == 0
+    )
+    bins <- list(
+      bin = paste0("bin", 1:72),
+      secs = seq(
+        from = 0,
+        by = 1200,
+        length.out = 72
+      )
+    )
     bins <- as.data.frame(bins)
     timeline2 <- histos_sub |>
-      tidyr::pivot_longer(dplyr::starts_with("bin"), names_to = "bin", values_to = "dry_status") |>
+      tidyr::pivot_longer(
+        dplyr::starts_with("bin"),
+        names_to = "bin",
+        values_to = "dry_status"
+      ) |>
       merge(bins) |>
       dplyr::mutate(
         timeline_start_dt = date + lubridate::seconds(secs),

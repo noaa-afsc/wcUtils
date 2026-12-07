@@ -47,3 +47,16 @@ test_that("Test tidy_timelines: check for 20min data", {
   t_minutes <- unique(lubridate::minute(t$timeline_start_dt))
   expect_equal(expected_minutes, t_minutes)
 })
+test_that("TwentyMinTimeline: bin 0 (dry > 50% of period) maps to percent_dry 100", {
+  histos <- read_histos(test_path("fixtures", "41823-Histos.csv"))
+  raw <- histos$histos |>
+    dplyr::filter(hist_type == "TwentyMinTimeline") |>
+    dplyr::slice(1)
+  t <- tidy_timelines(histos)
+  first_day <- t[t$timeline_start_dt >= raw$date &
+                   t$timeline_start_dt < raw$date + 86400, ]
+  first_day <- first_day[order(first_day$timeline_start_dt), ]
+  bins <- unlist(raw[paste0("bin", 1:72)])
+  expect_equal(first_day$percent_dry, ifelse(bins == 0, 100, 0), ignore_attr = TRUE)
+  expect_equal(attr(t$timeline_start_dt, "tzone"), "UTC")
+})

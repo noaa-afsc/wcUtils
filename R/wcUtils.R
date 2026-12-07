@@ -8,6 +8,9 @@
 #' variables (e.g. set in `~/.Renviron`) or from a JSON keyfile. See
 #' [wc_post()].
 #'
+#' All date-times are parsed and returned in UTC, consistent with Argos.
+#' Wildlife Computers spreadsheets do not record a time zone.
+#'
 #' @keywords internal
 "_PACKAGE"
 
