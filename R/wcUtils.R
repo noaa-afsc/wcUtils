@@ -6,7 +6,7 @@
 #'
 #' API keys are read from the `WCACCESSKEY` and `WCSECRETKEY` environment
 #' variables (e.g. set in `~/.Renviron`) or from a JSON keyfile. See
-#' [wcPOST()].
+#' [wc_post()].
 #'
 #' @keywords internal
 "_PACKAGE"

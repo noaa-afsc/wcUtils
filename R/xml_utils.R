@@ -1,6 +1,6 @@
 #' Coerce portal API output to an xml2 document
 #'
-#' Accepts an `httr` response (from [wcPOST()]), an `httr2` response, an
+#' Accepts an `httr` response (from [wc_post()]), an `httr2` response, an
 #' `xml_document`, or a raw/character XML string.
 #' @noRd
 wc_as_xml <- function(x, call = rlang::caller_env()) {

@@ -26,9 +26,9 @@ test_that("wc_keys reads keyfile with correct field names", {
   expect_error(wc_keys(keyfile = "nope.json"), "does not exist")
 })
 
-test_that("wcGetZip default secret is WCSECRETKEY (not WCACCESSKEY)", {
+test_that("wc_get_zip default secret is WCSECRETKEY (not WCACCESSKEY)", {
   expect_equal(
-    deparse(formals(wcGetZip)$wc.secret),
+    deparse(formals(wc_get_zip)$wc.secret),
     'Sys.getenv("WCSECRETKEY")'
   )
 })
@@ -40,13 +40,13 @@ test_that("wc_request signs with HMAC and raises typed HTTP errors", {
     fake_response(401)
   })
   expect_error(
-    wcPOST("k", "s", params = "action=get_deployments"),
+    wc_post("k", "s", params = "action=get_deployments"),
     class = "wcUtils_http_error"
   )
   expect_equal(seen$keys, list(key = "k", secret = "s"))
 })
 
-test_that("wcGetCollaborators parses collaborator XML", {
+test_that("wc_get_collaborators parses collaborator XML", {
   xml <- '<?xml version="1.0"?><data version="1.0">
     <collaborator><id>a1</id><email_address>x@y.org</email_address></collaborator>
     <collaborator><id>b2</id><email_address>z@y.org</email_address></collaborator>
@@ -54,7 +54,7 @@ test_that("wcGetCollaborators parses collaborator XML", {
   local_mocked_bindings(wc_http_post = function(...) {
     fake_response(200, charToRaw(xml))
   })
-  out <- wcGetCollaborators("k", "s")
+  out <- wc_get_collaborators("k", "s")
   expect_equal(out$id, c("a1", "b2"))
   expect_equal(out$email_address, c("x@y.org", "z@y.org"))
 })
@@ -118,7 +118,7 @@ test_that("wc_download_zip retries corrupt archives with a bound", {
   expect_equal(calls, 2)
 })
 
-test_that("wcGetDownload parses archive, cleans up, leaves options intact", {
+test_that("wc_get_download parses archive, cleans up, leaves options intact", {
   tmp <- withr::local_tempdir()
   good <- make_zip(tmp)
   local_mocked_bindings(wc_http_post = function(
@@ -131,7 +131,7 @@ test_that("wcGetDownload parses archive, cleans up, leaves options intact", {
     fake_response(200)
   })
   warn_before <- getOption("warn")
-  out <- suppressWarnings(suppressMessages(wcGetDownload("x", "k", "s")))
+  out <- suppressWarnings(suppressMessages(wc_get_download("x", "k", "s")))
   expect_equal(getOption("warn"), warn_before)
   expect_true(all(c("histos", "haulout", "timelines") %in% names(out)))
   expect_equal(nrow(out$haulout), 2)

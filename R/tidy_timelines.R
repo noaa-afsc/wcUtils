@@ -1,6 +1,6 @@
 #' Apply 'tidy' data principles to the timeline histogram data stream
 #'
-#' \code{tidyTimelines} returns a 'tidy'd' data frame of timeline data
+#' \code{tidy_timelines} returns a 'tidy'd' data frame of timeline data
 #'
 #' The histogram data stream is provided in a 'wide' format (each row represents
 #' a time period and the observed values are provided in 1 to 72 'bin' columns).
@@ -24,7 +24,7 @@
 #'   in place of bins
 #' @export
 
-tidyTimelines <- function(histos, row_min = 1) {
+tidy_timelines <- function(histos, row_min = 1) {
   histos <- histos$histos
   histos <- dplyr::filter(histos,
                           hist_type %in% c('Percent', '1Percent', 
@@ -69,7 +69,7 @@ tidyTimelines <- function(histos, row_min = 1) {
     bins <- list(bin = paste0("bin", 1:24), hour = 0:23)
     bins <- as.data.frame(bins)
     timeline <- histos_sub %>%
-      tidyr::gather(bin, percent_dry, dplyr::starts_with('bin')) %>%
+      tidyr::pivot_longer(dplyr::starts_with("bin"), names_to = "bin", values_to = "percent_dry") %>%
       merge(bins) %>%
       dplyr::mutate(timeline_start_dt = date + lubridate::hours(hour)) %>%
       dplyr::select(dplyr::all_of(
@@ -94,7 +94,7 @@ tidyTimelines <- function(histos, row_min = 1) {
                  ))
     bins <- as.data.frame(bins)
     timeline <- histos_sub %>%
-      tidyr::gather(bin, dry_status, dplyr::starts_with('bin')) %>%
+      tidyr::pivot_longer(dplyr::starts_with("bin"), names_to = "bin", values_to = "dry_status") %>%
       merge(bins) %>%
       dplyr::mutate(
         timeline_start_dt = date + lubridate::seconds(secs),
@@ -124,7 +124,7 @@ tidyTimelines <- function(histos, row_min = 1) {
     bins <- list(bin = paste0("bin", 1:24), hour = 0:23)
     bins <- as.data.frame(bins)
     timeline1 <- histos_sub %>%
-      tidyr::gather(bin, percent_dry, dplyr::starts_with('bin')) %>%
+      tidyr::pivot_longer(dplyr::starts_with("bin"), names_to = "bin", values_to = "percent_dry") %>%
       merge(bins) %>%
       dplyr::mutate(timeline_start_dt = date + lubridate::hours(hour)) %>%
       dplyr::select(dplyr::all_of(
@@ -148,7 +148,7 @@ tidyTimelines <- function(histos, row_min = 1) {
                  ))
     bins <- as.data.frame(bins)
     timeline2 <- histos_sub %>%
-      tidyr::gather(bin, dry_status, dplyr::starts_with('bin')) %>%
+      tidyr::pivot_longer(dplyr::starts_with("bin"), names_to = "bin", values_to = "dry_status") %>%
       merge(bins) %>%
       dplyr::mutate(
         timeline_start_dt = date + lubridate::seconds(secs),

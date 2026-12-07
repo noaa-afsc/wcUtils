@@ -206,7 +206,7 @@
       ]
     }
 
-# read_fastGPS output is stable
+# read_fastgps output is stable
 
     {
       "type": "list",

@@ -3,16 +3,16 @@
 #' Returns deployments shared with you by other portal users
 #' (`action=get_collaborators`).
 #'
-#' @inheritParams wcPOST
+#' @inheritParams wc_post
 #'
 #' @return a data frame with columns `id` (deployment id) and `email_address`
 #'   (owner)
 #' @examples
 #' \dontrun{
-#' wcGetCollaborators()
+#' wc_get_collaborators()
 #' }
 #' @export
-wcGetCollaborators <- function(wc.key = Sys.getenv("WCACCESSKEY"),
+wc_get_collaborators <- function(wc.key = Sys.getenv("WCACCESSKEY"),
                                wc.secret = Sys.getenv("WCSECRETKEY"),
                                keyfile = NULL) {
   keys <- wc_keys(wc.key, wc.secret, keyfile)

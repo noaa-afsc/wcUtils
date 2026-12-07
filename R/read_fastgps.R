@@ -6,7 +6,7 @@
 #'
 #' @return a data frame
 #' @export
-read_fastGPS <- function(gps_file,to_lower = TRUE, fix_csv = FALSE) {
+read_fastgps <- function(gps_file,to_lower = TRUE, fix_csv = FALSE) {
   check_fix_csv(fix_csv)
   
   col_types <- readr::cols_only(
@@ -32,16 +32,13 @@ read_fastGPS <- function(gps_file,to_lower = TRUE, fix_csv = FALSE) {
     `TWIC Power` = readr::col_character(),
     `Fastloc Power` = readr::col_character(),
     Noise = readr::col_character(),
-    `Range Bits` = readr::col_integer(),
-    Id = readr::col_integer(),
-    Range = readr::col_integer(),
-    Signal = readr::col_character(),
-    Doppler = readr::col_character(),
-    CNR = readr::col_character()
+    `Range Bits` = readr::col_integer()
+    # per-satellite Id/Range/Signal/Doppler/CNR columns repeat and are dropped
 )
   
   gps_df <- readr::read_csv(gps_file, col_types = col_types,
-                            skip = 3) %>% 
+                            skip = 3, name_repair = "minimal",
+                            progress = FALSE, show_col_types = FALSE) %>% 
     janitor::clean_names() %>% 
     dplyr::rename(deployid = name)
   

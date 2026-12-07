@@ -1,6 +1,6 @@
 #' Return data portal unique IDs associated with a given PTT
 #'
-#' \code{wcGetPttID} returns a vector of deployment ID(s)
+#' \code{wc_get_ptt_id} returns a vector of deployment ID(s)
 #'
 #' This function presumes a PTT has been set up for deployments on the
 #' Wildlife Computers Data Portal. The vector of deployment ID(s) returned will
@@ -8,14 +8,14 @@
 #' with summary information one can use to determine the appropriate id.
 #' Argos uplink dates are returned in UTC.
 #'
-#' @param xml_content response from [wcPOST()] (with `action=get_deployments`)
+#' @param xml_content response from [wc_post()] (with `action=get_deployments`)
 #'   or an `xml_document`
 #' @param ptt valid PTT (decimal) value (required)
 #'
 #' @return a list with `ids` (character vector of deployment ids) and `df`
 #'   (data frame of deployment summaries; 0 rows if none matched)
 #' @export
-wcGetPttID <- function(xml_content, ptt = NULL) {
+wc_get_ptt_id <- function(xml_content, ptt = NULL) {
   doc <- wc_as_xml(xml_content)
   if (is.null(ptt)) {
     cli::cli_abort("You must provide a PTT ID.")

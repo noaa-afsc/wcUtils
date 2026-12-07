@@ -106,7 +106,7 @@ read_histos <- function(histo_file, to_lower = TRUE, dt_fmt = "%H:%M:%S %d-%b-%Y
   
   #find the rows with the histo limit values and populate the histo_limits df
   histo_limits <- histos_df %>% 
-    dplyr::filter(grepl("LIMITS",.$hist_type))
+    dplyr::filter(grepl("LIMITS", hist_type))
   
   if (nrow(histo_limits) > 0) {
     histo_limits <- histo_limits %>% 
@@ -114,9 +114,9 @@ read_histos <- function(histo_file, to_lower = TRUE, dt_fmt = "%H:%M:%S %d-%b-%Y
   }
   
   histos_df <- histos_df %>% 
-    dplyr::filter(!grepl("LIMITS",.$hist_type)) %>% 
+    dplyr::filter(!grepl("LIMITS", hist_type)) %>% 
     # should update this to dplyr::across() once 1.0 is released
-    dplyr::mutate_at(dplyr::vars(dplyr::starts_with("bin")), as.numeric) %>% 
+    dplyr::mutate(dplyr::across(dplyr::starts_with("bin"), as.numeric)) %>% 
     data.frame()
 
   return(list(histos = histos_df,limits = histo_limits))

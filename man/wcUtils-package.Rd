@@ -13,7 +13,7 @@ histograms, ECD histograms, PDTs, messages) produced by the portal or DAP.
 \details{
 API keys are read from the \code{WCACCESSKEY} and \code{WCSECRETKEY} environment
 variables (e.g. set in \verb{~/.Renviron}) or from a JSON keyfile. See
-\code{\link[=wcPOST]{wcPOST()}}.
+\code{\link[=wc_post]{wc_post()}}.
 }
 \author{
 \strong{Maintainer}: Josh M. London \email{josh.london@noaa.gov}

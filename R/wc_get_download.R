@@ -1,6 +1,6 @@
 #' Retrieve data from Wildlife Computers Data Portal
 #'
-#' \code{wcGetDownload} returns a list of data frames containing deployment
+#' \code{wc_get_download} returns a list of data frames containing deployment
 #' data.
 #'
 #' The portal returns deployment data as a zip archive of comma-separated
@@ -12,7 +12,7 @@
 #' | element | source file | parser |
 #' |---|---|---|
 #' | `locations` | `*-Locations.csv` | [read_locs()] |
-#' | `fastgps` | `*-<n>-FastGPS.csv` | [read_fastGPS()] |
+#' | `fastgps` | `*-<n>-FastGPS.csv` | [read_fastgps()] |
 #' | `all_locations` | `*-<n>-Locations.csv` | [read_locs()] |
 #' | `behavior` | `*-Behavior.csv` | [read_behav()] |
 #' | `ecdf` | `*-ECDHistos.csv` | [read_ecdf()] |
@@ -25,7 +25,7 @@
 #' `dive_durations`, and `time_depth` are added via the `tidy*` functions.
 #'
 #' @param id a single data portal unique deployment identifier
-#' @inheritParams wcPOST
+#' @inheritParams wc_post
 #' @param tidy whether to tidy the histogram data streams
 #' @param owner reserved for future use; currently ignored
 #' @param max_tries maximum download attempts for a corrupt archive
@@ -33,11 +33,11 @@
 #' @return a named list of data frames
 #' @examples
 #' \dontrun{
-#' dat <- wcGetDownload("5329f0c7a86a2318a060f1a6")
+#' dat <- wc_get_download("5329f0c7a86a2318a060f1a6")
 #' names(dat)
 #' }
 #' @export
-wcGetDownload <- function(id,
+wc_get_download <- function(id,
                           wc.key = Sys.getenv("WCACCESSKEY"),
                           wc.secret = Sys.getenv("WCSECRETKEY"),
                           keyfile = NULL,
@@ -71,7 +71,7 @@ parse_deployment_dir <- function(path, tidy = TRUE) {
     messages = find("^\\w+-All\\.csv$")
   )
   readers <- list(
-    locations = read_locs, fastgps = read_fastGPS, all_locations = read_locs,
+    locations = read_locs, fastgps = read_fastgps, all_locations = read_locs,
     behavior = read_behav, ecdf = read_ecdf, pdt = read_pdt,
     haulout = read_haulout, histos = read_histos, messages = read_allmsg
   )
@@ -88,10 +88,10 @@ parse_deployment_dir <- function(path, tidy = TRUE) {
   }
 
   if (tidy && !is.null(out$histos)) {
-    out$timelines <- tidyTimelines(out$histos)
-    out$dive_depths <- tidyDiveDepths(out$histos)
-    out$dive_durations <- tidyDiveDurations(out$histos)
-    out$time_depth <- tidyTimeAtDepth(out$histos)
+    out$timelines <- tidy_timelines(out$histos)
+    out$dive_depths <- tidy_dive_depths(out$histos)
+    out$dive_durations <- tidy_dive_durations(out$histos)
+    out$time_depth <- tidy_time_at_depth(out$histos)
   }
   out
 }

@@ -1,6 +1,6 @@
 #' Apply 'tidy' data principles to the dive-duration histogram data stream
 #' 
-#' \code{tidyDiveDurations} returns a 'tidy'd' data frame of dive duration data
+#' \code{tidy_dive_durations} returns a 'tidy'd' data frame of dive duration data
 #' 
 #' The histogram data stream is provided in a 'wide' format (each row represents a time period and the observed values are provided in 1 to 72 'bin' columns). This format can be difficult to work with in R and other data analysis platforms (e.g. database tables), so we use the \code{tidyr} and \code{dplyr} packages to manipulate the data into a more flexible, 'narrow' format. This results in a data structure where every row represents a single observation.
 #' 
@@ -10,7 +10,7 @@
 #'
 #' @return a data frame with tidy, narrow data structure and actual dive duration bin limits (when provided)
 #' @export
-tidyDiveDurations <- function(histos) {
+tidy_dive_durations <- function(histos) {
   histos_tbl <- histos$histos %>% 
     dplyr::filter(hist_type %in% c('DiveDuration'))
   
@@ -37,15 +37,15 @@ tidyDiveDurations <- function(histos) {
   if (nrow(limits) > 0) {
     limits <- dplyr::filter(histos$limits,hist_type == 'DiveDurationLIMITS') %>% 
       dplyr::select(-hist_type) %>% 
-      tidyr::gather(bin,bin_upper_limit,dplyr::starts_with('bin'))
+      tidyr::pivot_longer(dplyr::starts_with("bin"), names_to = "bin", values_to = "bin_upper_limit")
   }
   
   if(nrow(limits) > 0) {
     diveduration_out <- histos_tbl %>%
-      tidyr::gather(bin,num_dives, dplyr::starts_with('bin')) %>%
+      tidyr::pivot_longer(dplyr::starts_with("bin"), names_to = "bin", values_to = "num_dives") %>%
       dplyr::rename(diveduration_dt=date) %>% 
       dplyr::select(dplyr::all_of(c("deployid","diveduration_dt","bin","num_dives"))) %>%
-      dplyr::inner_join(limits) %>% 
+      dplyr::inner_join(limits, by = c("deployid", "bin")) %>% 
       dplyr::select(deployid,diveduration_dt,bin,bin_upper_limit,num_dives) %>% 
       dplyr::mutate(bin = factor(bin, 
                                  levels = paste0("bin",1:72), 
@@ -53,7 +53,7 @@ tidyDiveDurations <- function(histos) {
       dplyr::arrange(deployid,diveduration_dt,bin) 
   } else {
     diveduration_out <- histos_tbl %>%
-      tidyr::gather(bin,num_dives, dplyr::starts_with('bin')) %>%
+      tidyr::pivot_longer(dplyr::starts_with("bin"), names_to = "bin", values_to = "num_dives") %>%
       dplyr::rename(diveduration_dt=date) %>% 
       dplyr::select(dplyr::all_of(c("deployid","diveduration_dt","bin","num_dives"))) %>%
       dplyr::select(deployid,diveduration_dt,bin,num_dives) %>% 

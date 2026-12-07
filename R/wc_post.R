@@ -1,6 +1,6 @@
 #' Send POST to Wildlife Computers Data Portal API
 #'
-#' \code{wcPOST} returns a response from a POST to the API
+#' \code{wc_post} returns a response from a POST to the API
 #'
 #' This function provides basic access to the API via POST. The `params` value
 #' contains the string to include in the body of the POST. The default action
@@ -33,11 +33,11 @@
 #'   `httr::content()`.
 #' @examples
 #' \dontrun{
-#' r <- wcPOST()
-#' ids <- wcGetIDs(r)
+#' r <- wc_post()
+#' ids <- wc_get_ids(r)
 #' }
 #' @export
-wcPOST <- function(wc.key = Sys.getenv("WCACCESSKEY"),
+wc_post <- function(wc.key = Sys.getenv("WCACCESSKEY"),
                    wc.secret = Sys.getenv("WCSECRETKEY"),
                    keyfile = NULL,
                    params = "action=get_deployments") {

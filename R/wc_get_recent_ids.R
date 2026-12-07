@@ -1,11 +1,11 @@
 #' Return deployment IDs with new data in the last `days` days
 #'
-#' \code{wcGetRecentIDs} returns a vector of deployment IDs
+#' \code{wc_get_recent_ids} returns a vector of deployment IDs
 #'
 #' Returns the subset of deployment IDs whose last Argos uplink falls within
 #' the last `days` days (relative to the current time). Default is 14 days.
 #'
-#' @param xml_content response from [wcPOST()] (with `action=get_deployments`)
+#' @param xml_content response from [wc_post()] (with `action=get_deployments`)
 #'   or an `xml_document`
 #' @param days numeric time window in days
 #' @param now reference time (POSIXct); defaults to the current time. Mainly
@@ -13,7 +13,7 @@
 #'
 #' @return character vector of deployment IDs
 #' @export
-wcGetRecentIDs <- function(xml_content, days = 14, now = Sys.time()) {
+wc_get_recent_ids <- function(xml_content, days = 14, now = Sys.time()) {
   doc <- wc_as_xml(xml_content)
   start_epoch <- as.numeric(now) - days * 86400
   xpath <- paste0(

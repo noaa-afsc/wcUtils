@@ -1,8 +1,8 @@
 doc <- function() xml2::read_xml(test_path("fixtures", "deployments.xml"))
 
-test_that("wcGetIDs returns all ids", {
+test_that("wc_get_ids returns all ids", {
   expect_equal(
-    wcGetIDs(doc()),
+    wc_get_ids(doc()),
     c(
       "5329f0c7a86a2318a060f1a6",
       "5329f0c7a86a2318a060f1a8",
@@ -11,8 +11,8 @@ test_that("wcGetIDs returns all ids", {
   )
 })
 
-test_that("wcGetDeployID works on xml_document (multi-class) input", {
-  expect_warning(res <- wcGetDeployID(doc(), "PV2020_0001"), "More than one")
+test_that("wc_get_deploy_id works on xml_document (multi-class) input", {
+  expect_warning(res <- wc_get_deploy_id(doc(), "PV2020_0001"), "More than one")
   expect_equal(
     res$ids,
     c("5329f0c7a86a2318a060f1a6", "5329f0c7a86a2318a060f1b0")
@@ -24,36 +24,36 @@ test_that("wcGetDeployID works on xml_document (multi-class) input", {
   )
 })
 
-test_that("wcGetDeployID returns empty df on no match", {
-  expect_warning(res <- wcGetDeployID(doc(), "nope"), "No deployment")
+test_that("wc_get_deploy_id returns empty df on no match", {
+  expect_warning(res <- wc_get_deploy_id(doc(), "nope"), "No deployment")
   expect_length(res$ids, 0)
   expect_equal(nrow(res$df), 0)
 })
 
 test_that("lookup values are safely quoted", {
-  expect_warning(res <- wcGetDeployID(doc(), "x' or '1'='1"), "No deployment")
+  expect_warning(res <- wc_get_deploy_id(doc(), "x' or '1'='1"), "No deployment")
   expect_length(res$ids, 0)
 })
 
-test_that("wcGetPttID matches ptt and handles missing deploy_id", {
-  expect_warning(res <- wcGetPttID(doc(), 5603), NA)
+test_that("wc_get_ptt_id matches ptt and handles missing deploy_id", {
+  expect_warning(res <- wc_get_ptt_id(doc(), 5603), NA)
   expect_equal(res$ids, "5329f0c7a86a2318a060f1a8")
   expect_true(is.na(res$df$deployid))
 })
 
-test_that("wcGetProjectIDs filters by Project label", {
-  expect_equal(wcGetProjectIDs(doc(), "Bering"), "5329f0c7a86a2318a060f1a6")
-  expect_length(wcGetProjectIDs(doc(), "Nope"), 0)
+test_that("wc_get_project_ids filters by Project label", {
+  expect_equal(wc_get_project_ids(doc(), "Bering"), "5329f0c7a86a2318a060f1a6")
+  expect_length(wc_get_project_ids(doc(), "Nope"), 0)
 })
 
-test_that("wcGetRecentIDs uses last uplink window", {
+test_that("wc_get_recent_ids uses last uplink window", {
   now <- as.POSIXct(1500100000 + 86400, origin = "1970-01-01", tz = "UTC")
   expect_equal(
-    wcGetRecentIDs(doc(), days = 14, now = now),
+    wc_get_recent_ids(doc(), days = 14, now = now),
     "5329f0c7a86a2318a060f1b0"
   )
 })
 
 test_that("invalid input errors informatively", {
-  expect_error(wcGetIDs(list()), "must be")
+  expect_error(wc_get_ids(list()), "must be")
 })

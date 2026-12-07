@@ -1,18 +1,18 @@
 #' Return deployment IDs associated with a given Project label
 #'
-#' \code{wcGetProjectIDs} returns a vector of deployment IDs
+#' \code{wc_get_project_ids} returns a vector of deployment IDs
 #'
 #' This function presumes a custom label category, 'Project', has been set up
 #' for deployments on the Wildlife Computers Data Portal. The deployment IDs
 #' returned are those whose Project label matches `project`.
 #'
-#' @param xml_content response from [wcPOST()] (with `action=get_deployments`)
+#' @param xml_content response from [wc_post()] (with `action=get_deployments`)
 #'   or an `xml_document`
 #' @param project valid project name (required)
 #'
 #' @return character vector of deployment IDs
 #' @export
-wcGetProjectIDs <- function(xml_content, project = NULL) {
+wc_get_project_ids <- function(xml_content, project = NULL) {
   doc <- wc_as_xml(xml_content)
   if (is.null(project)) {
     cli::cli_abort("You must provide a {.arg project} name.")

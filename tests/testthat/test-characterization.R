@@ -26,17 +26,17 @@ test_that("read_allmsg output is stable", {
   )
 })
 
-test_that("read_fastGPS output is stable", {
+test_that("read_fastgps output is stable", {
   expect_snapshot_value(
-    df_signature(read_fastGPS(test_path("fixtures", "164834-FastGPS.csv"))),
+    df_signature(read_fastgps(test_path("fixtures", "164834-FastGPS.csv"))),
     style = "json2"
   )
 })
 
 test_that("tidy histogram outputs are stable", {
   h <- read_histos(test_path("fixtures", "39489-Histos.csv"))
-  expect_snapshot_value(df_signature(tidyTimelines(h)), style = "json2")
-  expect_snapshot_value(df_signature(tidyDiveDepths(h)), style = "json2")
-  expect_snapshot_value(df_signature(tidyDiveDurations(h)), style = "json2")
-  expect_snapshot_value(df_signature(tidyTimeAtDepth(h)), style = "json2")
+  expect_snapshot_value(df_signature(tidy_timelines(h)), style = "json2")
+  expect_snapshot_value(df_signature(tidy_dive_depths(h)), style = "json2")
+  expect_snapshot_value(df_signature(tidy_dive_durations(h)), style = "json2")
+  expect_snapshot_value(df_signature(tidy_time_at_depth(h)), style = "json2")
 })

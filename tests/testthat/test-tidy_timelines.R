@@ -1,20 +1,20 @@
-test_that("Test tidyTimelines: return tibble of expected dimensions", {
+test_that("Test tidy_timelines: return tibble of expected dimensions", {
   histos_file <- test_path('fixtures', '39489-Histos.csv')
   histos <- read_histos(histos_file)
-  expect_equal(dim(tidyTimelines(histos)), c(6864,4))
+  expect_equal(dim(tidy_timelines(histos)), c(6864,4))
 })
 
-test_that("Test tidyTimelines: check names", {
+test_that("Test tidy_timelines: check names", {
   histos_file <- test_path('fixtures', '39489-Histos.csv')
   histos <- read_histos(histos_file)
-  expect_equal(names(tidyTimelines(histos)), c("deployid", "hist_type", 
+  expect_equal(names(tidy_timelines(histos)), c("deployid", "hist_type", 
                                                "timeline_start_dt", "percent_dry"))
 })
 
-test_that("Test tidyTimelines: check for hourly data", {
+test_that("Test tidy_timelines: check for hourly data", {
   histos_file <- test_path('fixtures', '39489-Histos.csv')
   histos <- read_histos(histos_file)
-  t <- tidyTimelines(histos)
+  t <- tidy_timelines(histos)
   expected_hours <- seq.int(0,23)
   t_hours <- unique(lubridate::hour(t$timeline_start_dt))
   expect_equal(expected_hours, t_hours)
@@ -23,23 +23,23 @@ test_that("Test tidyTimelines: check for hourly data", {
   expect_equal(expected_minutes, t_minutes)
 })
 
-test_that("Test tidyTimelines: percent_dry values from 0-100", {
+test_that("Test tidy_timelines: percent_dry values from 0-100", {
   histos_file <- test_path('fixtures', '39489-Histos.csv')
   histos <- read_histos(histos_file)
-  t <- tidyTimelines(histos)
+  t <- tidy_timelines(histos)
   expect_equal(range(t$percent_dry), c(0,100))
 })
 
-test_that("Test tidyTimelines: return tibble of expected dimensions for 20min", {
+test_that("Test tidy_timelines: return tibble of expected dimensions for 20min", {
   histos_file <- test_path('fixtures', '41823-Histos.csv')
   histos <- read_histos(histos_file)
-  expect_equal(dim(tidyTimelines(histos)), c(7560,4))
+  expect_equal(dim(tidy_timelines(histos)), c(7560,4))
 })
 
-test_that("Test tidyTimelines: check for 20min data", {
+test_that("Test tidy_timelines: check for 20min data", {
   histos_file <- test_path('fixtures', '41823-Histos.csv')
   histos <- read_histos(histos_file)
-  t <- tidyTimelines(histos)
+  t <- tidy_timelines(histos)
   expected_hours <- seq.int(0,23)
   t_hours <- unique(lubridate::hour(t$timeline_start_dt))
   expect_equal(expected_hours, t_hours)
