@@ -47,29 +47,23 @@ read_ecdf <- function(ecdf_csv) {
     Ptt = readr::col_integer(),
     Source = readr::col_character(),
     Instr = readr::col_character(),
-    Start = readr::col_datetime("%H:%M:%S %d-%b-%Y"),
-    End = readr::col_datetime("%H:%M:%S %d-%b-%Y"),
+    Start = readr::col_datetime(wc_dt_fmt),
+    End = readr::col_datetime(wc_dt_fmt),
     Kind = readr::col_character(),
     Type = readr::col_character()
   )
 
-  .orders <- c("dmY HMS", "Ymd HMS", "HMS dbY", "dbY HMS")
-
   ecdhistos <-
-    readr::read_csv(ecdf_csv, col_types = .cols) %>%
-    # dplyr::mutate(
-    #   Start = lubridate::parse_date_time(Start, .orders),
-    #   End = lubridate::parse_date_time(End, .orders)
-    # ) %>%
-    janitor::clean_names(case = "snake") %>%
-    dplyr::select(-c(min_sec, max_sec)) %>%
-    dplyr::arrange(deploy_id, start) %>%
+    readr::read_csv(ecdf_csv, col_types = .cols) |>
+    janitor::clean_names(case = "snake") |>
+    dplyr::select(-c(min_sec, max_sec)) |>
+    dplyr::arrange(deploy_id, start) |>
     # begin pivot of data to longer, tidy format
     tidyr::pivot_longer(
       cols = c(min_depth, percent_20:percent_100),
       names_to = "ecd_pct",
       values_to = "depth_break"
-    ) %>%
+    ) |>
     dplyr::mutate(
       ecd_pct = dplyr::case_when(
         ecd_pct == "min_depth" ~ 0.0,
@@ -81,11 +75,11 @@ read_ecdf <- function(ecdf_csv) {
         ecd_pct == "percent_80" ~ 80.0,
         ecd_pct == "percent_100" ~ 100.0
       )
-    ) %>%
-    dplyr::group_by(deploy_id, ptt, source, instr, start, end, kind, type) %>%
-    dplyr::arrange(ecd_pct, .by_group = TRUE) %>%
-    tidyr::nest() %>%
-    tidyr::pivot_wider(names_from = type, values_from = data) %>%
+    ) |>
+    dplyr::group_by(deploy_id, ptt, source, instr, start, end, kind, type) |>
+    dplyr::arrange(ecd_pct, .by_group = TRUE) |>
+    tidyr::nest() |>
+    tidyr::pivot_wider(names_from = type, values_from = data) |>
     dplyr::mutate(
       dry = purrr::map_dbl(
         dry,
@@ -99,13 +93,13 @@ read_ecdf <- function(ecdf_csv) {
         deep,
         ~ purrr::pluck(., "max_dives", 1, .default = 0.0)
       )
-    ) %>%
-    dplyr::rename(percent_dry = dry) %>%
-    dplyr::ungroup() %>%
+    ) |>
+    dplyr::rename(percent_dry = dry) |>
+    dplyr::ungroup() |>
     dplyr::mutate(
       shallow_ecdf = purrr::map2("shallow", shallow, as_ecdf),
       deep_ecdf = purrr::map2("deep", deep, as_ecdf)
-    ) %>%
+    ) |>
     dplyr::mutate(
       ecdf_status = purrr::map2_chr(shallow_ecdf, deep_ecdf, ecdf_status),
       full_ecdf = purrr::map2(
@@ -114,6 +108,6 @@ read_ecdf <- function(ecdf_csv) {
         combine_ecdf,
         return = "ecdf"
       )
-    ) %>%
+    ) |>
     dplyr::select(-c(shallow, deep))
 }

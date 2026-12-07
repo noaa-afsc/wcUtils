@@ -52,7 +52,7 @@ tidy_timelines <- function(histos, row_min = 1) {
     return(NULL)
   }
   
-  types <- histos %>% dplyr::distinct(hist_type) %>% dplyr::pull()
+  types <- histos |> dplyr::distinct(hist_type) |> dplyr::pull()
   
   if (length(types) > 1) {
     rlang::warn(
@@ -68,10 +68,10 @@ tidy_timelines <- function(histos, row_min = 1) {
                                 lubridate::hour(date) == 0)
     bins <- list(bin = paste0("bin", 1:24), hour = 0:23)
     bins <- as.data.frame(bins)
-    timeline <- histos_sub %>%
-      tidyr::pivot_longer(dplyr::starts_with("bin"), names_to = "bin", values_to = "percent_dry") %>%
-      merge(bins) %>%
-      dplyr::mutate(timeline_start_dt = date + lubridate::hours(hour)) %>%
+    timeline <- histos_sub |>
+      tidyr::pivot_longer(dplyr::starts_with("bin"), names_to = "bin", values_to = "percent_dry") |>
+      merge(bins) |>
+      dplyr::mutate(timeline_start_dt = date + lubridate::hours(hour)) |>
       dplyr::select(dplyr::all_of(
         c(
           "deployid",
@@ -79,7 +79,7 @@ tidy_timelines <- function(histos, row_min = 1) {
           "timeline_start_dt",
           "percent_dry"
         )
-      )) %>%
+      )) |>
       dplyr::arrange(deployid, timeline_start_dt)
   }
   
@@ -93,13 +93,13 @@ tidy_timelines <- function(histos, row_min = 1) {
                    length.out = 72
                  ))
     bins <- as.data.frame(bins)
-    timeline <- histos_sub %>%
-      tidyr::pivot_longer(dplyr::starts_with("bin"), names_to = "bin", values_to = "dry_status") %>%
-      merge(bins) %>%
+    timeline <- histos_sub |>
+      tidyr::pivot_longer(dplyr::starts_with("bin"), names_to = "bin", values_to = "dry_status") |>
+      merge(bins) |>
       dplyr::mutate(
         timeline_start_dt = date + lubridate::seconds(secs),
         percent_dry = ifelse(dry_status == 0, 100, 0)
-      ) %>%
+      ) |>
       dplyr::select(dplyr::all_of(
         c(
           "deployid",
@@ -107,7 +107,7 @@ tidy_timelines <- function(histos, row_min = 1) {
           "timeline_start_dt",
           "percent_dry"
         )
-      )) %>%
+      )) |>
       dplyr::arrange(deployid, timeline_start_dt)
   }
   
@@ -123,10 +123,10 @@ tidy_timelines <- function(histos, row_min = 1) {
                                 lubridate::hour(date) == 0)
     bins <- list(bin = paste0("bin", 1:24), hour = 0:23)
     bins <- as.data.frame(bins)
-    timeline1 <- histos_sub %>%
-      tidyr::pivot_longer(dplyr::starts_with("bin"), names_to = "bin", values_to = "percent_dry") %>%
-      merge(bins) %>%
-      dplyr::mutate(timeline_start_dt = date + lubridate::hours(hour)) %>%
+    timeline1 <- histos_sub |>
+      tidyr::pivot_longer(dplyr::starts_with("bin"), names_to = "bin", values_to = "percent_dry") |>
+      merge(bins) |>
+      dplyr::mutate(timeline_start_dt = date + lubridate::hours(hour)) |>
       dplyr::select(dplyr::all_of(
         c(
           "deployid",
@@ -134,7 +134,7 @@ tidy_timelines <- function(histos, row_min = 1) {
           "timeline_start_dt",
           "percent_dry"
         )
-      )) %>%
+      )) |>
       dplyr::arrange(deployid, timeline_start_dt)
     
     histos_sub <- dplyr::filter(histos,
@@ -147,13 +147,13 @@ tidy_timelines <- function(histos, row_min = 1) {
                    length.out = 72
                  ))
     bins <- as.data.frame(bins)
-    timeline2 <- histos_sub %>%
-      tidyr::pivot_longer(dplyr::starts_with("bin"), names_to = "bin", values_to = "dry_status") %>%
-      merge(bins) %>%
+    timeline2 <- histos_sub |>
+      tidyr::pivot_longer(dplyr::starts_with("bin"), names_to = "bin", values_to = "dry_status") |>
+      merge(bins) |>
       dplyr::mutate(
         timeline_start_dt = date + lubridate::seconds(secs),
         percent_dry = ifelse(dry_status == 0, 100, 0)
-      ) %>%
+      ) |>
       dplyr::select(dplyr::all_of(
         c(
           "deployid",
@@ -161,7 +161,7 @@ tidy_timelines <- function(histos, row_min = 1) {
           "timeline_start_dt",
           "percent_dry"
         )
-      )) %>%
+      )) |>
       dplyr::arrange(deployid, timeline_start_dt)
     timeline <- dplyr::bind_rows(timeline1, timeline2)
   }

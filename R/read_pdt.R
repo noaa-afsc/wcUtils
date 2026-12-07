@@ -15,18 +15,18 @@ read_pdt <- function(pdt_csv) {
   readr::read_csv(pdt_csv,
                   col_types = readr::cols(.default = readr::col_character()),
                   progress = FALSE,
-                  show_col_types = FALSE) %>%
+                  show_col_types = FALSE) |>
     dplyr::select("DeployID", "Date",
-                  dplyr::starts_with(c("Depth", "MinTemp", "MaxTemp"))) %>%
-    dplyr::select(-dplyr::ends_with("Error"), -dplyr::any_of("DepthSensor")) %>%
+                  dplyr::starts_with(c("Depth", "MinTemp", "MaxTemp"))) |>
+    dplyr::select(-dplyr::ends_with("Error"), -dplyr::any_of("DepthSensor")) |>
     tidyr::pivot_longer(dplyr::starts_with(c("Depth", "MinTemp", "MaxTemp")),
                         names_to = ".value",
                         names_pattern = "(^.{0,5})",
-                        values_drop_na = TRUE) %>%
+                        values_drop_na = TRUE) |>
     dplyr::mutate(
       Date = lubridate::parse_date_time(.data$Date, .orders, tz = "UTC"),
       dplyr::across(c("Depth", "MinTe", "MaxTe"), as.numeric)
-    ) %>%
-    dplyr::arrange(.data$DeployID, .data$Date, .data$Depth) %>%
+    ) |>
+    dplyr::arrange(.data$DeployID, .data$Date, .data$Depth) |>
     janitor::clean_names()
 }

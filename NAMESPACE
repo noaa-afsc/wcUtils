@@ -44,7 +44,6 @@ export(wc_get_recent_ids)
 export(wc_get_zip)
 export(wc_post)
 export(x_pct_depth)
-importFrom(magrittr,"%>%")
 importFrom(rlang,
   "%||%",
   .data

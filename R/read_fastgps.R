@@ -38,15 +38,15 @@ read_fastgps <- function(gps_file,to_lower = TRUE, fix_csv = FALSE) {
   
   gps_df <- readr::read_csv(gps_file, col_types = col_types,
                             skip = 3, name_repair = "minimal",
-                            progress = FALSE, show_col_types = FALSE) %>% 
-    janitor::clean_names() %>% 
+                            progress = FALSE, show_col_types = FALSE) |>
+    janitor::clean_names() |>
     dplyr::rename(deployid = name)
   
-  gps_df <- gps_df %>% 
-    dplyr::mutate(date_time = lubridate::parse_date_time(paste(day,time),"dbYHMS",tz = "UTC")) %>% 
-    dplyr::select(-day,-time) %>% 
-    dplyr::group_by(deployid) %>% 
-    dplyr::arrange(deployid,date_time) %>% 
+  gps_df <- gps_df |>
+    dplyr::mutate(date_time = lubridate::parse_date_time(paste(day,time),"dbYHMS",tz = "UTC")) |>
+    dplyr::select(-day,-time) |>
+    dplyr::group_by(deployid) |>
+    dplyr::arrange(deployid,date_time) |>
     data.frame()
   
   return(gps_df)

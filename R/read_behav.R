@@ -16,8 +16,8 @@ read_behav <- function(behav_file,to_lower = TRUE, fix_csv = FALSE) {
     Source = readr::col_character(),
     Instr = readr::col_character(),
     Count = readr::col_integer(),
-    Start = readr::col_datetime("%H:%M:%S %d-%b-%Y"),
-    End = readr::col_datetime("%H:%M:%S %d-%b-%Y"),
+    Start = readr::col_datetime(wc_dt_fmt),
+    End = readr::col_datetime(wc_dt_fmt),
     What = readr::col_character(),
     Number = readr::col_integer(),
     Shape = readr::col_character(),
@@ -29,13 +29,13 @@ read_behav <- function(behav_file,to_lower = TRUE, fix_csv = FALSE) {
     Deep = readr::col_integer()
   )
   
-  behav_df <- readr::read_csv(behav_file,col_types = col_types) %>% 
-    janitor::clean_names() %>% 
+  behav_df <- readr::read_csv(behav_file,col_types = col_types) |>
+    janitor::clean_names() |>
     dplyr::rename(deployid = deploy_id)
   
-  behav_df <- behav_df %>% 
-    dplyr::group_by(deployid) %>% 
-    dplyr::arrange(deployid,start) %>%
+  behav_df <- behav_df |>
+    dplyr::group_by(deployid) |>
+    dplyr::arrange(deployid,start) |>
     data.frame()
   
   return(behav_df)

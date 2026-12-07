@@ -4,12 +4,7 @@
 \alias{read_histos}
 \title{Parse a *-Histos.csv files into a proper data.frame}
 \usage{
-read_histos(
-  histo_file,
-  to_lower = TRUE,
-  dt_fmt = "\%H:\%M:\%S \%d-\%b-\%Y",
-  fix_csv = FALSE
-)
+read_histos(histo_file, to_lower = TRUE, dt_fmt = wc_dt_fmt, fix_csv = FALSE)
 }
 \arguments{
 \item{histo_file}{file path or file connection to a *-Histos.csv file}

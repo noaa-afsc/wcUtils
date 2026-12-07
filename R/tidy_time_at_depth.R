@@ -24,7 +24,7 @@
 #'   time-at-depth bin limits (when provided)
 #' @export
 tidy_time_at_depth <- function(histos) {
-  histos_tbl <- histos$histos %>% 
+  histos_tbl <- histos$histos |>
     dplyr::filter(hist_type %in% c('TAD'))
   
   if (nrow(histos_tbl) == 0) {
@@ -48,30 +48,30 @@ tidy_time_at_depth <- function(histos) {
     )
   }
   if (nrow(limits) > 0) {
-    limits <- dplyr::filter(histos$limits,hist_type == 'TADLIMITS') %>% 
-      dplyr::select(-hist_type) %>% 
+    limits <- dplyr::filter(histos$limits,hist_type == 'TADLIMITS') |>
+      dplyr::select(-hist_type) |>
       tidyr::pivot_longer(dplyr::starts_with("bin"), names_to = "bin", values_to = "bin_upper_limit")
   }
   if (nrow(limits) > 0) {
-  tad_out <- histos_tbl %>%
-    tidyr::pivot_longer(dplyr::starts_with("bin"), names_to = "bin", values_to = "pct_tad") %>%
-    dplyr::rename(tad_start_dt=date) %>% 
-    dplyr::select(dplyr::all_of(c("deployid","tad_start_dt","bin","pct_tad"))) %>%
-    dplyr::inner_join(limits, by = c("deployid", "bin")) %>% 
-    dplyr::select(deployid,tad_start_dt,bin,bin_upper_limit,pct_tad) %>% 
+  tad_out <- histos_tbl |>
+    tidyr::pivot_longer(dplyr::starts_with("bin"), names_to = "bin", values_to = "pct_tad") |>
+    dplyr::rename(tad_start_dt=date) |>
+    dplyr::select(dplyr::all_of(c("deployid","tad_start_dt","bin","pct_tad"))) |>
+    dplyr::inner_join(limits, by = c("deployid", "bin")) |>
+    dplyr::select(deployid,tad_start_dt,bin,bin_upper_limit,pct_tad) |>
     dplyr::mutate(bin = factor(bin, 
                                levels = paste0("bin",1:72), 
-                               ordered = TRUE)) %>% 
+                               ordered = TRUE)) |>
     dplyr::arrange(deployid,tad_start_dt,bin) 
   } else {
-    tad_out <- histos_tbl %>%
-      tidyr::pivot_longer(dplyr::starts_with("bin"), names_to = "bin", values_to = "pct_tad") %>%
-      dplyr::rename(tad_start_dt=date) %>% 
-      dplyr::select(dplyr::all_of(c("deployid","tad_start_dt","bin","pct_tad"))) %>%
-      dplyr::select(deployid,tad_start_dt,bin,pct_tad) %>% 
+    tad_out <- histos_tbl |>
+      tidyr::pivot_longer(dplyr::starts_with("bin"), names_to = "bin", values_to = "pct_tad") |>
+      dplyr::rename(tad_start_dt=date) |>
+      dplyr::select(dplyr::all_of(c("deployid","tad_start_dt","bin","pct_tad"))) |>
+      dplyr::select(deployid,tad_start_dt,bin,pct_tad) |>
       dplyr::mutate(bin = factor(bin, 
                                  levels = paste0("bin",1:72), 
-                                 ordered = TRUE)) %>% 
+                                 ordered = TRUE)) |>
       dplyr::arrange(deployid,tad_start_dt,bin) 
   }
   

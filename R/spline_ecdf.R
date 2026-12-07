@@ -15,7 +15,7 @@ spline_ecdf <- function(ecdf, bin.width) {
     return(NULL)
   }
   
-  ecdf <- ecdf %>% drop_deep_zero() %>% 
+  ecdf <- ecdf |> drop_deep_zero() |>
     dplyr::arrange(depth_break)
   
   n <- nrow(ecdf)

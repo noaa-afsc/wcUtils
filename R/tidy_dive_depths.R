@@ -11,7 +11,7 @@
 #' @return a data frame with tidy, narrow data structure and actual dive depths bin limits (when provided)
 #' @export
 tidy_dive_depths <- function(histos) {
-  histos_tbl <- histos$histos %>% 
+  histos_tbl <- histos$histos |>
     dplyr::filter(hist_type %in% c('DiveDepth'))
   
   if (nrow(histos_tbl) == 0) {
@@ -35,31 +35,31 @@ tidy_dive_depths <- function(histos) {
     )
   }
   if (nrow(limits) > 0) {
-    limits <- dplyr::filter(histos$limits,hist_type == 'DiveDepthLIMITS') %>% 
-      dplyr::select(-hist_type) %>% 
+    limits <- dplyr::filter(histos$limits,hist_type == 'DiveDepthLIMITS') |>
+      dplyr::select(-hist_type) |>
       tidyr::pivot_longer(dplyr::starts_with("bin"), names_to = "bin", values_to = "bin_upper_limit")
   }
   
   if(nrow(limits) > 0) {
-    divedepth_out <- histos_tbl %>%
-      tidyr::pivot_longer(dplyr::starts_with("bin"), names_to = "bin", values_to = "num_dives") %>%
-      dplyr::rename(divedepth_dt=date) %>% 
-      dplyr::select(dplyr::all_of(c("deployid","divedepth_dt","bin","num_dives"))) %>%
-      dplyr::inner_join(limits, by = c("deployid", "bin")) %>% 
-      dplyr::select(deployid,divedepth_dt,bin,bin_upper_limit,num_dives) %>% 
+    divedepth_out <- histos_tbl |>
+      tidyr::pivot_longer(dplyr::starts_with("bin"), names_to = "bin", values_to = "num_dives") |>
+      dplyr::rename(divedepth_dt=date) |>
+      dplyr::select(dplyr::all_of(c("deployid","divedepth_dt","bin","num_dives"))) |>
+      dplyr::inner_join(limits, by = c("deployid", "bin")) |>
+      dplyr::select(deployid,divedepth_dt,bin,bin_upper_limit,num_dives) |>
       dplyr::mutate(bin = factor(bin, 
                                  levels = paste0("bin",1:72), 
-                                 ordered = TRUE)) %>% 
+                                 ordered = TRUE)) |>
       dplyr::arrange(deployid,divedepth_dt,bin) 
   } else {
-    divedepth_out <- histos_tbl %>%
-      tidyr::pivot_longer(dplyr::starts_with("bin"), names_to = "bin", values_to = "num_dives") %>%
-      dplyr::rename(divedepth_dt=date) %>% 
-      dplyr::select(dplyr::all_of(c("deployid","divedepth_dt","bin","num_dives"))) %>%
-      dplyr::select(deployid,divedepth_dt,bin,num_dives) %>% 
+    divedepth_out <- histos_tbl |>
+      tidyr::pivot_longer(dplyr::starts_with("bin"), names_to = "bin", values_to = "num_dives") |>
+      dplyr::rename(divedepth_dt=date) |>
+      dplyr::select(dplyr::all_of(c("deployid","divedepth_dt","bin","num_dives"))) |>
+      dplyr::select(deployid,divedepth_dt,bin,num_dives) |>
       dplyr::mutate(bin = factor(bin, 
                                  levels = paste0("bin",1:72), 
-                                 ordered = TRUE)) %>% 
+                                 ordered = TRUE)) |>
       dplyr::arrange(deployid,divedepth_dt,bin) 
   }
   
