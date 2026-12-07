@@ -1,3 +1,57 @@
+# wcUtils 0.3.0
+
+## Breaking changes
+
+* All readers return ungrouped tibbles sorted by `deployid` and time (previously
+  grouped-then-converted data.frames).
+* `read_ecdf()`: `deploy_id` is now `deployid`; `ptt` is character; the
+  `n_dives_shallow`/`n_dives_deep` columns are replaced by a single `max_dives`.
+  Per the WC spec, MaxDives is repeated on shallow/deep rows and is not a
+  per-region count.
+* `read_pdt()`: output columns are `deployid`, `ptt`, `date`, `duration`,
+  `partial`, `bin`, `depth`, `depth_error`, `min_temp`, `max_temp`, and
+  `discont` when present (previously `deploy_id`, `min_te`, `max_te`).
+* `read_locs()`: `offset`, `offset_orientation`, `gpe_msd`, and `gpe_u` are numeric.
+* `wc_get_download()`: raw `*-FastGPS.csv` is returned as `fastgps_raw`;
+  `fastgps` and `all_locations` use the highest GPS Solver run.
+
+## Bug fixes (consistency with WC Spreadsheet File Descriptions)
+
+* File discovery in `wc_get_download()` matched neither real FastGPS file name
+  and failed for DeployIDs containing hyphens. It now classifies files by
+  suffix.
+* `read_ecdf()` now handles every `Percent_##` column (including 25 and 50), not
+  only a fixed set. ECD types other than shallow/deep/dry are kept in
+  `other_types`, with a warning.
+* `read_locs()` keeps fractional seconds (e.g. FastGPS times in X-Locations).
+  A dead title-case column branch was removed; header capitalization variants
+  are normalized.
+* `tidy_dive_depths()` accepts the spec name `DiveMaxDepth`.
+
+## New features
+
+* New readers: `read_status()`, `read_ddn()`, `read_minmaxdepth()`,
+  `read_series()`, `read_series_range()`, `read_sst()`. All are wired into
+  `wc_get_download()`.
+* `wc_get_locations()` wraps the API `get_locations` action.
+* `wc_get_download(gpe3 = TRUE)` requests the default GPE3 run, and `tidy` can
+  select specific outputs.
+* `read_locs()` and `read_allmsg()` add `satellite_system` (`"Argos"`/`"Kineis"`).
+* New `?wc_glossary` help topic covering identifiers, UTC, histogram types, and
+  timeline coding.
+
+## Deprecations
+
+* `to_lower` (readers) and `owner` (`wc_get_download()`) never had an effect;
+  using them now warns.
+
+## Performance
+
+* `tidy_timelines()` is about 2.6x faster and uses about 2.6x less memory
+  (base `merge()` removed). The binned `tidy_*` functions share one
+  implementation and use about 36% less memory. `read_ecdf()` computes period
+  summaries in vectorized form instead of per-row `purrr::pluck()`.
+
 # wcUtils 0.2.0
 
 ## Breaking changes and deprecations

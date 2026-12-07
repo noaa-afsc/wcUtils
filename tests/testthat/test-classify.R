@@ -24,3 +24,15 @@ test_that("classify_wc_file handles hyphenated DeployIDs and run numbers", {
   expect_equal(out$series, f[10])
   expect_false("rtc" %in% names(out))
 })
+
+test_that("parse_deployment_dir reads classified files and selective tidy", {
+  d <- withr::local_tempdir()
+  file.copy(test_path("fixtures", "39489-Histos.csv"), file.path(d, "EB-2011-39489-Histos.csv"))
+  file.copy(test_path("fixtures", "164834-FastGPS.csv"), file.path(d, "164834-FastGPS.csv"))
+  out <- suppressWarnings(parse_deployment_dir(d, tidy = "timelines"))
+  expect_setequal(names(out), c("histos", "fastgps_raw", "timelines"))
+  expect_s3_class(out$fastgps_raw, "tbl_df")
+  out2 <- parse_deployment_dir(d, tidy = FALSE)
+  expect_setequal(names(out2), c("histos", "fastgps_raw"))
+  expect_error(parse_deployment_dir(d, tidy = "nope"))
+})

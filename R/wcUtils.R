@@ -14,7 +14,7 @@
 #' @keywords internal
 "_PACKAGE"
 
-#' @importFrom rlang %||% .data
+#' @importFrom rlang %||% .data :=
 NULL
 
 # Datetime orders used to parse portal/DAP timestamps

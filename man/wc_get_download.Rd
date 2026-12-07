@@ -25,7 +25,9 @@ wc_get_download(
 \item{keyfile}{path to a JSON keyfile with \code{WCACCESSKEY} and \code{WCSECRETKEY};
 takes precedence over \code{wc.key}/\code{wc.secret}}
 
-\item{tidy}{whether to tidy the histogram data streams}
+\item{tidy}{\code{TRUE} (all), \code{FALSE} (none), or a character vector of the
+tidied histogram outputs to compute: any of \code{"timelines"},
+\code{"dive_depths"}, \code{"dive_durations"}, \code{"time_depth"}.}
 
 \item{owner}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} never had an effect; ignored
 with a warning. To filter deployments by owner use

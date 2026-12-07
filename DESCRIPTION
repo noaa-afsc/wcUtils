@@ -1,6 +1,6 @@
 Package: wcUtils
 Title: Utilities to Access the Wildlife Computers Data Portal API
-Version: 0.2.0
+Version: 0.3.0
 Authors@R: 
     person("Josh M.", "London", , "josh.london@noaa.gov", role = c("aut", "cre"))
 Description: Provides access to, and downloading of, data from the Wildlife
@@ -20,7 +20,6 @@ Imports:
     jsonlite,
     lifecycle,
     lubridate,
-    purrr,
     readr,
     rlang,
     stats,

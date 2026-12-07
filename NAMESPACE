@@ -53,5 +53,6 @@ export(wc_post)
 export(x_pct_depth)
 importFrom(rlang,
   "%||%",
+  ":=",
   .data
 )

@@ -33,7 +33,9 @@
 #'
 #' @param id a single data portal unique deployment identifier
 #' @inheritParams wc_post
-#' @param tidy whether to tidy the histogram data streams
+#' @param tidy `TRUE` (all), `FALSE` (none), or a character vector of the
+#'   tidied histogram outputs to compute: any of `"timelines"`,
+#'   `"dive_depths"`, `"dive_durations"`, `"time_depth"`.
 #' @param owner `r lifecycle::badge("deprecated")` never had an effect; ignored
 #'   with a warning. To filter deployments by owner use
 #'   `wc_post(params = "action=get_deployments&owner_id=...")`.
@@ -125,11 +127,19 @@ parse_deployment_dir <- function(path, tidy = TRUE) {
     out[[nm]] <- readers[[nm]](files[[nm]])
   }
 
-  if (tidy && !is.null(out$histos)) {
-    out$timelines <- tidy_timelines(out$histos)
-    out$dive_depths <- tidy_dive_depths(out$histos)
-    out$dive_durations <- tidy_dive_durations(out$histos)
-    out$time_depth <- tidy_time_at_depth(out$histos)
+  tidiers <- list(
+    timelines = tidy_timelines, dive_depths = tidy_dive_depths,
+    dive_durations = tidy_dive_durations, time_depth = tidy_time_at_depth
+  )
+  which <- if (isTRUE(tidy)) {
+    names(tidiers)
+  } else if (isFALSE(tidy)) {
+    character()
+  } else {
+    rlang::arg_match(tidy, names(tidiers), multiple = TRUE)
+  }
+  if (!is.null(out$histos)) {
+    for (nm in which) out[[nm]] <- tidiers[[nm]](out$histos)
   }
   out
 }
