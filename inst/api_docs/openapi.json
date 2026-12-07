@@ -1,0 +1,2563 @@
+{
+  "openapi" : "3.1.0",
+  "components" : {
+    "schemas" : {
+      "AdditionnalProperties" : {
+        "type" : "object",
+        "description" : "Message extra properties.",
+        "properties" : {
+          "domains" : {
+            "type" : "array",
+            "examples" : [ "[env.herding, fish]" ],
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "list of domains (deprecated)"
+          },
+          "programRef" : {
+            "type" : "string",
+            "examples" : [ "56780" ],
+            "description" : "program reference"
+          },
+          "contexts" : {
+            "type" : "string",
+            "examples" : [ "context1,context2" ],
+            "description" : "contexts"
+          },
+          "category" : {
+            "type" : "string",
+            "examples" : [ "category1" ],
+            "description" : "category"
+          },
+          "subCategory" : {
+            "type" : "string",
+            "examples" : [ "subcategory1" ],
+            "description" : "subcategory"
+          }
+        }
+      },
+      "ArchiveRequestResponse" : {
+        "type" : "object",
+        "required" : [ "archiveRequestUid" ],
+        "description" : "Response to a retrieve-archive-request call: the technical identifier of the submitted archive request.",
+        "properties" : {
+          "archiveRequestUid" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1730385000000123 ],
+            "description" : "Archive request technical identifier (to be used to poll the status)."
+          }
+        }
+      },
+      "ArchiveRequestStatusResponse" : {
+        "type" : "object",
+        "required" : [ "status" ],
+        "description" : "Status of an archive request. The pre-signed URL is set only when status is DONE, the error message only when status is FAILED.",
+        "properties" : {
+          "status" : {
+            "$ref" : "#/components/schemas/StatusEnum",
+            "type" : "string",
+            "examples" : [ "DONE" ],
+            "description" : "Archive request status."
+          },
+          "presignedUrl" : {
+            "type" : "string",
+            "description" : "Pre-signed URL to download the resulting archive (only when status is DONE)."
+          },
+          "errorMsg" : {
+            "type" : "string",
+            "description" : "Error message (only when status is FAILED)."
+          },
+          "submissionTs" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1730385000000 ],
+            "description" : "Timestamp of the request submission (epoch ms from 1/1/1970 - UTC)."
+          },
+          "updateTs" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1730385600000 ],
+            "description" : "Timestamp of the last status update (epoch ms from 1/1/1970 - UTC)."
+          },
+          "executionDuration" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 42000 ],
+            "description" : "Query execution duration in milliseconds (set once executed)."
+          }
+        }
+      },
+      "ArchiveRetrieveCriteria" : {
+        "type" : "object",
+        "description" : "Archive request criteria. Same as bulk criteria but without pagination nor sorting: the whole matching dataset is exported.",
+        "properties" : {
+          "retrieveMetadata" : {
+            "type" : "boolean",
+            "examples" : [ false ],
+            "description" : "Flag indicating if message metadata shall be retrieved."
+          },
+          "retrieveRawData" : {
+            "type" : "boolean",
+            "examples" : [ false ],
+            "description" : "Flag indicating if message rawdata shall be retrieved."
+          },
+          "retrieveDoppler" : {
+            "type" : "boolean",
+            "examples" : [ false ],
+            "description" : "Flag indicating if doppler information shall be retrieved."
+          },
+          "retrieveGpsLoc" : {
+            "type" : "boolean",
+            "examples" : [ true ],
+            "description" : "Flag indicating if gps loc shall be retrieved."
+          },
+          "retrieveSensors" : {
+            "type" : "boolean",
+            "examples" : [ false ],
+            "description" : "Flag indicating if sensors data shall be retrieved."
+          },
+          "retrieveJsonSensors" : {
+            "type" : "boolean",
+            "examples" : [ false ],
+            "description" : "Flag indicating if sensors data shall be retrieved using json."
+          },
+          "retrieveAdditionnalProperties" : {
+            "type" : "boolean",
+            "examples" : [ false ],
+            "description" : "Flag indicating if extra properties data shall be retrieved."
+          },
+          "retrieveBusinessPayLoad" : {
+            "type" : "boolean",
+            "examples" : [ false ],
+            "description" : "Flag indicating if businessPayLoad data shall be retrieved."
+          },
+          "deviceUids" : {
+            "type" : "array",
+            "examples" : [ [ 1788, 6785, 4523 ] ],
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            },
+            "description" : "List of device uids (a device uid is an internal technical unique id for identifying a device)."
+          },
+          "deviceRefs" : {
+            "type" : "array",
+            "examples" : [ [ "516134", "518932", "516231" ] ],
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "List of device references (a device reference if the identifier of the device given by the provider - ie: TID for iridium, argosId for argos, ..."
+          },
+          "programRefContain" : {
+            "type" : "string",
+            "examples" : [ "1730" ],
+            "description" : "programRef contain pattern"
+          },
+          "msgTypes" : {
+            "type" : "array",
+            "examples" : [ "[operation-mo-pdrgroup, operation-mo-userdata]" ],
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "List of message types"
+          },
+          "dopplerLocErrorRadius" : {
+            "$ref" : "#/components/schemas/NumberFilter",
+            "type" : "object",
+            "description" : ""
+          },
+          "locationType" : {
+            "$ref" : "#/components/schemas/LocationType",
+            "type" : "string",
+            "description" : ""
+          },
+          "fromTs" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1730385000000 ],
+            "description" : "from timestamp (epoch ms from 1/1/1970 - UTC)"
+          },
+          "fromDatetime" : {
+            "$ref" : "#/components/schemas/LocalDateTime",
+            "type" : "string",
+            "examples" : [ "2024-10-31T14:30:00.001Z" ],
+            "description" : "from date time (format YYYY-MM-DDTHH:mm:ss.SSSZ)"
+          },
+          "toTs" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1730534400000 ],
+            "description" : "to timestamp (epoch ms from 1/1/1970 - UTC)"
+          },
+          "toDatetime" : {
+            "$ref" : "#/components/schemas/LocalDateTime",
+            "type" : "string",
+            "examples" : [ "2024-11-02T08:00:00.001Z" ],
+            "description" : "to date time (format YYYY-MM-DDTHH:mm:ss.SSSZ)"
+          },
+          "datetimeFormat" : {
+            "$ref" : "#/components/schemas/DatetimeFormatEnum",
+            "type" : "string",
+            "examples" : [ "TS" ],
+            "description" : "Desired format for date/time. If TS is choosen, the date/time attribute xxxTs are returned. If DATETIME is choosen, the date/time attribute xxxDatetime are returned. If TS_DATETIME is choosen, both date/time attribute xxxTs and xxxDatetime are returned."
+          },
+          "collectionNames" : {
+            "type" : "array",
+            "examples" : [ [ "KINEIS", "IRIDIUMSBD", "CELLULAR" ] ],
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "List of collection names."
+          },
+          "deviceGroupUids" : {
+            "type" : "array",
+            "examples" : [ [ 12, 45 ] ],
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            },
+            "description" : "List of device group uids (a device group uid is an internal technical unique id for identifying a device group). The result is restricted to the devices belonging to these groups."
+          },
+          "predicates" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Predicate"
+            },
+            "description" : ""
+          }
+        }
+      },
+      "BulkMessageListResponse" : {
+        "type" : "object",
+        "required" : [ "contents" ],
+        "description" : "Reponse to retrieve-bulk call including pagination informations and the list of messages.",
+        "properties" : {
+          "contents" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Message"
+            },
+            "description" : ""
+          },
+          "pageInfo" : {
+            "$ref" : "#/components/schemas/PageInfo",
+            "type" : "object",
+            "description" : ""
+          }
+        }
+      },
+      "BulkRetrieveCountCriteria" : {
+        "type" : "object",
+        "description" : "",
+        "properties" : {
+          "groupBy" : {
+            "$ref" : "#/components/schemas/GroupByEnum",
+            "type" : "string",
+            "description" : "Group by field."
+          },
+          "deviceUids" : {
+            "type" : "array",
+            "examples" : [ [ 1788, 6785, 4523 ] ],
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            },
+            "description" : "List of device uids (a device uid is an internal technical unique id for identifying a device)."
+          },
+          "deviceRefs" : {
+            "type" : "array",
+            "examples" : [ [ "516134", "518932", "516231" ] ],
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "List of device references (a device reference if the identifier of the device given by the provider - ie: TID for iridium, argosId for argos, ..."
+          },
+          "programRefContain" : {
+            "type" : "string",
+            "examples" : [ "1730" ],
+            "description" : "programRef contain pattern"
+          },
+          "msgTypes" : {
+            "type" : "array",
+            "examples" : [ "[operation-mo-pdrgroup, operation-mo-userdata]" ],
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "List of message types"
+          },
+          "dopplerLocErrorRadius" : {
+            "$ref" : "#/components/schemas/NumberFilter",
+            "type" : "object",
+            "description" : ""
+          },
+          "locationType" : {
+            "$ref" : "#/components/schemas/LocationType",
+            "type" : "string",
+            "description" : ""
+          },
+          "fromTs" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1730385000000 ],
+            "description" : "from timestamp (epoch ms from 1/1/1970 - UTC)"
+          },
+          "fromDatetime" : {
+            "$ref" : "#/components/schemas/LocalDateTime",
+            "type" : "string",
+            "examples" : [ "2024-10-31T14:30:00.001Z" ],
+            "description" : "from date time (format YYYY-MM-DDTHH:mm:ss.SSSZ)"
+          },
+          "toTs" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1730534400000 ],
+            "description" : "to timestamp (epoch ms from 1/1/1970 - UTC)"
+          },
+          "toDatetime" : {
+            "$ref" : "#/components/schemas/LocalDateTime",
+            "type" : "string",
+            "examples" : [ "2024-11-02T08:00:00.001Z" ],
+            "description" : "to date time (format YYYY-MM-DDTHH:mm:ss.SSSZ)"
+          },
+          "collectionNames" : {
+            "type" : "array",
+            "examples" : [ [ "KINEIS", "IRIDIUMSBD", "CELLULAR" ] ],
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "List of collection names."
+          },
+          "predicates" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Predicate"
+            },
+            "description" : ""
+          }
+        }
+      },
+      "BulkRetrieveCriteria" : {
+        "type" : "object",
+        "required" : [ "pagination" ],
+        "description" : "",
+        "properties" : {
+          "sortBy" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SortCriteriaSortByInner"
+            },
+            "description" : ""
+          },
+          "retrieveMetadata" : {
+            "type" : "boolean",
+            "examples" : [ false ],
+            "description" : "Flag indicating if message metadata shall be retrieved."
+          },
+          "retrieveRawData" : {
+            "type" : "boolean",
+            "examples" : [ false ],
+            "description" : "Flag indicating if message rawdata shall be retrieved."
+          },
+          "retrieveDoppler" : {
+            "type" : "boolean",
+            "examples" : [ false ],
+            "description" : "Flag indicating if doppler information shall be retrieved."
+          },
+          "retrieveGpsLoc" : {
+            "type" : "boolean",
+            "examples" : [ true ],
+            "description" : "Flag indicating if gps loc shall be retrieved."
+          },
+          "retrieveSensors" : {
+            "type" : "boolean",
+            "examples" : [ false ],
+            "description" : "Flag indicating if sensors data shall be retrieved."
+          },
+          "retrieveJsonSensors" : {
+            "type" : "boolean",
+            "examples" : [ false ],
+            "description" : "Flag indicating if sensors data shall be retrieved using json."
+          },
+          "retrieveAdditionnalProperties" : {
+            "type" : "boolean",
+            "examples" : [ false ],
+            "description" : "Flag indicating if extra properties data shall be retrieved."
+          },
+          "retrieveBusinessPayLoad" : {
+            "type" : "boolean",
+            "examples" : [ false ],
+            "description" : "Flag indicating if businessPayLoad data shall be retrieved."
+          },
+          "deviceUids" : {
+            "type" : "array",
+            "examples" : [ [ 1788, 6785, 4523 ] ],
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            },
+            "description" : "List of device uids (a device uid is an internal technical unique id for identifying a device)."
+          },
+          "deviceRefs" : {
+            "type" : "array",
+            "examples" : [ [ "516134", "518932", "516231" ] ],
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "List of device references (a device reference if the identifier of the device given by the provider - ie: TID for iridium, argosId for argos, ..."
+          },
+          "programRefContain" : {
+            "type" : "string",
+            "examples" : [ "1730" ],
+            "description" : "programRef contain pattern"
+          },
+          "msgTypes" : {
+            "type" : "array",
+            "examples" : [ "[operation-mo-pdrgroup, operation-mo-userdata]" ],
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "List of message types"
+          },
+          "dopplerLocErrorRadius" : {
+            "$ref" : "#/components/schemas/NumberFilter",
+            "type" : "object",
+            "description" : ""
+          },
+          "locationType" : {
+            "$ref" : "#/components/schemas/LocationType",
+            "type" : "string",
+            "description" : ""
+          },
+          "fromTs" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1730385000000 ],
+            "description" : "from timestamp (epoch ms from 1/1/1970 - UTC)"
+          },
+          "fromDatetime" : {
+            "$ref" : "#/components/schemas/LocalDateTime",
+            "type" : "string",
+            "examples" : [ "2024-10-31T14:30:00.001Z" ],
+            "description" : "from date time (format YYYY-MM-DDTHH:mm:ss.SSSZ)"
+          },
+          "toTs" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1730534400000 ],
+            "description" : "to timestamp (epoch ms from 1/1/1970 - UTC)"
+          },
+          "toDatetime" : {
+            "$ref" : "#/components/schemas/LocalDateTime",
+            "type" : "string",
+            "examples" : [ "2024-11-02T08:00:00.001Z" ],
+            "description" : "to date time (format YYYY-MM-DDTHH:mm:ss.SSSZ)"
+          },
+          "datetimeFormat" : {
+            "$ref" : "#/components/schemas/DatetimeFormatEnum1",
+            "type" : "string",
+            "examples" : [ "TS" ],
+            "description" : "Desired format for date/time. If TS is choosen, the date/time attribute xxxTs are returned. If DATETIME is choosen, the date/time attribute xxxDatetime are returned. If TS_DATETIME is choosen, both date/time attribute xxxTs and xxxDatetime are returned."
+          },
+          "pagination" : {
+            "$ref" : "#/components/schemas/PaginatedRequestPagination",
+            "type" : "object",
+            "description" : ""
+          },
+          "collectionNames" : {
+            "type" : "array",
+            "examples" : [ [ "KINEIS", "IRIDIUMSBD", "CELLULAR" ] ],
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "List of collection names."
+          },
+          "deviceGroupUids" : {
+            "type" : "array",
+            "examples" : [ [ 12, 45 ] ],
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            },
+            "description" : "List of device group uids (a device group uid is an internal technical unique id for identifying a device group). The result is restricted to the devices belonging to these groups."
+          },
+          "predicates" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Predicate"
+            },
+            "description" : ""
+          }
+        }
+      },
+      "CollectionCriteria" : {
+        "type" : "object",
+        "description" : "Collection criteria.",
+        "properties" : {
+          "collectionNames" : {
+            "type" : "array",
+            "examples" : [ [ "KINEIS", "IRIDIUMSBD", "CELLULAR" ] ],
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "List of collection names."
+          }
+        }
+      },
+      "CollectionCriteriaOneOf" : {
+        "type" : "object",
+        "description" : "",
+        "properties" : {
+          "collectionNames" : {
+            "type" : "array",
+            "examples" : [ [ "KINEIS", "IRIDIUMSBD", "CELLULAR" ] ],
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "List of collection names."
+          }
+        }
+      },
+      "DataRetrieveCriteria" : {
+        "type" : "object",
+        "description" : "Data retrieve criteria.",
+        "properties" : {
+          "retrieveMetadata" : {
+            "type" : "boolean",
+            "examples" : [ false ],
+            "description" : "Flag indicating if message metadata shall be retrieved."
+          },
+          "retrieveRawData" : {
+            "type" : "boolean",
+            "examples" : [ false ],
+            "description" : "Flag indicating if message rawdata shall be retrieved."
+          },
+          "retrieveDoppler" : {
+            "type" : "boolean",
+            "examples" : [ false ],
+            "description" : "Flag indicating if doppler information shall be retrieved."
+          },
+          "retrieveGpsLoc" : {
+            "type" : "boolean",
+            "examples" : [ true ],
+            "description" : "Flag indicating if gps loc shall be retrieved."
+          },
+          "retrieveSensors" : {
+            "type" : "boolean",
+            "examples" : [ false ],
+            "description" : "Flag indicating if sensors data shall be retrieved."
+          },
+          "retrieveJsonSensors" : {
+            "type" : "boolean",
+            "examples" : [ false ],
+            "description" : "Flag indicating if sensors data shall be retrieved using json."
+          },
+          "retrieveAdditionnalProperties" : {
+            "type" : "boolean",
+            "examples" : [ false ],
+            "description" : "Flag indicating if extra properties data shall be retrieved."
+          },
+          "retrieveBusinessPayLoad" : {
+            "type" : "boolean",
+            "examples" : [ false ],
+            "description" : "Flag indicating if businessPayLoad data shall be retrieved."
+          }
+        }
+      },
+      "DatetimeFormatEnum" : {
+        "type" : "string",
+        "enum" : [ "TS", "DATETIME", "TS_DATETIME" ]
+      },
+      "DatetimeFormatEnum1" : {
+        "type" : "string",
+        "enum" : [ "TS", "DATETIME", "TS_DATETIME" ]
+      },
+      "DatetimeFormatEnum2" : {
+        "type" : "string",
+        "enum" : [ "TS", "DATETIME", "TS_DATETIME" ]
+      },
+      "DatetimeFormatEnum3" : {
+        "type" : "string",
+        "enum" : [ "TS", "DATETIME", "TS_DATETIME" ]
+      },
+      "DatetimeFormatEnum4" : {
+        "type" : "string",
+        "enum" : [ "TS", "DATETIME", "TS_DATETIME" ]
+      },
+      "DeviceCriteria" : {
+        "type" : "object",
+        "description" : "Device criteria.",
+        "properties" : {
+          "deviceUids" : {
+            "type" : "array",
+            "examples" : [ [ 1788, 6785, 4523 ] ],
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            },
+            "description" : "List of device uids (a device uid is an internal technical unique id for identifying a device)."
+          },
+          "deviceRefs" : {
+            "type" : "array",
+            "examples" : [ [ "516134", "518932", "516231" ] ],
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "List of device references (a device reference if the identifier of the device given by the provider - ie: TID for iridium, argosId for argos, ..."
+          },
+          "programRefContain" : {
+            "type" : "string",
+            "examples" : [ "1730" ],
+            "description" : "programRef contain pattern"
+          }
+        }
+      },
+      "DeviceCriteriaOneOf" : {
+        "type" : "object",
+        "description" : "",
+        "properties" : {
+          "deviceUids" : {
+            "type" : "array",
+            "examples" : [ [ 1788, 6785, 4523 ] ],
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            },
+            "description" : "List of device uids (a device uid is an internal technical unique id for identifying a device)."
+          }
+        }
+      },
+      "DeviceCriteriaOneOf1" : {
+        "type" : "object",
+        "description" : "",
+        "properties" : {
+          "deviceRefs" : {
+            "type" : "array",
+            "examples" : [ [ "516134", "518932", "516231" ] ],
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "List of device references (a device reference if the identifier of the device given by the provider - ie: TID for iridium, argosId for argos, ..."
+          }
+        }
+      },
+      "DeviceCriteriaOneOf2" : {
+        "type" : "object",
+        "description" : "",
+        "properties" : {
+          "programRefContain" : {
+            "type" : "string",
+            "examples" : [ "1730" ],
+            "description" : "programRef contain pattern"
+          }
+        }
+      },
+      "DeviceGroupCriteria" : {
+        "type" : "object",
+        "description" : "Device group criteria.",
+        "properties" : {
+          "deviceGroupUids" : {
+            "type" : "array",
+            "examples" : [ [ 12, 45 ] ],
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            },
+            "description" : "List of device group uids (a device group uid is an internal technical unique id for identifying a device group). The result is restricted to the devices belonging to these groups."
+          }
+        }
+      },
+      "DeviceInfo" : {
+        "type" : "object",
+        "required" : [ "deviceUid", "deviceRef", "customerId", "customerName" ],
+        "description" : "DeviceInfo.",
+        "properties" : {
+          "deviceUid" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 67899 ],
+            "description" : "internal device unique identifier"
+          },
+          "deviceRef" : {
+            "type" : "string",
+            "examples" : [ "7896" ],
+            "description" : "reference of the device given by the provider"
+          },
+          "programRef" : {
+            "type" : "string",
+            "examples" : [ "56780" ],
+            "description" : "program reference"
+          },
+          "modems" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ModemInfo"
+            },
+            "description" : "list of modems"
+          },
+          "customerId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 678 ],
+            "description" : "internal unique identifier of the customer owner of the device"
+          },
+          "customerName" : {
+            "type" : "string",
+            "examples" : [ "WILDLIFE COMPUTER" ],
+            "description" : "name of the customer owner of the device"
+          },
+          "sharings" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DeviceSharing"
+            },
+            "description" : "The list of device sharings"
+          }
+        }
+      },
+      "DeviceSharing" : {
+        "type" : "object",
+        "required" : [ "customerId" ],
+        "description" : "DeviceSharing.",
+        "properties" : {
+          "customerId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 678 ],
+            "description" : "internal unique identifier of the customer owner of the device with which it is shared"
+          },
+          "customerName" : {
+            "type" : "string",
+            "examples" : [ "WILDLIFE COMPUTER" ],
+            "description" : "name of the customer owner of the device with which it is shared"
+          },
+          "sharingStartDatetime" : {
+            "$ref" : "#/components/schemas/LocalDateTime",
+            "type" : "string",
+            "examples" : [ "2024-10-31T14:30:00.001Z" ],
+            "description" : "the date time (format YYYY-MM-DDTHH:mm:ss.SSSZ) of the start of the sharing"
+          },
+          "sharingEndDatetime" : {
+            "$ref" : "#/components/schemas/LocalDateTime",
+            "type" : "string",
+            "examples" : [ "2024-12-31T23:59:59Z" ],
+            "description" : "the date time (format YYYY-MM-DDTHH:mm:ss.SSSZ) of the end of the sharing"
+          }
+        }
+      },
+      "DopplerData" : {
+        "type" : "object",
+        "description" : "Doppler data.",
+        "properties" : {
+          "providerMsgIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            },
+            "description" : ""
+          },
+          "deviceMsgUid" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 59220647342112783 ],
+            "description" : "internal unique identifier of the device message collected drom the device (note that for one device message can include several provider messages)"
+          },
+          "msgType" : {
+            "type" : "string",
+            "examples" : [ "operation-mo-pdrgroup" ],
+            "description" : "type of message"
+          },
+          "deviceUid" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 67899 ],
+            "description" : "internal device unique identifier"
+          },
+          "deviceRef" : {
+            "type" : "string",
+            "examples" : [ "7896" ],
+            "description" : "reference of the device given by the provider"
+          },
+          "modemRef" : {
+            "type" : "string",
+            "examples" : [ "7896" ],
+            "description" : "reference of the modem given by the provider"
+          },
+          "msgTs" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1727798179000 ],
+            "description" : "time stamp  (epoch) of the message set by the device"
+          },
+          "msgDatetime" : {
+            "$ref" : "#/components/schemas/LocalDateTime",
+            "type" : "string",
+            "examples" : [ "2024-10-01T15:56:19.001Z" ],
+            "description" : "time stamp  (date/time) of the message set by the device"
+          },
+          "acqTs" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1727798185000 ],
+            "description" : "time stamp  (epoch) of the acquisition of the message by the collect platform"
+          },
+          "acqDatetime" : {
+            "$ref" : "#/components/schemas/LocalDateTime",
+            "type" : "string",
+            "examples" : [ "2024-10-01T15:56:25.001Z" ],
+            "description" : "time stamp  (date/time) of the acquisition of the message by the collect platform"
+          },
+          "dopplerLocId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1261 ],
+            "description" : "identifier of the doppler location"
+          },
+          "dopplerRevision" : {
+            "type" : "integer",
+            "format" : "int32",
+            "examples" : [ 2 ],
+            "description" : "revision of the doppler"
+          },
+          "dopplerTs" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1727798180000 ],
+            "description" : "time stamp  (epoch) of the doppler location"
+          },
+          "dopplerDatetime" : {
+            "$ref" : "#/components/schemas/LocalDateTime",
+            "type" : "string",
+            "examples" : [ "2024-10-01T15:56:20.001Z" ],
+            "description" : "time stamp  (date/time) of the doppler location"
+          },
+          "dopplerAcqTs" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1727798188000 ],
+            "description" : "time stamp  (epoch) of the acquisition of the doppler message by the collect platform"
+          },
+          "dopplerAcqDatetime" : {
+            "$ref" : "#/components/schemas/LocalDateTime",
+            "type" : "string",
+            "examples" : [ "2024-10-01T15:56:28.001Z" ],
+            "description" : "time stamp  (date/time) of the acquisition of the doppler message by the collect platform"
+          },
+          "dopplerLocLon" : {
+            "type" : "number",
+            "format" : "double",
+            "examples" : [ 58.74947 ],
+            "description" : "doppler location longitude"
+          },
+          "dopplerLocLat" : {
+            "type" : "number",
+            "format" : "double",
+            "examples" : [ 20.44812 ],
+            "description" : "doppler location latitude"
+          },
+          "dopplerLocAlt" : {
+            "type" : "number",
+            "format" : "double",
+            "examples" : [ 0 ],
+            "description" : "doppler location altitude"
+          },
+          "dopplerLocErrorRadius" : {
+            "type" : "number",
+            "format" : "double",
+            "examples" : [ 2527 ],
+            "description" : "doppler location error radius"
+          },
+          "dopplerDeviceFrequency" : {
+            "type" : "number",
+            "format" : "double",
+            "examples" : [ 4.016737650727859E8 ],
+            "description" : "doppler location device frequency"
+          },
+          "dopplerLocClass" : {
+            "type" : "string",
+            "examples" : [ "doppler Loc Class" ],
+            "description" : "dopplerLocClass"
+          },
+          "dopplerNbMsg" : {
+            "type" : "integer",
+            "format" : "int32",
+            "examples" : [ 2 ],
+            "description" : "number of messages used to calculate the doppler"
+          },
+          "domains" : {
+            "type" : "array",
+            "examples" : [ "[env.herding, fish]" ],
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "list of domains (deprecated)"
+          },
+          "programRef" : {
+            "type" : "string",
+            "examples" : [ "56780" ],
+            "description" : "program reference"
+          },
+          "contexts" : {
+            "type" : "string",
+            "examples" : [ "context1,context2" ],
+            "description" : "contexts"
+          },
+          "category" : {
+            "type" : "string",
+            "examples" : [ "category1" ],
+            "description" : "category"
+          },
+          "subCategory" : {
+            "type" : "string",
+            "examples" : [ "subcategory1" ],
+            "description" : "subcategory"
+          }
+        }
+      },
+      "DopplerDataHeader" : {
+        "type" : "object",
+        "description" : "Object of device message summary .",
+        "properties" : {
+          "deviceMsgUid" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 59220647342112783 ],
+            "description" : "internal unique identifier of the device message collected drom the device (note that for one device message can include several provider messages)"
+          },
+          "msgType" : {
+            "type" : "string",
+            "examples" : [ "operation-mo-pdrgroup" ],
+            "description" : "type of message"
+          },
+          "deviceUid" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 67899 ],
+            "description" : "internal device unique identifier"
+          },
+          "deviceRef" : {
+            "type" : "string",
+            "examples" : [ "7896" ],
+            "description" : "reference of the device given by the provider"
+          },
+          "modemRef" : {
+            "type" : "string",
+            "examples" : [ "7896" ],
+            "description" : "reference of the modem given by the provider"
+          },
+          "msgTs" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1727798179000 ],
+            "description" : "time stamp  (epoch) of the message set by the device"
+          },
+          "msgDatetime" : {
+            "$ref" : "#/components/schemas/LocalDateTime",
+            "type" : "string",
+            "examples" : [ "2024-10-01T15:56:19.001Z" ],
+            "description" : "time stamp  (date/time) of the message set by the device"
+          },
+          "acqTs" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1727798185000 ],
+            "description" : "time stamp  (epoch) of the acquisition of the message by the collect platform"
+          },
+          "acqDatetime" : {
+            "$ref" : "#/components/schemas/LocalDateTime",
+            "type" : "string",
+            "examples" : [ "2024-10-01T15:56:25.001Z" ],
+            "description" : "time stamp  (date/time) of the acquisition of the message by the collect platform"
+          }
+        }
+      },
+      "DopplerDataListResponse" : {
+        "type" : "object",
+        "required" : [ "contents" ],
+        "description" : "Reponse to retrieve-doppler call including pagination informations and the list of doppler data.",
+        "properties" : {
+          "contents" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DopplerData"
+            },
+            "description" : ""
+          },
+          "pageInfo" : {
+            "$ref" : "#/components/schemas/PageInfo",
+            "type" : "object",
+            "description" : ""
+          }
+        }
+      },
+      "DopplerDataRetrieveCountCriteria" : {
+        "type" : "object",
+        "description" : "",
+        "properties" : {
+          "groupBy" : {
+            "$ref" : "#/components/schemas/GroupByEnum1",
+            "type" : "string",
+            "description" : "group by ."
+          },
+          "fromTs" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1730385000000 ],
+            "description" : "from timestamp (epoch ms from 1/1/1970 - UTC)"
+          },
+          "fromDatetime" : {
+            "$ref" : "#/components/schemas/LocalDateTime",
+            "type" : "string",
+            "examples" : [ "2024-10-31T14:30:00.001Z" ],
+            "description" : "from date time (format YYYY-MM-DDTHH:mm:ss.SSSZ)"
+          },
+          "toTs" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1730534400000 ],
+            "description" : "to timestamp (epoch ms from 1/1/1970 - UTC)"
+          },
+          "toDatetime" : {
+            "$ref" : "#/components/schemas/LocalDateTime",
+            "type" : "string",
+            "examples" : [ "2024-11-02T08:00:00.001Z" ],
+            "description" : "to date time (format YYYY-MM-DDTHH:mm:ss.SSSZ)"
+          }
+        }
+      },
+      "DopplerDataRetrieveCriteria" : {
+        "type" : "object",
+        "required" : [ "pagination" ],
+        "description" : "",
+        "properties" : {
+          "sortBy" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SortCriteriaSortByInner"
+            },
+            "description" : ""
+          },
+          "retrieveDoppler" : {
+            "type" : "boolean",
+            "examples" : [ true ],
+            "description" : "Flag indicating if doppler information shall be retrieved."
+          },
+          "retrieveAdditionnalProperties" : {
+            "type" : "boolean",
+            "examples" : [ false ],
+            "description" : "Flag indicating if extra properties data shall be retrieved."
+          },
+          "deviceUids" : {
+            "type" : "array",
+            "examples" : [ [ 1788, 6785, 4523 ] ],
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            },
+            "description" : "List of device uids (a device uid is an internal technical unique id for identifying a device)."
+          },
+          "deviceRefs" : {
+            "type" : "array",
+            "examples" : [ [ "516134", "518932", "516231" ] ],
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "List of device references (a device reference if the identifier of the device given by the provider - ie: TID for iridium, argosId for argos, ..."
+          },
+          "programRefContain" : {
+            "type" : "string",
+            "examples" : [ "1730" ],
+            "description" : "programRef contain pattern"
+          },
+          "fromTs" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1730385000000 ],
+            "description" : "from timestamp (epoch ms from 1/1/1970 - UTC)"
+          },
+          "fromDatetime" : {
+            "$ref" : "#/components/schemas/LocalDateTime",
+            "type" : "string",
+            "examples" : [ "2024-10-31T14:30:00.001Z" ],
+            "description" : "from date time (format YYYY-MM-DDTHH:mm:ss.SSSZ)"
+          },
+          "toTs" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1730534400000 ],
+            "description" : "to timestamp (epoch ms from 1/1/1970 - UTC)"
+          },
+          "toDatetime" : {
+            "$ref" : "#/components/schemas/LocalDateTime",
+            "type" : "string",
+            "examples" : [ "2024-11-02T08:00:00.001Z" ],
+            "description" : "to date time (format YYYY-MM-DDTHH:mm:ss.SSSZ)"
+          },
+          "datetimeFormat" : {
+            "$ref" : "#/components/schemas/DatetimeFormatEnum2",
+            "type" : "string",
+            "examples" : [ "TS" ],
+            "description" : "Desired format for date/time. If TS is choosen, the date/time attribute xxxTs are returned. If DATETIME is choosen, the date/time attribute xxxDatetime are returned. If TS_DATETIME is choosen, both date/time attribute xxxTs and xxxDatetime are returned."
+          },
+          "pagination" : {
+            "$ref" : "#/components/schemas/PaginatedRequestPagination",
+            "type" : "object",
+            "description" : ""
+          },
+          "predicates" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Predicate"
+            },
+            "description" : ""
+          }
+        }
+      },
+      "DopplerRetrieveCriteria" : {
+        "type" : "object",
+        "description" : "Doppler data retrieve criteria.",
+        "properties" : {
+          "retrieveDoppler" : {
+            "type" : "boolean",
+            "examples" : [ true ],
+            "description" : "Flag indicating if doppler information shall be retrieved."
+          },
+          "retrieveAdditionnalProperties" : {
+            "type" : "boolean",
+            "examples" : [ false ],
+            "description" : "Flag indicating if extra properties data shall be retrieved."
+          }
+        }
+      },
+      "ErrorResponse" : {
+        "type" : "object",
+        "required" : [ "origin", "type", "code", "msg" ],
+        "description" : "Object of Response .",
+        "properties" : {
+          "origin" : {
+            "type" : "string",
+            "examples" : [ "api-telemetry" ],
+            "description" : "Name of the µService that returned the response"
+          },
+          "type" : {
+            "type" : "string",
+            "examples" : [ "ERROR_VALUE" ],
+            "description" : "Type of message (ok or one of the errors)"
+          },
+          "code" : {
+            "type" : "string",
+            "examples" : [ "MISSING_FROM" ],
+            "description" : "Code of the message (message key)"
+          },
+          "msg" : {
+            "type" : "string",
+            "examples" : [ "Missing from parameter: 'fromTs' or 'fromDatetime' shall be set" ],
+            "description" : "Message translated in requested language"
+          }
+        }
+      },
+      "FromCriteria" : {
+        "type" : "object",
+        "description" : "From date/time criteria",
+        "properties" : {
+          "fromTs" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1730385000000 ],
+            "description" : "from timestamp (epoch ms from 1/1/1970 - UTC)"
+          },
+          "fromDatetime" : {
+            "$ref" : "#/components/schemas/LocalDateTime",
+            "type" : "string",
+            "examples" : [ "2024-10-31T14:30:00.001Z" ],
+            "description" : "from date time (format YYYY-MM-DDTHH:mm:ss.SSSZ)"
+          }
+        }
+      },
+      "FromCriteriaOneOf" : {
+        "type" : "object",
+        "description" : "",
+        "properties" : {
+          "fromTs" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1730385000000 ],
+            "description" : "from timestamp (epoch ms from 1/1/1970 - UTC)"
+          }
+        }
+      },
+      "FromCriteriaOneOf1" : {
+        "type" : "object",
+        "description" : "",
+        "properties" : {
+          "fromDatetime" : {
+            "$ref" : "#/components/schemas/LocalDateTime",
+            "type" : "string",
+            "examples" : [ "2024-10-31T14:30:00.001Z" ],
+            "description" : "from date time (format YYYY-MM-DDTHH:mm:ss.SSSZ)"
+          }
+        }
+      },
+      "GroupByEnum" : {
+        "type" : "string",
+        "enum" : [ "msgType", "deviceUid", "deviceRef", "modemRef", "programRef", "domains", "sat", "mod", "dopplerRevision", "dopplerLocClass", "dopplerNbMsg" ]
+      },
+      "GroupByEnum1" : {
+        "type" : "string",
+        "enum" : [ "msgType", "deviceUid", "deviceRef", "modemRef", "programRef", "domains", "dopplerRevision", "dopplerLocClass", "dopplerNbMsg" ]
+      },
+      "KineisMetadata" : {
+        "type" : "object",
+        "description" : "Object of device message summary .",
+        "properties" : {
+          "sat" : {
+            "type" : "string",
+            "examples" : [ "CS" ],
+            "description" : "satellite"
+          },
+          "mod" : {
+            "type" : "string",
+            "examples" : [ "LDA2" ],
+            "description" : "modulation"
+          },
+          "level" : {
+            "type" : "number",
+            "format" : "double",
+            "examples" : [ -129.27 ],
+            "description" : "level"
+          },
+          "snr" : {
+            "type" : "number",
+            "format" : "double",
+            "examples" : [ 38.0 ],
+            "description" : "snr"
+          },
+          "freq" : {
+            "type" : "number",
+            "format" : "double",
+            "examples" : [ 4.0167678994E8 ],
+            "description" : "freq"
+          },
+          "sf" : {
+            "type" : "integer",
+            "format" : "int32",
+            "examples" : [ 9 ],
+            "description" : "sf"
+          },
+          "mc" : {
+            "type" : "integer",
+            "format" : "int32",
+            "examples" : [ 3 ],
+            "description" : "mc"
+          },
+          "prc" : {
+            "type" : "string",
+            "examples" : [ "CLS" ],
+            "description" : "prc"
+          }
+        }
+      },
+      "LocalDateTime" : {
+        "type" : "string",
+        "format" : "date-time"
+      },
+      "LocationType" : {
+        "type" : "string",
+        "enum" : [ "GPS", "DOPPLER", "GPS_DOPPLER" ]
+      },
+      "Message" : {
+        "type" : "object",
+        "description" : "Message.",
+        "properties" : {
+          "deviceMsgUid" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 59220647342112783 ],
+            "description" : "internal unique identifier of the device message collected drom the device (note that for one device message can include several provider messages)"
+          },
+          "providerMsgId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1229782859166781441 ],
+            "description" : "provider message identifier"
+          },
+          "msgType" : {
+            "type" : "string",
+            "examples" : [ "operation-mo-pdrgroup" ],
+            "description" : "type of message"
+          },
+          "deviceUid" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 67899 ],
+            "description" : "internal device unique identifier"
+          },
+          "deviceRef" : {
+            "type" : "string",
+            "examples" : [ "7896" ],
+            "description" : "reference of the device given by the provider"
+          },
+          "modemRef" : {
+            "type" : "string",
+            "examples" : [ "7896" ],
+            "description" : "reference of the modem given by the provider"
+          },
+          "msgTs" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1727798179000 ],
+            "description" : "time stamp  (epoch) of the message set by the device"
+          },
+          "msgDatetime" : {
+            "$ref" : "#/components/schemas/LocalDateTime",
+            "type" : "string",
+            "examples" : [ "2024-10-01T15:56:19.001Z" ],
+            "description" : "time stamp  (date/time) of the message set by the device"
+          },
+          "acqTs" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1727798185000 ],
+            "description" : "time stamp  (epoch) of the acquisition of the message by the collect platform"
+          },
+          "acqDatetime" : {
+            "$ref" : "#/components/schemas/LocalDateTime",
+            "type" : "string",
+            "examples" : [ "2024-10-01T15:56:25.001Z" ],
+            "description" : "time stamp  (date/time) of the acquisition of the message by the collect platform"
+          },
+          "collectionName" : {
+            "type" : "string",
+            "examples" : [ "KINEIS" ],
+            "description" : "name of the collection"
+          },
+          "eventOrigin" : {
+            "type" : "string",
+            "examples" : [ "OTHERS" ],
+            "description" : "event origin of the measure corresponding to the message"
+          },
+          "kineisMetadata" : {
+            "$ref" : "#/components/schemas/KineisMetadata",
+            "type" : "object",
+            "description" : ""
+          },
+          "rawData" : {
+            "type" : "string",
+            "examples" : [ "4b209627d4543f5dc4e959f7e525a0007e4c5c" ],
+            "description" : "raw data in hexa"
+          },
+          "bitLength" : {
+            "type" : "integer",
+            "format" : "int32",
+            "examples" : [ 152 ],
+            "description" : "length of the raw data in bits"
+          },
+          "dopplerLocId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1261 ],
+            "description" : "identifier of the doppler location"
+          },
+          "dopplerRevision" : {
+            "type" : "integer",
+            "format" : "int32",
+            "examples" : [ 2 ],
+            "description" : "revision of the doppler"
+          },
+          "dopplerTs" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1727798180000 ],
+            "description" : "time stamp  (epoch) of the doppler location"
+          },
+          "dopplerDatetime" : {
+            "$ref" : "#/components/schemas/LocalDateTime",
+            "type" : "string",
+            "examples" : [ "2024-10-01T15:56:20.001Z" ],
+            "description" : "time stamp  (date/time) of the doppler location"
+          },
+          "dopplerAcqTs" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1727798188000 ],
+            "description" : "time stamp  (epoch) of the acquisition of the doppler message by the collect platform"
+          },
+          "dopplerAcqDatetime" : {
+            "$ref" : "#/components/schemas/LocalDateTime",
+            "type" : "string",
+            "examples" : [ "2024-10-01T15:56:28.001Z" ],
+            "description" : "time stamp  (date/time) of the acquisition of the doppler message by the collect platform"
+          },
+          "dopplerLocLon" : {
+            "type" : "number",
+            "format" : "double",
+            "examples" : [ 58.74947 ],
+            "description" : "doppler location longitude"
+          },
+          "dopplerLocLat" : {
+            "type" : "number",
+            "format" : "double",
+            "examples" : [ 20.44812 ],
+            "description" : "doppler location latitude"
+          },
+          "dopplerLocAlt" : {
+            "type" : "number",
+            "format" : "double",
+            "examples" : [ 0 ],
+            "description" : "doppler location altitude"
+          },
+          "dopplerLocErrorRadius" : {
+            "type" : "number",
+            "format" : "double",
+            "examples" : [ 2527 ],
+            "description" : "doppler location error radius"
+          },
+          "dopplerDeviceFrequency" : {
+            "type" : "number",
+            "format" : "double",
+            "examples" : [ 4.016737650727859E8 ],
+            "description" : "doppler location device frequency"
+          },
+          "dopplerLocClass" : {
+            "type" : "string",
+            "examples" : [ "doppler Loc Class" ],
+            "description" : "dopplerLocClass"
+          },
+          "dopplerNbMsg" : {
+            "type" : "integer",
+            "format" : "int32",
+            "examples" : [ 2 ],
+            "description" : "number of messages used to calculate the doppler"
+          },
+          "gpsLocTs" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1727798178000 ],
+            "description" : "time stamp  (epoch) of the gps location"
+          },
+          "gpsLocDatetime" : {
+            "$ref" : "#/components/schemas/LocalDateTime",
+            "type" : "string",
+            "examples" : [ "2024-10-01T15:56:18.001Z" ],
+            "description" : "time stamp  (date/time) of the gps location"
+          },
+          "gpsLocLon" : {
+            "type" : "number",
+            "format" : "double",
+            "examples" : [ 58.77856 ],
+            "description" : "gps location longitude"
+          },
+          "gpsLocLat" : {
+            "type" : "number",
+            "format" : "double",
+            "examples" : [ 20.45123 ],
+            "description" : "gps location latitude"
+          },
+          "gpsLocAlt" : {
+            "type" : "number",
+            "format" : "double",
+            "examples" : [ 0 ],
+            "description" : "gps location altitude"
+          },
+          "gpsLocSpeed" : {
+            "type" : "number",
+            "format" : "double",
+            "examples" : [ 2.78 ],
+            "description" : "gps location speed"
+          },
+          "gpsLocHeading" : {
+            "type" : "number",
+            "format" : "double",
+            "examples" : [ 67.45 ],
+            "description" : "gps location heading"
+          },
+          "sensors" : {
+            "examples" : [ "\"DIGITAL_SENSOR\": \"7.6\", \"POWER_SUPPLY\": \"5.2\"" ],
+            "description" : "sensor values"
+          },
+          "jsonSensors" : {
+            "type" : "object",
+            "examples" : [ "\"jsonSensors\" : { \"DIGITAL_SENSOR\": \"7.6\", \"POWER_SUPPLY\": \"5.2\" }" ],
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "description" : "sensor values in json"
+          },
+          "businessPayLoad" : {
+            "type" : "string",
+            "examples" : [ "4b209627d4543f5dc4e959f7e525a0007e4c5c" ],
+            "description" : "Business payLoad"
+          },
+          "domains" : {
+            "type" : "array",
+            "examples" : [ "[env.herding, fish]" ],
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "list of domains (deprecated)"
+          },
+          "programRef" : {
+            "type" : "string",
+            "examples" : [ "56780" ],
+            "description" : "program reference"
+          },
+          "contexts" : {
+            "type" : "string",
+            "examples" : [ "context1,context2" ],
+            "description" : "contexts"
+          },
+          "category" : {
+            "type" : "string",
+            "examples" : [ "category1" ],
+            "description" : "category"
+          },
+          "subCategory" : {
+            "type" : "string",
+            "examples" : [ "subcategory1" ],
+            "description" : "subcategory"
+          }
+        }
+      },
+      "MessageBusinessPayLoadData" : {
+        "type" : "object",
+        "description" : "Business payLoad.",
+        "properties" : {
+          "businessPayLoad" : {
+            "type" : "string",
+            "examples" : [ "4b209627d4543f5dc4e959f7e525a0007e4c5c" ],
+            "description" : "Business payLoad"
+          }
+        }
+      },
+      "MessageDoppler" : {
+        "type" : "object",
+        "description" : "Message doppler data.",
+        "properties" : {
+          "dopplerLocId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1261 ],
+            "description" : "identifier of the doppler location"
+          },
+          "dopplerRevision" : {
+            "type" : "integer",
+            "format" : "int32",
+            "examples" : [ 2 ],
+            "description" : "revision of the doppler"
+          },
+          "dopplerTs" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1727798180000 ],
+            "description" : "time stamp  (epoch) of the doppler location"
+          },
+          "dopplerDatetime" : {
+            "$ref" : "#/components/schemas/LocalDateTime",
+            "type" : "string",
+            "examples" : [ "2024-10-01T15:56:20.001Z" ],
+            "description" : "time stamp  (date/time) of the doppler location"
+          },
+          "dopplerAcqTs" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1727798188000 ],
+            "description" : "time stamp  (epoch) of the acquisition of the doppler message by the collect platform"
+          },
+          "dopplerAcqDatetime" : {
+            "$ref" : "#/components/schemas/LocalDateTime",
+            "type" : "string",
+            "examples" : [ "2024-10-01T15:56:28.001Z" ],
+            "description" : "time stamp  (date/time) of the acquisition of the doppler message by the collect platform"
+          },
+          "dopplerLocLon" : {
+            "type" : "number",
+            "format" : "double",
+            "examples" : [ 58.74947 ],
+            "description" : "doppler location longitude"
+          },
+          "dopplerLocLat" : {
+            "type" : "number",
+            "format" : "double",
+            "examples" : [ 20.44812 ],
+            "description" : "doppler location latitude"
+          },
+          "dopplerLocAlt" : {
+            "type" : "number",
+            "format" : "double",
+            "examples" : [ 0 ],
+            "description" : "doppler location altitude"
+          },
+          "dopplerLocErrorRadius" : {
+            "type" : "number",
+            "format" : "double",
+            "examples" : [ 2527 ],
+            "description" : "doppler location error radius"
+          },
+          "dopplerDeviceFrequency" : {
+            "type" : "number",
+            "format" : "double",
+            "examples" : [ 4.016737650727859E8 ],
+            "description" : "doppler location device frequency"
+          },
+          "dopplerLocClass" : {
+            "type" : "string",
+            "examples" : [ "doppler Loc Class" ],
+            "description" : "dopplerLocClass"
+          },
+          "dopplerNbMsg" : {
+            "type" : "integer",
+            "format" : "int32",
+            "examples" : [ 2 ],
+            "description" : "number of messages used to calculate the doppler"
+          }
+        }
+      },
+      "MessageGpsLoc" : {
+        "type" : "object",
+        "description" : "Message gps location.",
+        "properties" : {
+          "gpsLocTs" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1727798178000 ],
+            "description" : "time stamp  (epoch) of the gps location"
+          },
+          "gpsLocDatetime" : {
+            "$ref" : "#/components/schemas/LocalDateTime",
+            "type" : "string",
+            "examples" : [ "2024-10-01T15:56:18.001Z" ],
+            "description" : "time stamp  (date/time) of the gps location"
+          },
+          "gpsLocLon" : {
+            "type" : "number",
+            "format" : "double",
+            "examples" : [ 58.77856 ],
+            "description" : "gps location longitude"
+          },
+          "gpsLocLat" : {
+            "type" : "number",
+            "format" : "double",
+            "examples" : [ 20.45123 ],
+            "description" : "gps location latitude"
+          },
+          "gpsLocAlt" : {
+            "type" : "number",
+            "format" : "double",
+            "examples" : [ 0 ],
+            "description" : "gps location altitude"
+          },
+          "gpsLocSpeed" : {
+            "type" : "number",
+            "format" : "double",
+            "examples" : [ 2.78 ],
+            "description" : "gps location speed"
+          },
+          "gpsLocHeading" : {
+            "type" : "number",
+            "format" : "double",
+            "examples" : [ 67.45 ],
+            "description" : "gps location heading"
+          }
+        }
+      },
+      "MessageHeader" : {
+        "type" : "object",
+        "description" : "Object of device message summary .",
+        "properties" : {
+          "deviceMsgUid" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 59220647342112783 ],
+            "description" : "internal unique identifier of the device message collected drom the device (note that for one device message can include several provider messages)"
+          },
+          "providerMsgId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1229782859166781441 ],
+            "description" : "provider message identifier"
+          },
+          "msgType" : {
+            "type" : "string",
+            "examples" : [ "operation-mo-pdrgroup" ],
+            "description" : "type of message"
+          },
+          "deviceUid" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 67899 ],
+            "description" : "internal device unique identifier"
+          },
+          "deviceRef" : {
+            "type" : "string",
+            "examples" : [ "7896" ],
+            "description" : "reference of the device given by the provider"
+          },
+          "modemRef" : {
+            "type" : "string",
+            "examples" : [ "7896" ],
+            "description" : "reference of the modem given by the provider"
+          },
+          "msgTs" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1727798179000 ],
+            "description" : "time stamp  (epoch) of the message set by the device"
+          },
+          "msgDatetime" : {
+            "$ref" : "#/components/schemas/LocalDateTime",
+            "type" : "string",
+            "examples" : [ "2024-10-01T15:56:19.001Z" ],
+            "description" : "time stamp  (date/time) of the message set by the device"
+          },
+          "acqTs" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1727798185000 ],
+            "description" : "time stamp  (epoch) of the acquisition of the message by the collect platform"
+          },
+          "acqDatetime" : {
+            "$ref" : "#/components/schemas/LocalDateTime",
+            "type" : "string",
+            "examples" : [ "2024-10-01T15:56:25.001Z" ],
+            "description" : "time stamp  (date/time) of the acquisition of the message by the collect platform"
+          },
+          "collectionName" : {
+            "type" : "string",
+            "examples" : [ "KINEIS" ],
+            "description" : "name of the collection"
+          },
+          "eventOrigin" : {
+            "type" : "string",
+            "examples" : [ "OTHERS" ],
+            "description" : "event origin of the measure corresponding to the message"
+          }
+        }
+      },
+      "MessageMetadata" : {
+        "type" : "object",
+        "description" : "Message metadata",
+        "properties" : {
+          "kineisMetadata" : {
+            "$ref" : "#/components/schemas/KineisMetadata",
+            "type" : "object",
+            "description" : ""
+          }
+        }
+      },
+      "MessageMetadataOneOf" : {
+        "type" : "object",
+        "description" : "Kineis medatadata",
+        "properties" : {
+          "kineisMetadata" : {
+            "$ref" : "#/components/schemas/KineisMetadata",
+            "type" : "object",
+            "description" : ""
+          }
+        }
+      },
+      "MessageRawData" : {
+        "type" : "object",
+        "description" : "Message raw data.",
+        "properties" : {
+          "rawData" : {
+            "type" : "string",
+            "examples" : [ "4b209627d4543f5dc4e959f7e525a0007e4c5c" ],
+            "description" : "raw data in hexa"
+          },
+          "bitLength" : {
+            "type" : "integer",
+            "format" : "int32",
+            "examples" : [ 152 ],
+            "description" : "length of the raw data in bits"
+          }
+        }
+      },
+      "MessageSensors" : {
+        "type" : "object",
+        "description" : "Message sensors.",
+        "properties" : {
+          "sensors" : {
+            "examples" : [ "\"DIGITAL_SENSOR\": \"7.6\", \"POWER_SUPPLY\": \"5.2\"" ],
+            "description" : "sensor values"
+          },
+          "jsonSensors" : {
+            "type" : "object",
+            "examples" : [ "\"jsonSensors\" : { \"DIGITAL_SENSOR\": \"7.6\", \"POWER_SUPPLY\": \"5.2\" }" ],
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "description" : "sensor values in json"
+          }
+        }
+      },
+      "ModemInfo" : {
+        "type" : "object",
+        "description" : "ModemInfo",
+        "properties" : {
+          "modemRef" : {
+            "type" : "string",
+            "examples" : [ "291865" ],
+            "description" : "reference of the modem given by the provider"
+          },
+          "modemAddress" : {
+            "type" : "string",
+            "examples" : [ "FFF54EEA" ],
+            "description" : "adress of the modem given by the provider"
+          },
+          "modemType" : {
+            "type" : "string",
+            "examples" : [ "ARGOS" ],
+            "description" : "type of the modem given by the provider"
+          },
+          "modemModel" : {
+            "type" : "string",
+            "examples" : [ "PSAT" ],
+            "description" : "model of the modem given by the provider"
+          }
+        }
+      },
+      "MsgCriteria" : {
+        "type" : "object",
+        "description" : "Message criteria.",
+        "properties" : {
+          "msgTypes" : {
+            "type" : "array",
+            "examples" : [ [ "operation-mo-pdrgroup", "operation-mo-userdata" ] ],
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "List of message types"
+          },
+          "dopplerLocErrorRadius" : {
+            "$ref" : "#/components/schemas/NumberFilter",
+            "type" : "object",
+            "description" : ""
+          },
+          "locationType" : {
+            "$ref" : "#/components/schemas/LocationType",
+            "type" : "string",
+            "description" : ""
+          }
+        }
+      },
+      "NumberFilter" : {
+        "type" : "object",
+        "description" : "Number filter.",
+        "properties" : {
+          "minEqualValue" : {
+            "type" : "number",
+            "format" : "double",
+            "examples" : [ 2.0 ],
+            "description" : "The minimum or equal value"
+          },
+          "maxEqualValue" : {
+            "type" : "number",
+            "format" : "double",
+            "examples" : [ 12.0 ],
+            "description" : "The maximum or equal value"
+          }
+        }
+      },
+      "OperatorEnum" : {
+        "type" : "string",
+        "enum" : [ "AND", "OR" ]
+      },
+      "OutputFormats" : {
+        "type" : "object",
+        "description" : "Output format.",
+        "properties" : {
+          "datetimeFormat" : {
+            "$ref" : "#/components/schemas/DatetimeFormatEnum3",
+            "type" : "string",
+            "examples" : [ "TS" ],
+            "description" : "Desired format for date/time. If TS is choosen, the date/time attribute xxxTs are returned. If DATETIME is choosen, the date/time attribute xxxDatetime are returned. If TS_DATETIME is choosen, both date/time attribute xxxTs and xxxDatetime are returned."
+          }
+        }
+      },
+      "PageInfo" : {
+        "type" : "object",
+        "required" : [ "hasNextPage", "hasPreviousPage", "endCursor" ],
+        "description" : "",
+        "properties" : {
+          "hasNextPage" : {
+            "type" : "boolean",
+            "description" : "Indicates if there is a next page of results."
+          },
+          "hasPreviousPage" : {
+            "type" : "boolean",
+            "description" : "Indicates if there is a previous page of results."
+          },
+          "endCursor" : {
+            "type" : "string",
+            "examples" : [ "19" ],
+            "description" : "The cursor for the last item in the current page, used for pagination."
+          }
+        }
+      },
+      "PaginatedRequest" : {
+        "type" : "object",
+        "required" : [ "pagination" ],
+        "description" : "",
+        "properties" : {
+          "pagination" : {
+            "$ref" : "#/components/schemas/PaginatedRequestPagination",
+            "type" : "object",
+            "description" : ""
+          }
+        }
+      },
+      "PaginatedRequestPagination" : {
+        "type" : "object",
+        "required" : [ "first" ],
+        "description" : "The mandatory pagination to minimize the number of returned elements",
+        "properties" : {
+          "first" : {
+            "type" : "integer",
+            "format" : "int32",
+            "examples" : [ 10 ],
+            "description" : "The number of elements to be returned. Note: must be superior to 0"
+          },
+          "after" : {
+            "type" : "string",
+            "examples" : [ "30" ],
+            "description" : "The starting cursor position in the dataset after which (strictly) the element of the page are returned (To retrieve the first page, <code>after</code> shall be omitted. To retrieve the next page, <code>after</code> shall be set with the <code>endCursor</code> of the response)"
+          }
+        }
+      },
+      "Predicate" : {
+        "type" : "object",
+        "required" : [ "attrName", "predicate", "value" ],
+        "description" : "Object of Predicate.",
+        "properties" : {
+          "operator" : {
+            "$ref" : "#/components/schemas/OperatorEnum",
+            "type" : "string",
+            "description" : "operator ==> and,or,..."
+          },
+          "attrName" : {
+            "type" : "string",
+            "description" : "Attribut name (shall correspond to the name of a property of the Message component)"
+          },
+          "predicate" : {
+            "$ref" : "#/components/schemas/PredicateEnum",
+            "type" : "string",
+            "examples" : [ "START_WITH" ],
+            "description" : "Predicate to apply. It shall be compatible with the type of the attribute designated by `attrName`: LIKE, START_WITH and CONTAINS apply to String attributes only; IS and IN apply to String, Long, Integer, Double or Datetime attributes; LESS_OR_EQUAL and GREATER_OR_EQUAL apply to Long, Integer, Double or Datetime attributes. "
+          },
+          "value" : {
+            "type" : "string",
+            "examples" : [ "1730" ],
+            "description" : "Value"
+          }
+        }
+      },
+      "PredicateCriteria" : {
+        "type" : "object",
+        "description" : "Predicate criteria: list of additional filters.",
+        "properties" : {
+          "predicates" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Predicate"
+            },
+            "description" : ""
+          }
+        }
+      },
+      "PredicateEnum" : {
+        "type" : "string",
+        "enum" : [ "LIKE", "START_WITH", "IS", "IN", "LESS_OR_EQUAL", "GREATER_OR_EQUAL", "CONTAINS" ]
+      },
+      "RealtimeMessageListResponse" : {
+        "type" : "object",
+        "required" : [ "checkpoint", "contents" ],
+        "description" : "Reponse to retrieve-realtime call including the checkpoint and the list of messages.",
+        "properties" : {
+          "checkpoint" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1727798490000 ],
+            "description" : "The checkpoint that shall be passed to the next call to retrieve-realtime (in order to retrieve at the next call only the new messages)"
+          },
+          "contents" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Message"
+            },
+            "description" : "The list of messages"
+          }
+        }
+      },
+      "RealtimeRetrieveCriteria" : {
+        "type" : "object",
+        "required" : [ "fromCheckpoint" ],
+        "description" : "Real time retrieving criteria",
+        "properties" : {
+          "retrieveMetadata" : {
+            "type" : "boolean",
+            "examples" : [ false ],
+            "description" : "Flag indicating if message metadata shall be retrieved."
+          },
+          "retrieveRawData" : {
+            "type" : "boolean",
+            "examples" : [ false ],
+            "description" : "Flag indicating if message rawdata shall be retrieved."
+          },
+          "retrieveDoppler" : {
+            "type" : "boolean",
+            "examples" : [ false ],
+            "description" : "Flag indicating if doppler information shall be retrieved."
+          },
+          "retrieveGpsLoc" : {
+            "type" : "boolean",
+            "examples" : [ true ],
+            "description" : "Flag indicating if gps loc shall be retrieved."
+          },
+          "retrieveSensors" : {
+            "type" : "boolean",
+            "examples" : [ false ],
+            "description" : "Flag indicating if sensors data shall be retrieved."
+          },
+          "retrieveJsonSensors" : {
+            "type" : "boolean",
+            "examples" : [ false ],
+            "description" : "Flag indicating if sensors data shall be retrieved using json."
+          },
+          "retrieveAdditionnalProperties" : {
+            "type" : "boolean",
+            "examples" : [ false ],
+            "description" : "Flag indicating if extra properties data shall be retrieved."
+          },
+          "retrieveBusinessPayLoad" : {
+            "type" : "boolean",
+            "examples" : [ false ],
+            "description" : "Flag indicating if businessPayLoad data shall be retrieved."
+          },
+          "deviceUids" : {
+            "type" : "array",
+            "examples" : [ [ 1788, 6785, 4523 ] ],
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            },
+            "description" : "List of device uids (a device uid is an internal technical unique id for identifying a device)."
+          },
+          "deviceRefs" : {
+            "type" : "array",
+            "examples" : [ [ "516134", "518932", "516231" ] ],
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "List of device references (a device reference if the identifier of the device given by the provider - ie: TID for iridium, argosId for argos, ..."
+          },
+          "programRefContain" : {
+            "type" : "string",
+            "examples" : [ "1730" ],
+            "description" : "programRef contain pattern"
+          },
+          "msgTypes" : {
+            "type" : "array",
+            "examples" : [ "[operation-mo-pdrgroup, operation-mo-userdata]" ],
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "List of message types"
+          },
+          "dopplerLocErrorRadius" : {
+            "$ref" : "#/components/schemas/NumberFilter",
+            "type" : "object",
+            "description" : ""
+          },
+          "locationType" : {
+            "$ref" : "#/components/schemas/LocationType",
+            "type" : "string",
+            "description" : ""
+          },
+          "datetimeFormat" : {
+            "$ref" : "#/components/schemas/DatetimeFormatEnum4",
+            "type" : "string",
+            "examples" : [ "TS" ],
+            "description" : "Desired format for date/time. If TS is choosen, the date/time attribute xxxTs are returned. If DATETIME is choosen, the date/time attribute xxxDatetime are returned. If TS_DATETIME is choosen, both date/time attribute xxxTs and xxxDatetime are returned."
+          },
+          "collectionNames" : {
+            "type" : "array",
+            "examples" : [ [ "KINEIS", "IRIDIUMSBD", "CELLULAR" ] ],
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "List of collection names."
+          },
+          "predicates" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Predicate"
+            },
+            "description" : ""
+          },
+          "fromCheckpoint" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1727798490000 ],
+            "description" : "Checkpoint to retrieve data till the last call of retrieve-realtime(-init) (the checkpoint returned by the last retrieve-realtime(-init) call shall be passed)"
+          }
+        }
+      },
+      "RetrieveCountResponse" : {
+        "type" : "object",
+        "description" : "Total count response",
+        "properties" : {
+          "totalCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "examples" : [ 26 ],
+            "description" : "Total count of all groups"
+          },
+          "groupBy" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RetrieveCountResponseGroupByInner"
+            },
+            "description" : "Grouped data with keys and counts"
+          }
+        }
+      },
+      "RetrieveCountResponseGroupByInner" : {
+        "type" : "object",
+        "description" : "",
+        "properties" : {
+          "groupKey" : {
+            "type" : "string",
+            "examples" : [ "deviceRef" ],
+            "description" : "Name of the attribute bt which the count are grouped by"
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 26 ],
+            "description" : "The number of elements"
+          }
+        }
+      },
+      "RetrieveDeviceListResponse" : {
+        "type" : "object",
+        "required" : [ "contents" ],
+        "description" : "Reponse to retrieve-device-list call including",
+        "properties" : {
+          "contents" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DeviceInfo"
+            },
+            "description" : ""
+          }
+        }
+      },
+      "RetrieveSharedDeviceListResponse" : {
+        "type" : "object",
+        "required" : [ "contents" ],
+        "description" : "Reponse to retrieve-shared-device-list call including",
+        "properties" : {
+          "contents" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DeviceInfo"
+            },
+            "description" : ""
+          }
+        }
+      },
+      "SortCriteria" : {
+        "type" : "object",
+        "description" : "List of sort criteria. Ordered from first ordering criteria to the last one. An hidden sort criteria is added at the end (the message id), in order to ensure an predictable ordering of the response",
+        "properties" : {
+          "sortBy" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SortCriteriaSortByInner"
+            },
+            "description" : ""
+          }
+        }
+      },
+      "SortCriteriaSortByInner" : {
+        "type" : "object",
+        "required" : [ "field", "sortDirection" ],
+        "description" : "",
+        "properties" : {
+          "field" : {
+            "type" : "string",
+            "examples" : [ "msgTs" ],
+            "description" : "The name of the field to sort onto"
+          },
+          "sortDirection" : {
+            "$ref" : "#/components/schemas/SortDirectionEnum",
+            "type" : "string",
+            "description" : "The sort direction. Can be ASC or DESC"
+          }
+        }
+      },
+      "SortDirectionEnum" : {
+        "type" : "string",
+        "enum" : [ "ASC", "DESC" ]
+      },
+      "StatusEnum" : {
+        "type" : "string",
+        "enum" : [ "SUBMITTED", "IN_PROGRESS", "DONE", "FAILED" ]
+      },
+      "ToCriteria" : {
+        "type" : "object",
+        "description" : "To date/time criteria",
+        "properties" : {
+          "toTs" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1730534400000 ],
+            "description" : "to timestamp (epoch ms from 1/1/1970 - UTC)"
+          },
+          "toDatetime" : {
+            "$ref" : "#/components/schemas/LocalDateTime",
+            "type" : "string",
+            "examples" : [ "2024-11-02T08:00:00.001Z" ],
+            "description" : "to date time (format YYYY-MM-DDTHH:mm:ss.SSSZ)"
+          }
+        }
+      },
+      "ToCriteriaDatetime" : {
+        "type" : "object",
+        "description" : "to timestamp (epoch ms from 1/1/1970 - UTC)",
+        "properties" : {
+          "toDatetime" : {
+            "$ref" : "#/components/schemas/LocalDateTime",
+            "type" : "string",
+            "examples" : [ "2024-11-02T08:00:00.001Z" ],
+            "description" : "to date time (format YYYY-MM-DDTHH:mm:ss.SSSZ)"
+          }
+        }
+      },
+      "ToCriteriaOneOf" : {
+        "type" : "object",
+        "description" : "",
+        "properties" : {
+          "toTs" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1730534400000 ],
+            "description" : "to timestamp (epoch ms from 1/1/1970 - UTC)"
+          }
+        }
+      },
+      "ToCriteriaOneOf1" : {
+        "type" : "object",
+        "description" : "",
+        "properties" : {
+          "toDatetime" : {
+            "$ref" : "#/components/schemas/LocalDateTime",
+            "type" : "string",
+            "examples" : [ "2024-11-02T08:00:00.001Z" ],
+            "description" : "to date time (format YYYY-MM-DDTHH:mm:ss.SSSZ)"
+          }
+        }
+      },
+      "ToCriteriaTs" : {
+        "type" : "object",
+        "description" : "to timestamp (epoch ms from 1/1/1970 - UTC)",
+        "properties" : {
+          "toTs" : {
+            "type" : "integer",
+            "format" : "int64",
+            "examples" : [ 1730534400000 ],
+            "description" : "to timestamp (epoch ms from 1/1/1970 - UTC)"
+          }
+        }
+      }
+    },
+    "securitySchemes" : {
+      "jwt_token" : {
+        "type" : "apiKey",
+        "description" : "JWT token",
+        "name" : "Authorization",
+        "in" : "header"
+      },
+      "SecurityScheme" : {
+        "type" : "openIdConnect",
+        "description" : "Authentication",
+        "openIdConnectUrl" : "https://account.groupcls.com/auth/realms/cls/.well-known/openid-configuration"
+      }
+    }
+  },
+  "tags" : [ {
+    "name" : "",
+    "description" : ""
+  }, {
+    "name" : "apiTelemetry"
+  } ],
+  "paths" : {
+    "/telemetry/api/v1/retrieve-bulk" : {
+      "post" : {
+        "summary" : "Bulk messages retrieving for a list of device and a date/time interval (role api_telemetry_bulk). ",
+        "description" : "This endpoint allow to retrieve messages for a list of devices and a time interval.  <br/>   The list of devices is optional and by default the messages of all devices of the user will be returned. Devices can be selected by their references (for that use deviceRefs list) <br/> The result can be restricted to the devices belonging to one or several device groups using the optional <code>deviceGroupUids</code> parameter (this filter requires the 'api_telemetry_device_group_filter' role). <br/> A time interval shall be provided. For that from and to date/time parameters shall be provided (to is optional and if not set, the current date/time is used) under one of the following form: <ul>   <li><code>ts</code> corresponding to millisecond epoch from 1/1/1970 (parameters fromTs / toTs)</li>   <li><code>dateTime</code> expressed using the  YYYY-MM-DDTHH:mm:ss.SSSZ format (parameters fromDatetime / toDatetime).</li> </ul> All the ts or dateTime shall be given in UTC.<br/> <br/> The response is paginated, allowing messages to be retrieved in blocks. To achieve this, the \"pagination\" section must be configured, where \"first\" specifies the number of items to retrieve, and \"after\" indicates the starting position in the dataset. To retrieve the first page, <code>after</code> shall be omitted. To retrieve the next page, <code>after</code> shall be set with the <code>endCursor</code> of the response<br/> The following example describes how to use pagination. If the dataset is composed of 25 messages, it will be retrieved by 3 requests returning pages of 10 messages (except the last page) has follow: <ul> <li>request 1: <code>\"pagination\": { \"first\": 10 }</code></li> <li>response 1: <code>\"pageInfo\": { \"hasNextPage\": true, \"hasPreviousPage\": false, \"endCursor\": \"9\" }</code></li> <li>request 2: <code>\"pagination\": { \"first\": 10, \"after\": \"9\" }</code></li> <li>response 2: <code>\"pageInfo\": { \"hasNextPage\": true, \"hasPreviousPage\": true, \"endCursor\": \"19\" }</code></li> <li>request 3: <code>\"pagination\": { \"first\": 10, \"after\": \"19\" }</code></li> <li>response 3: <code>\"pageInfo\": { \"hasNextPage\": false, \"hasPreviousPage\": true, \"endCursor\": \"24\" }</code></li> </ul> <br/>   The returned messages can be sorted according to the value of a field of the message if the \"sortBy\" section is set with the name of the field (attribute \"field\") and the direction (attribute \"sortDirection\"). ",
+        "operationId" : "retrieveBulkMessages",
+        "tags" : [ "apiTelemetry" ],
+        "parameters" : [ {
+          "description" : "if the &#39;lang&#39; is null, the language is retrieved from the &#39;User-language&#39; field in the header. Otherwise, the default &#39;EN&#39; language is used.",
+          "name" : "lang",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BulkRetrieveCriteria"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The reponse",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BulkMessageListResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad request",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Unexpected error",
+            "content" : {
+              "application/json" : { }
+            }
+          }
+        },
+        "security" : [ {
+          "jwt_token" : [ ]
+        } ]
+      }
+    },
+    "/telemetry/api/v1/retrieve-bulk-count" : {
+      "post" : {
+        "summary" : "Retrieve the total count of bulk message data ",
+        "description" : "This endpoint allows to retrieve the number of messages according to specific criteria provided in the request.<br/> <br/> It also provides the ability to group the number of messages by the content of an attribute (as a group by in sql paradigm). <br/> A time interval shall be provided. For that from and to date/time parameters shall be provided (to is optionnal and if not set, the current date/time is used) under one of the following form: <ul> <li><code>ts</code> corresponding to millisecond epoch from 1/1/1970 (parameters fromTs / toTs)</li> <li><code>dateTime</code> expressed using the  YYYY-MM-DDTHH:mm:ss.SSSZ format (parameters fromDatetime / toDatetime).</li> </ul> All the ts or dateTime shall be given in UTC.<br/> <br/> An optional parameter <code>groupBy</code> can be provided to group by one of the following attribute of the message: <ul> <li>msgType</li> <li>deviceUid</li> <li>deviceRef</li> <li>modemRef</li> <li>programRef</li> <li>domains</li> <li>sat</li> <li>mod</li> <li>dopplerRevision</li> <li>dopplerLocClass</li> <li>dopplerNbMsg</li> </ul> ",
+        "operationId" : "retrieveBulkCount",
+        "tags" : [ "apiTelemetry" ],
+        "parameters" : [ {
+          "description" : "if the &#39;lang&#39; is null, the language is retrieved from the &#39;User-language&#39; field in the header. Otherwise, the default &#39;EN&#39; language is used.",
+          "name" : "lang",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BulkRetrieveCountCriteria"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Result ",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RetrieveCountResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad request",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Unexpected error",
+            "content" : {
+              "application/json" : { }
+            }
+          }
+        },
+        "security" : [ {
+          "jwt_token" : [ ]
+        } ]
+      }
+    },
+    "/telemetry/api/v1/retrieve-device-list" : {
+      "post" : {
+        "summary" : "Retrieve devices list ",
+        "description" : "This endpoint allows to retrieve the list of devices which are accessible. This list contains, not only the devices owner by the customer of the user, but also the devices which are shared by others customers. For each device, the deviceRef, the programRef and the modems characteristics (ref, type, model) are given. Moreover, the customer owner of the device and the the customers to which the device is shared are also provided. Optionnaly if the sharing is restricted in duration, the start time and the end time of the sharing are given.  ",
+        "operationId" : "retrieveDeviceList",
+        "tags" : [ "apiTelemetry" ],
+        "parameters" : [ {
+          "description" : "if the &#39;lang&#39; is null, the language is retrieved from the &#39;User-language&#39; field in the header. Otherwise, the default &#39;EN&#39; language is used.",
+          "name" : "lang",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Result ",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RetrieveDeviceListResponse"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Unexpected error",
+            "content" : {
+              "application/json" : { }
+            }
+          }
+        },
+        "security" : [ {
+          "jwt_token" : [ ]
+        } ]
+      }
+    },
+    "/telemetry/api/v1/retrieve-kineis-aop" : {
+      "post" : {
+        "summary" : "Retrieve the aop ",
+        "description" : "This endpoint allows to retrieve the last aop for the Kineis satellites. <br/> The response is a binary content which includes Adapted Orbital Parameters (AOP) of the satellites and Constellation Status (CS). <br/><br/> The following formats are available and depend of the optional parameter format: <ul>   <li>bin: binary format (this is the default format if the parameter format is omitted)</li>   <li>json: the AOP are provided in json</li>   <li>text: the AOP are provided in a csv like format</li>   <li>argos: the AOP are provided under the legacy json format. For this format, and optional parameter argosType allows to select the argos satellite wich are included in the AOP (0 - all satellites; 1 - all satellites without MA,O3,CS; 2 - all satellites without A1,MA,03,CS)</li> </ul> <br/><br/> For the bin format, the binary is composed of an aggregation of AOP and CS of all satellites operated by Kinéis. The content may evolve depending on the satellites entering into operation or reaching the end of their life and being able to be removed from the network.   <br/> <br/> - For AOP, two formats could be used: <ul>     <li>AOP MultiSat format: this longest and optimized format contains all the AOP information for several satellites kept on a same orbital plane (1 complete AOP for a Reference satellite and up to 4 other relative satellites are coded in a time-relative format from the Reference one).</li>     <li>AOP MonoSat format: this shortest format contains only one complete satellite AOP.</li> </ul> <br/>   The AOP Multisat format (message length: 3x99 = 297 bits) is well adapted to code the orbital parameters of several satellites kept in orbit thanks to regular orbital maneuvers and using a same orbital plane (up to 5 AOPs/satellites deduced from one single AOP MultiSat Downlink Message). <br/>   Field details: <ul>     <li>Broadcaster Reference: coded on 8 bits, it identifies the component broadcasting the current data. Set to \"00\" for data broadcasted by API.</li>     <li>AOP MultiSat format reference: coded on 32 bits, set to \"0x0000035A\" for AOP MultiSat format.</li>     <li>AOP Satellite REF fields: these fields detail the different orbital parameters of the satellite declared as \"Reference\" in the considered orbital plane.</li>       <ul>                                   <li>Satellite Address REF: coded on 8 bits, it identifies the \"Reference\" satellite (see Satellite Identification Table).</li>                                   <li>Date REF:</li>                                       coded on 35 bits, it represents the UTC date of the Reference AOP, it is expressed in number of Seconds since a specific T0 date (unit:                                         second, resolution: 125ms). T0 is fixed at 01/01/2020 00:00:00 UTC.                                   <li>AN Longitude REF: coded on 19 bits, it represents the longitude of the Ascending Node of the orbit of the Reference Satellite (point where satellite ground track intersects the equatorial plane on the northbound crossing).</li>                                   <li>AN Longitude Drift between 2 successive Ascending Nodes REF: coded on 13 bits, it represents the angular separation in longitude between two successive ascending nodes for the Reference Satellite.</li>                                   <li>Nodal period REF: coded on 18 bits, it represents the elapsed time between two successive ascending node passes for the Reference Satellite.</li>                                   <li>Semi-major axis REF: coded on 20 bits, it represents the distance from the orbit apogee (point farthest from the Earth) to the center of the Earth for the Reference Satellite.</li>                                   <li>Semi-major axis decay REF:</li>                                       coded on 10 bits, it represents the absolute semi-major axis first derivative for the Reference Satellite. Example: 75 (decimal conversion) means -75 decimeters/day (or -7.5 meters/day).                                   <li>Inclination REF: coded on 18 bits, it represents the angle between the plane of the Reference Satellite orbit and the Earth’s equatorial plane.</li>       </ul>     <li>AOP Satellites REL fields:</li>         these fields detail the complement information used for satellites kept on the same orbital plane as the Reference Satellite. A maximum of 4 Relative Satellites can be present in the AOP MultiSat DWK Message. Two fields are required for each \"Relative\" Satellite:         <ul>           <li>Satellite Address REL\"i\", with index \"i\" from 1 (minimum) to 4 (maximum): coded on 8 bits, it identifies the \"Relative\" index \"i\" satellite (see Satellite Identification Table).</li>                 Note: once a Satellite Address REL\"i\" containing all fields at \"0\" appears in the downlink message (\"0000 0000\" binary coding, forbidden operational Satellite Address, see Annex 7), it corresponds to zero padding for remaining AOP – Satellites REL fields (i.e., not significant) until FCS field.           <li>Delta Date REL\"i\", with index \"i\" from 1 (minimum) to 4 (maximum):</li>                 coded on 17 bits, it characterizes the delta UTC Date to apply to the \"Reference\" Satellite Date to obtain the \"Relative\" satellite index \"i\" UTC Date. Delta Date REL\"i\" is expressed in number of Seconds relative to \"Date REF\" value (unit: second, resolution: 125ms, the same as Date REF, see Figure 24).                 The calculation formula to retrieve Date REL\"i\" value from Delta Date REL\"i\" and Date REF values is presented in Annex D: Examples of orbital parameters coding and calculation for \"Relative\" Satellites of the Allcast AOP MultiSat downlink message.                 </br>                 As the Reference and Relative Satellites maintained in orbit are sharing the same orbital plane, the following orbital parameters of the Reference Satellite can also be used for the Relative Satellites:               <ul>                     <li>AN Longitude Drift between 2 successive Ascending Nodes REF = REL\"i\",</li>                     <li>Nodal period REF = REL\"i\",</li>                     <li>Semi-major axis REF = REL\"i\",</li>                     <li>Semi-major axis decay REF = REL\"i\",</li>                     <li>Inclination REF = REL\"i\"</li>                     <li>Only AN Longitude REL\"i\" has to be deduced from Delta Date REL\"i\" and other orbital parameters values. The calculation formula to retrieve AN Longitude REL\"i\" is presented in Annex D: Examples of orbital parameters coding and calculation for \"Relative\" Satellites of the Allcast AOP MultiSat downlink message.</li>               </ul>         </ul>     <li>FCS: coded on 16 bits, the Frame Check Sequence allows the device to check the integrity of the received \"AOP MultiSat\" Message, Satellite Address Transmitter excluded.</li>       HOW TO CHECK FCS:         <ul>           <li>Applied on: AOP MonoSat format reference + Satellite Address REF + Date REF + AN Longitude REF + AN Longitude Drift between 2 successive AN REF + Nodal period REF + Absolute Semi-major axis REF + Semi-major axis decay REF + Inclination REF + Satellite Address 1 + Date 1 +Satellite Address 2 + Date 2 +Satellite Address 3 + Date 3 +Satellite Address 4 + Date 4</li>           <li>Polynom: X^16+X^12+X^5+1</li>           <li>Details: Initialization @0, no final XOR</li>         </ul>     <li>Padding: Zero-value padding bits for byte alignment</li> </ul>     The AOP Monosat format (message length: 2x99 = 198 bits) contains the orbital parameters of only one satellite.   <br/>   Field details:     <ul>       <li>Broadcaster Reference: coded on 8 bits, it identifies the component broadcasting the current data. Set to \"00\" for data broadcasted by API.</li>       <li>AOP MonoSat format reference: coded on 32, set to \"0x0000026C\" for AOP MonoSat format.</li>       <li>AOP – Satellite fields: these fields detail the different orbital parameters of the satellite.</li>           <ul>               <li>Satellite Address: coded on 8 bits, it identifies the satellite (see Satellite Identification Table).</li>               <li>Date:</li>                   coded on 35 bits, it represents the UTC date of the Reference AOP, it is expressed in number of Seconds since a specific T0 date (unit:                     second, resolution: 125ms). T0 is fixed at 01/01/2020 00:00:00 UTC.               <li>AN Longitude: coded on 19 bits, it represents the longitude of the Ascending Node of the orbit of the Satellite (point where satellite ground track intersects the equatorial plane on the northbound crossing).</li>               <li>AN Longitude Drift between 2 successive Ascending Nodes: coded on 13 bits, it represents the angular separation in longitude between two successive ascending nodes for the Satellite.</li>               <li>Nodal period: coded on 18 bits, it represents the elapsed time between two successive ascending node passes for the Satellite.</li>               <li>Semi-major axis: coded on 20 bits, it represents the distance from the orbit apogee (point farthest from the Earth) to the center of the Earth for the Satellite.</li>               <li>Semi-major axis decay: coded on 10 bits, it represents the semi-major axis first derivative for the Satellite.</li>               <li>Inclination: coded on 18 bits, it represents the angle between the plane of the Satellite orbit and the Earth’s equatorial plane.</li>               <li>Zero Padding: coded on 1 bit, this field is fixed at \"0\" binary coding.</li>           </ul>       <li>FCS: coded on 16 bits, the Frame Check Sequence allows the device to check the integrity of the received \"AOP MonoSat\" Message, Broadcaster Reference excluded.</li>     </ul>     HOW TO CHECK FCS:     <ul>       <li>Applied on: AOP MonoSat format reference + Satellite Address + Date + AN Longitude + AN Longitude Drift between 2 successive Ascending Nodes + Nodal period + Semi-major axis + Semi-major axis decay + Inclination</li>       <li>Polynom: X^16+X^12+X^5+1</li>       <li>Details: Initialization @0, no final XOR</li>       <li>Padding: Zero-value padding bits for byte alignment</li>     </ul>   <br/> - For CS, three formats could be used:   <ul>     <li>CS for 2 satellites</li>     <li>CS for 10 satellites</li>     <li>CS for 17 satellites</li>   </ul>     Fields detail:   <ul>     <li>Broadcaster Reference: coded on 8 bits, it identifies the component broadcasting the current data. Set to \"00\" for data broadcasted by API.</li>     <li>Constellation Status format reference:</li>         coded on 32 bits, the different 32-bits Constellation Status format references are:         <ul>           <li>Short version (2 Satellites): \"0x00000443\";</li>           <li>Medium version (10 Satellites): \"0x00000575\";</li>           <li>Long version (17 Satellites): \"0x0000062F\".</li>         </ul>     <li>Constellation Status Counter: coded on 6 bits, the incremental value of the Constellation Status Counter is used at device level to clearly identify a new Constellation Status broadcasted in the system (rollover after 64 values, incrementation after each CS modification by the Kinéis Service Center).</li>     <li>Constellation Status Index: as a CS Message can only contain a finite number of Satellites (2, 10 or 17 Satellites, depending on the CS message version), the operational status of the different satellites can be spread in different CS Messages (with the same Constellation Status Counter). Coded on 3 bits, Constellation Status Index indicates the index of the Constellation Status Message received by the device.</li>     <li>Total Number of Constellation Status Messages: as indicates, this field also coded on 3 bits indicates how many different CS Messages (with the same Constellation Status Counter) are broadcasted in the system by the satellites. Jointly with the previous Constellation Status Index, it allows the device to know how many CS Messages it must retrieve and which one(s) it misses. All operational satellites are declared in one of the broadcasted CS Messages. The absence of a previously operational satellite in the current CS Messages means that this satellite can be considered as no longer operational (i.e. decommissioned satellite).</li>     <li>Satellite \"i\" Status:</li>         the following fields enumerate the Operational Status of the satellites contained in the CS Message received (one of the 3 possible versions). Each satellite information represents a group of 13 bits containing:         <ul>           <li>Satellite \"i\" Address: coded on 8 bits, it identifies the index \"i\" satellite (see Satellite Identification Table).</li>             Note: once a Satellite “i” Address containing all fields at \"0\" appears in the downlink message (\"0000 0000\" binary coding, forbidden operational Satellite Address, see Annex 7), it corresponds to zero padding for remaining Satellites Status fields of the Constellation Status DWK Message (i.e., not significant) until FCS field.</li>           <li>Payload Type: coded on 3 bits, it identifies the Payload Type embedded on the Satellite \"i\". The Payload Type allows the device on the ground to know its uplink and downlink compatibilities with this satellite (uplink signal modulations & frequency bandwidths, downlink type and associated services if any).           <li>Payload Uplink Mission Status: coded on 1 bit, it gives the Operational Status of the Uplink Data Collection capability of the Kinéis or Argos Legacy Payload onboard the Satellite \"i\" (\"1\" binary value = Operational, \"0\" binary value = Not Operational).</li>           <li>Payload Downlink Mission Status: coded on 1 bit, it gives the Operational Status of the Downlink capability of the Kinéis or Argos Legacy Payload onboard the Satellite \"i\" (\"1\" binary value = Operational, \"0\" binary value = Not Operational or No Downlink).</li>         </ul>     <li>FCS: coded on 16 bits, the Frame Check Sequence allows the device to check the integrity of the received \"Constellation Status\" Message, Broadcaster Reference excluded.</li>     HOW TO CHECK FCS:     <ul>       <li>Applied on: Constellation Status format reference + Constellation Status Counter + Constellation Status Index + Total Number of Constellation Status Messages + Satellite 1 Address + Payload Type + Payload Uplink Mission Status + Payload Downlink Mission Status + ... + Satellite \"max\" Address + Payload Type + Payload Uplink Mission Status + Payload Downlink Mission Status</li>       <li>Polynom: X^16+X^12+X^5+1</li>       <li>Details: Initialization @0, no final XOR</li>       <li>Padding: Zero-value padding bits for byte alignment</li>     </ul>   </ul>  Satellite Identification Table: </br> Full Satellite Name|Satellite Mnemonic|Argos/Kinéis Payload onboard|Satellite Address (hexadecimal coding) <ul>   <li>NOAA-19 (a.k.a. NOAA-P or NOAA N')|NP||ARGOS-3|FC</li>   <li>METOP-B|MB|ARGOS-3|F9</li>   <li>SARAL|SR|ARGOS-3|FD</li>   <li>METOP-C|MC|ARGOS-3|FB</li>   <li>ANGELS|A1|ARGOS-NEO|F6</li>   <li>OCEANSAT-3|O3|ARGOS-4|F2</li>   <li>HOPS|CS|ARGOS-4|F1</li>   <li>METOP-SG1B|MD|ARGOS-4|F3</li>   <li>METOP-SG2B|ME|ARGOS-4|F4</li>   <li>KINEIS-1A|1A|KINEIS V1|0B</li>   <li>KINEIS-1B|1B|KINEIS V1|16</li>   <li>KINEIS-1C|1C|KINEIS V1|1D</li>   <li>KINEIS-1D|1D|KINEIS V1|27</li>   <li>KINEIS-1E|1E|KINEIS V1|2C</li>   <li>KINEIS-2A|2A|KINEIS V1|31</li>   <li>KINEIS-2B|2B|KINEIS V1|3A</li>   <li>KINEIS-2C|2C|KINEIS V1|45</li>   <li>KINEIS-2D|2D|KINEIS V1|4E</li>   <li>KINEIS-2E|2E|KINEIS V1|53</li>   <li>KINEIS-3A|3A|KINEIS V1|58</li>   <li>KINEIS-3B|3B|KINEIS V1|62</li>   <li>KINEIS-3C|3C|KINEIS V1|69</li>   <li>KINEIS-3D|3D|KINEIS V1|74</li>   <li>KINEIS-3E|3E|KINEIS V1|7F</li>   <li>KINEIS-4A|4A|KINEIS V1|81</li>   <li>KINEIS-4B|4B|KINEIS V1|8A</li>   <li>KINEIS-4C|4C|KINEIS V1|97</li>   <li>KINEIS-4D|4D|KINEIS V1|9C</li>   <li>KINEIS-4E|4E|KINEIS V1|A6</li>   <li>KINEIS-5A|5A|KINEIS V1|AD</li>   <li>KINEIS-5B|5B|KINEIS V1|B0</li>   <li>KINEIS-5C|5C|KINEIS V1|BB</li>   <li>KINEIS-5D|5D|KINEIS V1|C4</li>   <li>KINEIS-5E|5E|KINEIS V1|CF</li>   <li>Reserved(no satellite)|||00</li> </ul> ",
+        "operationId" : "retrieveKineisAop",
+        "tags" : [ "apiTelemetry" ],
+        "parameters" : [ {
+          "description" : "Type of Argos AOP 0 - all satellites (default); 1 - all satellites without MA,O3,CS; 2 - all satellites without A1,MA,03,CS",
+          "name" : "argosType",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "description" : "format of the aop (bin - default, json, text, argos)",
+          "name" : "format",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "if the &#39;lang&#39; is null, the language is retrieved from the &#39;User-language&#39; field in the header. Otherwise, the default &#39;EN&#39; language is used.",
+          "name" : "lang",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "",
+            "content" : {
+              "application/octet-stream" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Unexpected error",
+            "content" : {
+              "application/octet-stream" : { }
+            }
+          }
+        },
+        "security" : [ {
+          "jwt_token" : [ ]
+        } ]
+      }
+    },
+    "/telemetry/api/v1/retrieve-realtime" : {
+      "post" : {
+        "summary" : "Realtime messages retrieving for a list of device from a date/time (role api_telemetry_realtime). ",
+        "description" : "This endpoint allow to retrieve messages in realtime for a list of devices. It shall be called periodically (ie: every 5mn). At each call only new messages are returned. For that a fromCheckpoint is used as parameter and it must be set with the checkpoint returned by the previous call of /retrieve-realtime.<br/>     <br/> The list of devices is optional and by default the messages of all devices of the user will be returned.  Devices can be selected by their references (for that use deviceRefs list) <br/> The <code>fromCheckpoint</code> shall be provided for each call. It must be set with the checkpoint returned by the previous call of /retrieve-realtime. The fist call to /retrieve-realtime is done with a fromCheckpoint set to 0. In this case, the messages received in the last 6 hours are returned.<br/> <br/> In the response, with the message list, a checkpoint is provided and shall be passed in the next call of /retrieve-realtime. ",
+        "operationId" : "retrieveRealtimeMessages",
+        "tags" : [ "apiTelemetry" ],
+        "parameters" : [ {
+          "description" : "if the &#39;lang&#39; is null, the language is retrieved from the &#39;User-language&#39; field in the header. Otherwise, the default &#39;EN&#39; language is used.",
+          "name" : "lang",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RealtimeRetrieveCriteria"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The reponse",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RealtimeMessageListResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad request",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Unexpected error",
+            "content" : {
+              "application/json" : { }
+            }
+          }
+        },
+        "security" : [ {
+          "jwt_token" : [ ]
+        } ]
+      }
+    }
+  },
+  "info" : {
+    "title" : "api-telemetry API",
+    "version" : "0.2.1",
+    "description" : "The API telemetry (version 0.2.3) is used to retrieve telemetry data. It is including messages received from device (which are containing messages timestamps, metadata, gps location, sensors data and eventually doppler information) and doppler revisions. This data can be retrieved using two modes: a bulk mode allowing to retrieve messages of list of devices for a given date/time interval and a realtime mode allowing to retrieve messages when they are collected."
+  }
+}
