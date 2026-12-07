@@ -7,38 +7,44 @@
 read_ecdf(ecdf_csv)
 }
 \arguments{
-\item{ecdf_csv}{file path for the `*-ECDHistos.csv`}
+\item{ecdf_csv}{file path for the \verb{*-ECDHistos.csv}}
 }
 \value{
 A nested tibble
 }
 \description{
 All ECDF data are
-stored within a `*-ECDHistos.csv` file that is output from either the
+stored within a \verb{*-ECDHistos.csv} file that is output from either the
 Wildlife Computers Data Portal or DAP processing software. The function
-presumes the `*-ECDHistos.csv` data file is provided as-is from these sources
-and has not been edited. The resulting output is a nested `tibble` that
-adheres to tidy data principles and includes new columns (`shallow_ecdf`,
-`deep_ecdf`, `full_ecdf`, and `full_pdf`.
+presumes the \verb{*-ECDHistos.csv} data file is provided as-is from these sources
+and has not been edited. The resulting output is a nested \code{tibble} that
+adheres to tidy data principles and includes new columns (\code{shallow_ecdf},
+\code{deep_ecdf}, \code{full_ecdf}, and \code{full_pdf}.
 }
 \details{
-In addition to *tidying* up the original data into a more workable *long*
+In addition to \emph{tidying} up the original data into a more workable \emph{long}
 format, this function calculates four new columns.
 
-**shallow_ecdf**
-The `shallow_ecdf` column is a list-col that contains nested S3 objects of
-class `wcECDF` representing the portion of the water column defined as `shallow`.
+\strong{shallow_ecdf}
+The \code{shallow_ecdf} column is a list-col that contains nested S3 objects of
+class \code{wcECDF} representing the portion of the water column defined as \code{shallow}.
 
-**deep_ecdf**
-The `deep_ecdf` column is a list-col that contains nested S3 objects of class
-`wcECDF` representing the portion of the water column defined as `deep`.
+\strong{deep_ecdf}
+The \code{deep_ecdf} column is a list-col that contains nested S3 objects of class
+\code{wcECDF} representing the portion of the water column defined as \code{deep}.
 
-**full_ecdf**
+\strong{full_ecdf}
 The combined ECDF for both shallow and deep regions. The resulting ECDF is
 weighted based on the reported proportion of time spent within each region.
 
-**full_pdf**
-The `full_ecdf` is transformed into a probability density function and two
-columns are returned: `pdf` and `prob`. The later represents the probability
+\strong{full_pdf}
+The \code{full_ecdf} is transformed into a probability density function and two
+columns are returned: \code{pdf} and \code{prob}. The later represents the probability
 the tag spent time at a given depth.
+
+\strong{ecdf_status}
+One of \code{"ok"}, \code{"no_data"} (neither region reported), \code{"no_wet_time"}
+(both regions report 0\% time, typically hauled out; \code{full_ecdf} is an empty
+0-row ECDF rather than \code{NULL}; compare with \code{percent_dry}), or
+\code{"invalid_breaks"} (non-increasing depth breaks).
 }

@@ -2,23 +2,24 @@
 % Please edit documentation in R/wcGetProjectIDs.R
 \name{wcGetProjectIDs}
 \alias{wcGetProjectIDs}
-\title{Return a vector of deployment IDs associated with a given Project}
+\title{Return deployment IDs associated with a given Project label}
 \usage{
 wcGetProjectIDs(xml_content, project = NULL)
 }
 \arguments{
-\item{xml_content}{XML content/data returned from wcPOST (with 'action=get_deployments')}
+\item{xml_content}{response from \code{\link[=wcPOST]{wcPOST()}} (with \code{action=get_deployments})
+or an \code{xml_document}}
 
 \item{project}{valid project name (required)}
 }
 \value{
-returns a vector of deployment IDs
+character vector of deployment IDs
 }
 \description{
 \code{wcGetProjectIDs} returns a vector of deployment IDs
 }
 \details{
-This function presumes a custom label,'Project', has been setup for deployments on the Wildife
-Computers Data Portal. The vector of deployment IDs returned will be a subset that match the
-project name provided in the function call.
+This function presumes a custom label category, 'Project', has been set up
+for deployments on the Wildlife Computers Data Portal. The deployment IDs
+returned are those whose Project label matches \code{project}.
 }

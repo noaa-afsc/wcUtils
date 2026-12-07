@@ -7,21 +7,21 @@
 as_ecdf(type, ecdf)
 }
 \arguments{
-\item{type}{this is either `shallow` or `deep`}
+\item{type}{this is either \code{shallow} or \code{deep}}
 
 \item{ecdf}{a data.frame}
 }
 \value{
-A list with three named objects (`type`,`percent_time`,`ecdf`) of
-    class `wcECDF`
+A list with three named objects (\code{type},\code{percent_time},\code{ecdf}) of
+class \code{wcECDF}
 }
 \description{
 This creates a standardized list for holding ECDF data and sets the class
-to `ecdf`. The S3 class, *wcECDF* consists of three named objects: `type`,
-`percent_time`, and `ecdf`. The `type` object is the same as that specified
-for the `type` parameter. The `percent_time` object holds the proportion of
-the summary period the tag spent within the `shallow` or `deep` portion of
-the water column. Lastly, the `ecdf` object is a data.frame with a column,
-`ecd_prop`, that specifies the proportional values for the ECDF and a
-column, `depth_break`, that reports the corresponding depth value (in meters).
+to \code{ecdf}. The S3 class, \emph{wcECDF} consists of three named objects: \code{type},
+\code{percent_time}, and \code{ecdf}. The \code{type} object is the same as that specified
+for the \code{type} parameter. The \code{percent_time} object holds the proportion of
+the summary period the tag spent within the \code{shallow} or \code{deep} portion of
+the water column. Lastly, the \code{ecdf} object is a data.frame with a column,
+\code{ecd_prop}, that specifies the proportional values for the ECDF and a
+column, \code{depth_break}, that reports the corresponding depth value (in meters).
 }

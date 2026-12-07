@@ -1,29 +1,19 @@
-#' wcUtils: A package for import/export of Wildlife Computers tag data
+#' wcUtils: access and tidy Wildlife Computers biologger data
 #'
-#' wcUtils provides functionality for working with data from select 
-#' (SPLASH, SPOT) Wildlife Computers satellite telemetry tags. The package
-#' relies on data files produced by the Wildlife Computers DAP program or
-#' downloaded from the Wildlife Computers Data Portal. Data are read into R
-#' 
-#' 
-#' 
-#' @section wcUtils functions:
-#'   \itemize{
-#'     \item read_behav
-#'     \item read_histos
-#'     \item read_locs
-#'     \item tidyDiveDepths
-#'     \item tidyDiveDurations
-#'     \item tidyTimeAtDepth
-#'     \item tidyTimelines
-#'     \item wcGetDownload
-#'     \item wcGetIDs
-#'     \item wcGetProjectIDs
-#'     \item wcGetRecentIDs
-#'     \item wcPOST
-#'   }
-#' 
-#' @docType package
-#' @name wcUtils
+#' wcUtils provides access to the Wildlife Computers Data Portal API and
+#' functions to parse and tidy data products (locations, behavior,
+#' histograms, ECD histograms, PDTs, messages) produced by the portal or DAP.
+#'
+#' API keys are read from the `WCACCESSKEY` and `WCSECRETKEY` environment
+#' variables (e.g. set in `~/.Renviron`) or from a JSON keyfile. See
+#' [wcPOST()].
+#'
+#' @keywords internal
+"_PACKAGE"
+
+#' @importFrom magrittr %>%
+#' @importFrom rlang %||% .data
 NULL
-#> NULL
+
+# Datetime orders used to parse portal/DAP timestamps
+.orders <- c("dmY HMS", "Ymd HMS", "HMS dbY", "dbY HMS")

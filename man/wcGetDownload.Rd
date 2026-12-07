@@ -9,7 +9,8 @@ wcGetDownload(
   wc.key = Sys.getenv("WCACCESSKEY"),
   wc.secret = Sys.getenv("WCSECRETKEY"),
   keyfile = NULL,
-  tidy = TRUE
+  tidy = TRUE,
+  owner = NULL
 )
 }
 \arguments{
@@ -19,20 +20,20 @@ wcGetDownload(
 }
 \value{
 a list of data frames with up to 6 named elemnts (locations, behavior, histograms,
-  status,timelines,messages)
+status,timelines,messages)
 }
 \description{
 \code{wcGetDownload} will return a list of data frames containing deployment data
 }
 \details{
-The Wildlife Computers Data Portal will return deployment data in the form of a zipped file with 
+The Wildlife Computers Data Portal will return deployment data in the form of a zipped file with
 various comma-separated files and other accessory files. The *.csv files correspond to particular
 data streams. This function, currently, focuses on the locations, behavior, histograms, timelines, status, and messages
 data streams.
 
-For most of the files, the data are read in with \code{read.csv} and, other than a few steps to 
-set the data types, the data are provided 'as is'. The one exception is the histogram data 
-stream. Here, we use the \code{tidyr} and \code{dplyr} package to 'tidy' the data into a more 
+For most of the files, the data are read in with \code{read.csv} and, other than a few steps to
+set the data types, the data are provided 'as is'. The one exception is the histogram data
+stream. Here, we use the \code{tidyr} and \code{dplyr} package to 'tidy' the data into a more
 appropriate data structure. For now, this is only implemented with timeline data and the 'tidy'd'
 data is provided within the list element \code{$timelines}
 }

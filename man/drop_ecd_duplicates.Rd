@@ -2,13 +2,19 @@
 % Please edit documentation in R/drop_ecd_duplicates.R
 \name{drop_ecd_duplicates}
 \alias{drop_ecd_duplicates}
-\title{Drop duplicates within an ECDF}
+\title{Drop duplicated depth breaks within an ECDF}
 \usage{
 drop_ecd_duplicates(e)
 }
 \arguments{
-\item{e}{}
+\item{e}{data.frame with columns \code{depth_break} and \code{ecd_prop}}
+}
+\value{
+\code{e} with one row per unique \code{depth_break}
 }
 \description{
-Drop duplicates within an ECDF
+When multiple ECDF percentiles share the same \code{depth_break}, only the row
+with the largest \code{ecd_prop} is kept for that depth. This preserves the ECDF
+as a right-continuous, non-decreasing step function. Original row order is
+otherwise maintained.
 }

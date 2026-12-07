@@ -6,11 +6,6 @@
 \usage{
 x_pct_depth(ecdf, pct_tad)
 }
-\arguments{
-\item{ecdf}{}
-
-\item{pct_tad}{}
-}
 \description{
 Determine percent TAD at specific depth
 }

@@ -29,10 +29,10 @@ spline_ecdf <- function(ecdf, bin.width) {
   
   depth_out <- depth_out[!duplicated(depth_out)]
   
-  spline_ecdf <- spline(ecdf$depth_break, ecdf$ecd_prop, method = "hyman",
+  spline_ecdf <- stats::spline(ecdf$depth_break, ecdf$ecd_prop, method = "hyman",
                         xout = depth_out)
   
-  dat <- tibble(
+  dat <- tibble::tibble(
     depth_break = spline_ecdf$x,
     ecd_prop = spline_ecdf$y
   ) |> 

@@ -28,6 +28,12 @@
 #' columns are returned: `pdf` and `prob`. The later represents the probability
 #' the tag spent time at a given depth.
 #'
+#' **ecdf_status**
+#' One of `"ok"`, `"no_data"` (neither region reported), `"no_wet_time"`
+#' (both regions report 0% time, typically hauled out; `full_ecdf` is an empty
+#' 0-row ECDF rather than `NULL`; compare with `percent_dry`), or
+#' `"invalid_breaks"` (non-increasing depth breaks).
+#'
 #' @param ecdf_csv file path for the `*-ECDHistos.csv`
 #'
 #' @return A nested tibble
@@ -46,12 +52,9 @@ read_ecdf <- function(ecdf_csv) {
     Kind = readr::col_character(),
     Type = readr::col_character()
   )
-  
-  .orders <- c("dmY HMS",
-               "Ymd HMS",
-               "HMS dbY",
-               "dbY HMS")
-  
+
+  .orders <- c("dmY HMS", "Ymd HMS", "HMS dbY", "dbY HMS")
+
   ecdhistos <-
     readr::read_csv(ecdf_csv, col_types = .cols) %>%
     # dplyr::mutate(
@@ -83,21 +86,34 @@ read_ecdf <- function(ecdf_csv) {
     dplyr::arrange(ecd_pct, .by_group = TRUE) %>%
     tidyr::nest() %>%
     tidyr::pivot_wider(names_from = type, values_from = data) %>%
-    dplyr::mutate(dry = purrr::map_dbl(dry,
-                                       ~ purrr::pluck(., "percent_time", 1,
-                                                      .default = 0.0)),
-                  n_dives_shallow = purrr::map_dbl(shallow,
-                                           ~ purrr::pluck(., "max_dives", 1,
-                                                          .default = 0.0)),
-                  n_dives_deep = purrr::map_dbl(deep,
-                                                ~ purrr::pluck(., "max_dives",1,
-                                                               .default = 0.0))
-                  ) %>%
+    dplyr::mutate(
+      dry = purrr::map_dbl(
+        dry,
+        ~ purrr::pluck(., "percent_time", 1, .default = 0.0)
+      ),
+      n_dives_shallow = purrr::map_dbl(
+        shallow,
+        ~ purrr::pluck(., "max_dives", 1, .default = 0.0)
+      ),
+      n_dives_deep = purrr::map_dbl(
+        deep,
+        ~ purrr::pluck(., "max_dives", 1, .default = 0.0)
+      )
+    ) %>%
     dplyr::rename(percent_dry = dry) %>%
     dplyr::ungroup() %>%
-    dplyr::mutate(shallow_ecdf = purrr::map2("shallow",shallow, as_ecdf),
-                  deep_ecdf = purrr::map2("deep",deep, as_ecdf)) %>%
-    dplyr::mutate(full_ecdf = purrr::map2(shallow_ecdf, deep_ecdf,
-                                          combine_ecdf, return = "ecdf")) %>% 
-    dplyr::select(-c(shallow,deep))
+    dplyr::mutate(
+      shallow_ecdf = purrr::map2("shallow", shallow, as_ecdf),
+      deep_ecdf = purrr::map2("deep", deep, as_ecdf)
+    ) %>%
+    dplyr::mutate(
+      ecdf_status = purrr::map2_chr(shallow_ecdf, deep_ecdf, ecdf_status),
+      full_ecdf = purrr::map2(
+        shallow_ecdf,
+        deep_ecdf,
+        combine_ecdf,
+        return = "ecdf"
+      )
+    ) %>%
+    dplyr::select(-c(shallow, deep))
 }

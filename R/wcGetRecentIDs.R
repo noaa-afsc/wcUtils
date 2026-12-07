@@ -1,25 +1,24 @@
-#' Return a vector of deployment IDs with new data in the last \code{n} days
-#' 
-#' \code{wcGetProjectIDs} returns a vector of deployment IDs
-#' 
-#' This returns a subset of deployment IDs with new data available on the portal within the last
-#' \code{n} days. The default value is for 14 days
-#' 
-#' @param xml_content XML content/data returned from wcPOST (with 'action=get_deployments')
-#' @param days integer value specifying the time window from \code{now()} in days
-#'   
-#' @return returns a vector of deployment IDs
+#' Return deployment IDs with new data in the last `days` days
+#'
+#' \code{wcGetRecentIDs} returns a vector of deployment IDs
+#'
+#' Returns the subset of deployment IDs whose last Argos uplink falls within
+#' the last `days` days (relative to the current time). Default is 14 days.
+#'
+#' @param xml_content response from [wcPOST()] (with `action=get_deployments`)
+#'   or an `xml_document`
+#' @param days numeric time window in days
+#' @param now reference time (POSIXct); defaults to the current time. Mainly
+#'   for testing.
+#'
+#' @return character vector of deployment IDs
 #' @export
-wcGetRecentIDs <- function(xml_content,days=14) {
-  if(class(xml_content) == "response") {
-    warning('wcPOST response object provided, extracting content to xml',call.=FALSE)
-    xml_content <- httr::content(xml_content)
-  }
-  start_epoch <- as.numeric(lubridate::now()-lubridate::days(days))
-  xpath <- paste("//data/deployment/argos/last_uplink_date",
-                 "[number() > number(",
-                 start_epoch,
-                 ")]/../../id",sep="")
-  ids <- XML::xpathSApply(XML::xmlParse(xml_content),xpath,XML::xmlValue)
-  return(ids)
+wcGetRecentIDs <- function(xml_content, days = 14, now = Sys.time()) {
+  doc <- wc_as_xml(xml_content)
+  start_epoch <- as.numeric(now) - days * 86400
+  xpath <- paste0(
+    "//data/deployment[number(argos/last_uplink_date) > ",
+    format(start_epoch, scientific = FALSE), "]/id"
+  )
+  xml2::xml_text(xml2::xml_find_all(doc, xpath))
 }

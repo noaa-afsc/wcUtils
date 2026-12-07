@@ -7,16 +7,19 @@
 wcGetIDs(xml_content, xpath = NULL)
 }
 \arguments{
-\item{xml_content}{XML content/data returned from wcPOST (with 'action=get_deployments')}
+\item{xml_content}{response from \code{\link[=wcPOST]{wcPOST()}} (with \code{action=get_deployments})
+or an \code{xml_document}}
 
-\item{xpath}{additional customization possible by passing an xpath statement}
+\item{xpath}{optional custom XPath; defaults to \verb{//data/deployment/id}}
 }
 \value{
-returns a vector of deployment IDs
+character vector of deployment IDs
 }
 \description{
 \code{wcGetIDs} returns a vector of deployment IDs
 }
 \details{
-Each deployment in the Wildlife Computers Data Portal is identified by a unique alpha-numeric value. This function searches the XML response data and extracts those IDs
+Each deployment in the Wildlife Computers Data Portal is identified by a
+unique alpha-numeric value. This function searches the XML response and
+extracts those IDs.
 }

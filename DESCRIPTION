@@ -1,37 +1,41 @@
 Package: wcUtils
 Title: Utilities to Access the Wildlife Computers Data Portal API
-Version: 0.1
-Authors@R: c(
-    person("Josh M.", "London", role = c("aut", "cre"), email = "josh.london@noaa.gov"),
-    person("Alexander","Zwart", role = c("ctb", "cph"),
-    comment = "fixCSV.R from PolyPatEx package")
-    )
-Description: This package provides basic access and capabilities for
-    interacting with and downloading data from the Wildilfe Computers Data
-    Portal API. Where appropriate functions to specify data types and tidy the
-    data are employed.
-Depends:
-    R (>= 3.1.1)
+Version: 0.1.9000
+Authors@R: 
+    person("Josh M.", "London", , "josh.london@noaa.gov", role = c("aut", "cre"))
+Description: Provides access to, and downloading of, data from the Wildlife
+    Computers Data Portal API, along with functions that parse and tidy the
+    resulting biologger data streams (locations, behavior, histograms,
+    ECD histograms, PDTs, messages).
 License: CC0 | file LICENSE
-LazyData: true
+Depends:
+    R (>= 4.1)
 Imports:
-    lubridate,
-    readr,
-    magrittr,
-    tidyr,
+    cli,
+    digest,
     dplyr,
-    httr,
-    digest,
-    XML,
-    xml2,
-    jsonlite,
-    data.table,
-    janitor,
     fs,
+    glue,
+    httr,
+    httr2,
+    janitor,
+    jsonlite,
+    lifecycle,
+    lubridate,
+    magrittr,
+    purrr,
+    readr,
     rlang,
-    glue
-RoxygenNote: 7.2.3
-Config/testthat/edition: 3
+    stats,
+    tibble,
+    tidyr,
+    utils,
+    withr,
+    xml2
 Suggests:
-    digest,
-    testthat
+    scam,
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.0

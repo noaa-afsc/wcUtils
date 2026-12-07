@@ -1,0 +1,10 @@
+test_that("read_pdt is exported and returns long tidy data", {
+  expect_true("read_pdt" %in% getNamespaceExports("wcUtils"))
+  expect_false(".orders" %in% getNamespaceExports("wcUtils"))
+  out <- read_pdt(test_path("fixtures", "synthetic-PDTs.csv"))
+  expect_named(out, c("deploy_id", "date", "depth", "min_te", "max_te"))
+  expect_equal(nrow(out), 5)
+  expect_equal(attr(out$date, "tzone"), "UTC")
+  expect_type(out$depth, "double")
+  expect_equal(out$depth, c(0, 50, 0, 40, 120))
+})

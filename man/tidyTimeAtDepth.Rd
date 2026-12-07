@@ -11,7 +11,7 @@ tidyTimeAtDepth(histos)
 }
 \value{
 a tibble with tidy, narrow data structure and actual
-  time-at-depth bin limits (when provided)
+time-at-depth bin limits (when provided)
 }
 \description{
 \code{tidyTimeAtDepth} returns a 'tidy'd' data frame of time-at-depth data

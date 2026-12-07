@@ -2,24 +2,27 @@
 % Please edit documentation in R/wcGetDeployID.R
 \name{wcGetDeployID}
 \alias{wcGetDeployID}
-\title{Return a vector of data portal unique IDs associated with a given DeployID}
+\title{Return data portal unique IDs associated with a given DeployID}
 \usage{
 wcGetDeployID(xml_content, deployid = NULL)
 }
 \arguments{
-\item{xml_content}{XML content/data returned from wcPOST (with 'action=get_deployments')}
+\item{xml_content}{response from \code{\link[=wcPOST]{wcPOST()}} (with \code{action=get_deployments})
+or an \code{xml_document}}
 
 \item{deployid}{valid deployid character (required)}
 }
 \value{
-a list with ids (a vector of deployment ids) and a df (data frame of deployment summaries)
+a list with \code{ids} (character vector of deployment ids) and \code{df}
+(data frame of deployment summaries; 0 rows if none matched)
 }
 \description{
 \code{wcGetDeployID} returns a vector of data portal unique ID(s)
 }
 \details{
-This function presumes a DeployID has been setup for deployments on the Wildife
-Computers Data Portal. The vector of deployment ID(s) returned will be a subset that match the
-deployid character in the function call. The list returned will also include a simple
-data frame with summary information one can use to determine the appropriate id.
+This function presumes a DeployID has been set up for deployments on the
+Wildlife Computers Data Portal. The vector of deployment ID(s) returned will
+be the subset that match \code{deployid}. The list returned also includes a data
+frame with summary information one can use to determine the appropriate id.
+Argos uplink dates are returned in UTC.
 }

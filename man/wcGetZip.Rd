@@ -25,6 +25,6 @@ a path to the zip file
 \code{wcGetZip} will return a path to a downloaded zip file
 }
 \details{
-The Wildlife Computers Data Portal will return deployment data in the form of a zipped file with 
+The Wildlife Computers Data Portal will return deployment data in the form of a zipped file with
 various comma-separated files and other accessory files.
 }

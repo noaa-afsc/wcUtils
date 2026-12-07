@@ -2,13 +2,18 @@
 % Please edit documentation in R/drop_deep_zero.R
 \name{drop_deep_zero}
 \alias{drop_deep_zero}
-\title{Drop the 0 record from deep ecdf}
+\title{Drop spurious zero-depth records from a deep-region ECDF}
 \usage{
 drop_deep_zero(e)
 }
 \arguments{
-\item{e}{}
+\item{e}{data.frame with columns \code{depth_break} and \code{ecd_prop}}
+}
+\value{
+\code{e} with offending rows removed
 }
 \description{
-Drop the 0 record from deep ecdf
+Deep-region ECDFs can carry a \code{depth_break} of 0 with a positive
+\code{ecd_prop}, which is not physically meaningful. Those rows are removed.
+Rows at depth 0 with \code{ecd_prop == 0} (the ECDF origin) are retained.
 }

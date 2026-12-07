@@ -14,7 +14,7 @@ tidyTimelines(histos, row_min = 1)
 }
 \value{
 a data frame with tidy, narrow data structure and actual time periods
-  in place of bins
+in place of bins
 }
 \description{
 \code{tidyTimelines} returns a 'tidy'd' data frame of timeline data

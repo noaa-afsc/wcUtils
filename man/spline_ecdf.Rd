@@ -6,11 +6,6 @@
 \usage{
 spline_ecdf(ecdf, bin.width)
 }
-\arguments{
-\item{ecdf}{}
-
-\item{bin.width}{}
-}
 \description{
 approximate ecdf with spline
 }

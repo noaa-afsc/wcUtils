@@ -2,18 +2,36 @@
 % Please edit documentation in R/combine_ecdf.R
 \name{combine_ecdf}
 \alias{combine_ecdf}
-\title{Combine Two `wcECDF` Objects Into a Single ECDF}
+\title{Combine Shallow and Deep \code{wcECDF} Objects Into a Single ECDF}
 \usage{
-combine_ecdf(ecdf1, ecdf2, return = "pdf")
+combine_ecdf(ecdf1, ecdf2, return = c("pdf", "ecdf"))
 }
 \arguments{
-\item{ecdf1}{object of class `wcECDF`; typically the *shallow* region}
+\item{ecdf1}{object of class \code{wcECDF}; the \emph{shallow} region, or \code{NULL}}
 
-\item{ecdf2}{object of class `wcECDF`; typically the *deep* region}
+\item{ecdf2}{object of class \code{wcECDF}; the \emph{deep} region, or \code{NULL}}
+
+\item{return}{either \code{"pdf"} (default; adds \code{pdf} and \code{propTAD} columns via
+\code{\link[=to_pdf]{to_pdf()}}) or \code{"ecdf"}}
 }
 \value{
-four-column data.frame with columns `ecd_prop`, `pdf`, `prob`, and `depth_break`
+a data.frame with \code{ecd_prop} and \code{depth_break} (plus \code{pdf} and
+\code{propTAD} when \code{return = "pdf"}), or \code{NULL}
 }
 \description{
-Combine Two `wcECDF` Objects Into a Single ECDF
+The shallow (\eqn{F_s}) and deep (\eqn{F_d}) ECDFs are weighted by the
+proportion of wet time spent in each region,
+\eqn{w_1 = p_s / (p_s + p_d)} and \eqn{w_2 = p_d / (p_s + p_d)}, giving
+\deqn{F(d) = w_1 F_s(d)} over shallow depths and
+\deqn{F(d) = w_1 + w_2 F_d(d)} over deep depths.
+}
+\details{
+Edge cases:
+\itemize{
+\item both regions absent (\code{NULL}): returns \code{NULL} (no data).
+\item only one region present, or the other has zero time: that region's ECDF
+is returned unweighted.
+\item both present with zero time (e.g. hauled out for the whole period): the
+weights are undefined (0/0) and an empty (0-row) ECDF is returned.
+}
 }
