@@ -1,0 +1,2 @@
+DeployID,PTT,DepthSensor,Instr,Date,LocationQuality,Latitude,Longitude,Depth,Temperature,Source
+SYN-01,100001,0.5,SPLASH10,00:00:00 01-Jan-2020,,,,0.5,9.25,Transmission

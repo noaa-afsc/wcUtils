@@ -59,6 +59,12 @@ corresponding file exists in the archive:\tabular{lll}{
    \code{haulout} \tab \verb{*-HaulOut.csv} \tab \code{\link[=read_haulout]{read_haulout()}} \cr
    \code{histos} \tab \verb{*-Histos.csv} \tab \code{\link[=read_histos]{read_histos()}} \cr
    \code{messages} \tab \verb{*-All.csv} \tab \code{\link[=read_allmsg]{read_allmsg()}} \cr
+   \code{status} \tab \verb{*-Status.csv} \tab \code{\link[=read_status]{read_status()}} \cr
+   \code{ddn} \tab \verb{*-DDN.csv} \tab \code{\link[=read_ddn]{read_ddn()}} \cr
+   \code{minmaxdepth} \tab \verb{*-MinMaxDepth.csv} \tab \code{\link[=read_minmaxdepth]{read_minmaxdepth()}} \cr
+   \code{series} \tab \verb{*-Series.csv} \tab \code{\link[=read_series]{read_series()}} \cr
+   \code{series_range} \tab \verb{*-SeriesRange.csv} \tab \code{\link[=read_series_range]{read_series_range()}} \cr
+   \code{sst} \tab \verb{*-SST.csv} \tab \code{\link[=read_sst]{read_sst()}} \cr
 }
 
 

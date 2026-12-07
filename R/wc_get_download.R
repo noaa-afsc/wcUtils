@@ -21,6 +21,12 @@
 #' | `haulout` | `*-HaulOut.csv` | [read_haulout()] |
 #' | `histos` | `*-Histos.csv` | [read_histos()] |
 #' | `messages` | `*-All.csv` | [read_allmsg()] |
+#' | `status` | `*-Status.csv` | [read_status()] |
+#' | `ddn` | `*-DDN.csv` | [read_ddn()] |
+#' | `minmaxdepth` | `*-MinMaxDepth.csv` | [read_minmaxdepth()] |
+#' | `series` | `*-Series.csv` | [read_series()] |
+#' | `series_range` | `*-SeriesRange.csv` | [read_series_range()] |
+#' | `sst` | `*-SST.csv` | [read_sst()] |
 #'
 #' When `tidy = TRUE` and histogram data exist, `timelines`, `dive_depths`,
 #' `dive_durations`, and `time_depth` are added via the `tidy*` functions.
@@ -135,6 +141,8 @@ wc_readers <- function() {
     locations = read_locs, all_locations = read_locs,
     fastgps_raw = read_fastgps, fastgps = read_fastgps,
     behavior = read_behav, ecdf = read_ecdf, pdt = read_pdt,
-    haulout = read_haulout, histos = read_histos, messages = read_allmsg
+    haulout = read_haulout, histos = read_histos, messages = read_allmsg,
+    status = read_status, ddn = read_ddn, minmaxdepth = read_minmaxdepth,
+    series = read_series, series_range = read_series_range, sst = read_sst
   )
 }
