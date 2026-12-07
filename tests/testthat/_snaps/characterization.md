@@ -237,7 +237,7 @@
               "value": ["deployid", "count", "time_offset", "loc_number", "failures", "hauled_out", "satellites", "init_lat", "init_lon", "init_time", "init_type", "latitude", "longitude", "height", "bad_sats", "residual", "time_error", "twic_power", "fastloc_power", "noise", "range_bits", "date_time"]
             }
           },
-          "value": ["character", "integer", "numeric", "integer", "integer", "integer", "integer", "numeric", "numeric", "character", "character", "numeric", "numeric", "character", "character", "character", "character", "character", "character", "character", "integer", "POSIXct"]
+          "value": ["character", "integer", "numeric", "integer", "integer", "integer", "integer", "numeric", "numeric", "character", "character", "numeric", "numeric", "numeric", "integer", "numeric", "numeric", "numeric", "numeric", "numeric", "integer", "POSIXct"]
         },
         {
           "type": "integer",
@@ -253,7 +253,7 @@
         {
           "type": "character",
           "attributes": {},
-          "value": ["8aae817a69c5cce1fbb5985fc6f9e6e7"]
+          "value": ["59cd6bad2ce5bc07bcb8b66feb9e1eb0"]
         }
       ]
     }

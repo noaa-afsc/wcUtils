@@ -18,11 +18,7 @@
 #' @return A tibble sorted by `deployid`, `date`, `depth`
 #' @export
 read_pdt <- function(pdt_csv) {
-  raw <- readr::read_csv(
-    pdt_csv,
-    col_types = readr::cols(.default = readr::col_character()),
-    progress = FALSE
-  )
+  raw <- read_wc_chr(pdt_csv)
   per_profile <- intersect(
     c("DeployID", "Ptt", "PTT", "Date", "Duration", "BadTherm", "Partial"),
     names(raw)

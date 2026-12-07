@@ -28,7 +28,9 @@ combine_ecdf <- function(ecdf1, ecdf2, return = c("pdf", "ecdf")) {
   }
   for (x in list(ecdf1, ecdf2)) {
     if (!is.null(x) && !inherits(x, "wcECDF")) {
-      cli::cli_abort("{.arg ecdf1} and {.arg ecdf2} must be of class {.cls wcECDF} or NULL.")
+      cli::cli_abort(
+        "{.arg ecdf1} and {.arg ecdf2} must be of class {.cls wcECDF} or NULL."
+      )
     }
   }
 
@@ -53,6 +55,12 @@ combine_ecdf <- function(ecdf1, ecdf2, return = c("pdf", "ecdf")) {
   dat1 <- ecdf1$ecdf
   dat1$ecd_prop <- dat1$ecd_prop * w1
   dat2 <- ecdf2$ecdf
+  # Deep MinDepth is often blank, so as_ecdf() anchors deep at (0 m, 0).
+  # The formula applies w1 + w2*F_d on deep depths only; drop deep points
+  # shallower than the last shallow break (they would step the ECDF backward).
+  if (nrow(dat1) > 0) {
+    dat2 <- dat2[dat2$depth_break >= max(dat1$depth_break), , drop = FALSE]
+  }
   dat2$ecd_prop <- w1 + dat2$ecd_prop * w2
 
   finish(rbind(dat1, dat2))

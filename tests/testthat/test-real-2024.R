@@ -1,0 +1,35 @@
+# Trimmed fixtures from a 2024 Portal export (HF2024_1015_22U3184, PTT 264697)
+
+test_that("read_fastgps handles header on line 1 and 50CI/95CI columns", {
+  g <- read_fastgps(test_path("fixtures", "HF2024_1015_22U3184-264697-1-FastGPS.csv"))
+  expect_gt(nrow(g), 0)
+  expect_type(g$latitude, "double")
+  expect_true(all(c("x50ci", "x95ci") %in% names(g)))
+  expect_equal(g$deployid[1], "HF2024_1015_22U3184")
+  expect_false(anyNA(g$date_time))
+})
+
+test_that("read_pdt tolerates ragged rows without warnings", {
+  expect_no_warning(p <- read_pdt(test_path("fixtures", "264697-PDTs.csv")))
+  expect_gt(nrow(p), 0)
+  expect_false(anyNA(p$depth))
+  expect_true(all(is.na(p$discont) | p$discont %in% 0:1))
+})
+
+test_that("read_status renames duplicate MaxDepth to deployment_max_depth", {
+  s <- read_status(test_path("fixtures", "264697-Status.csv"))
+  expect_true(all(c("max_depth", "deployment_max_depth") %in% names(s)))
+  expect_false(any(grepl("\\.\\.\\.", names(s))))
+})
+
+test_that("read_ecdf on real data gives monotone ECDFs ending at 1", {
+  e <- read_ecdf(test_path("fixtures", "264697-ECDHistos.csv"))
+  ok <- e$full_ecdf[e$ecdf_status == "ok"]
+  expect_gt(length(ok), 0)
+  for (x in ok) {
+    expect_false(is.unsorted(x$depth_break))
+    expect_false(is.unsorted(x$ecd_prop))
+    expect_equal(tail(x$ecd_prop, 1), 1)
+  }
+  expect_true(all(e$percent_dry[e$ecdf_status == "no_wet_time"] == 100))
+})

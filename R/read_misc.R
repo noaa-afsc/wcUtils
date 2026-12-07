@@ -6,13 +6,16 @@
 #' "Historical. No longer applicable." location columns only when entirely
 #' empty.
 #' @noRd
-read_wc_generic <- function(file, date_cols = character(), sort_col = NULL) {
-  df <- readr::read_csv(
-    file,
-    col_types = readr::cols(.default = readr::col_character()),
-    progress = FALSE
-  ) |>
-    janitor::clean_names()
+read_wc_generic <- function(file, date_cols = character(), sort_col = NULL,
+                            rename_dups = NULL) {
+  df <- read_wc_chr(file)
+  # Portal Status files repeat MaxDepth; the second is the spec's
+  # DeploymentMaxDepth (verified against a 2024 Portal export)
+  for (nm in names(rename_dups)) {
+    i <- which(names(df) == nm)
+    if (length(i) > 1) names(df)[i[2]] <- rename_dups[[nm]]
+  }
+  df <- janitor::clean_names(df)
   if ("deploy_id" %in% names(df)) {
     df <- dplyr::rename(df, deployid = "deploy_id")
   }
@@ -64,7 +67,12 @@ read_wc_generic <- function(file, date_cols = character(), sort_col = NULL) {
 #' @return a tibble sorted by `deployid` and `received`
 #' @export
 read_status <- function(status_file) {
-  read_wc_generic(status_file, c("rtc", "received", "release_time"), "received")
+  read_wc_generic(
+    status_file,
+    c("rtc", "received", "release_time"),
+    "received",
+    rename_dups = c(MaxDepth = "DeploymentMaxDepth")
+  )
 }
 
 #' Parse a *-DDN.csv (Dry/Deep/Neither) file
@@ -145,4 +153,48 @@ read_sst <- function(sst_file) {
   read_wc_generic(sst_file, "date", NULL) |>
     dplyr::rename(date_time = "date") |>
     finalize_reader("date_time")
+}
+
+#' Read a WC CSV with all columns as character
+#'
+#' Some Portal exports (e.g. PDTs) have rows narrower or wider than the
+#' header, where the extra fields are empty. readr then folds the surplus into
+#' the last column (e.g. ",,,,,"). That residue is set to `NA`. Any other
+#' parsing problem, or surplus fields that contain data, still warns.
+#' @noRd
+read_wc_chr <- function(file) {
+  df <- withCallingHandlers(
+    readr::read_csv(
+      file,
+      col_types = readr::cols(.default = readr::col_character()),
+      name_repair = "minimal",
+      progress = FALSE
+    ),
+    warning = function(w) {
+      if (grepl("parsing issues", conditionMessage(w))) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+  probs <- readr::problems(df)
+  n <- ncol(df)
+  if (n > 0) {
+    last <- df[[n]]
+    resid <- !is.na(last) & grepl("^[^,]*,[,]*$", last)
+    last[resid] <- sub(",+$", "", last[resid])
+    last[!is.na(last) & last == ""] <- NA
+    df[[n]] <- last
+    lossy <- !is.na(df[[n]]) & grepl(",", df[[n]])
+  } else {
+    lossy <- logical()
+  }
+  width_only <- grepl("columns$", probs$expected)
+  if (any(!width_only) || any(lossy)) {
+    cli::cli_warn(c(
+      "Parsing problems in {.file {basename(file)}}.",
+      i = "Inspect with {.code readr::problems(readr::read_csv(file))}."
+    ))
+  }
+  attr(df, "problems") <- NULL
+  df
 }

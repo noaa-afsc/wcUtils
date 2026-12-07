@@ -102,3 +102,16 @@ test_that("smooth_ecdf clamps values to <= 1", {
   out <- smooth_ecdf(e, bin.width = 3)
   expect_true(all(out$ecd_prop <= 1))
 })
+
+test_that("combine_ecdf: blank deep MinDepth (0 m anchor) does not step backward", {
+  # Real 2024 Portal case: deep MinDepth blank -> as_ecdf adds (0, 0)
+  s <- mk("shallow", 0.205, props = c(0, 0.33, 0.66, 1), depths = c(0, 2, 3, 15))
+  d <- mk("deep", 0.157, props = c(0, 0.2, 0.4, 0.6, 0.8, 1),
+          depths = c(0, 44, 59, 64, 68, 84))
+  out <- combine_ecdf(s, d, return = "ecdf")
+  expect_false(is.unsorted(out$depth_break))
+  expect_false(is.unsorted(out$ecd_prop))
+  expect_equal(tail(out$ecd_prop, 1), 1)
+  w1 <- 0.205 / (0.205 + 0.157)
+  expect_equal(out$ecd_prop[out$depth_break == 44], w1 + 0.2 * (1 - w1))
+})

@@ -6,50 +6,83 @@
 #'
 #' @return a tibble sorted by `deployid` and time (UTC)
 #' @export
-read_fastgps <- function(gps_file,to_lower = lifecycle::deprecated(), fix_csv = FALSE) {
+read_fastgps <- function(
+  gps_file,
+  to_lower = lifecycle::deprecated(),
+  fix_csv = FALSE
+) {
   check_fix_csv(fix_csv)
   if (lifecycle::is_present(to_lower)) {
-    lifecycle::deprecate_warn("0.3.0", "read_fastgps(to_lower)",
-                              details = "Column names are always snake_case.")
+    lifecycle::deprecate_warn(
+      "0.3.0",
+      "read_fastgps(to_lower)",
+      details = "Column names are always snake_case."
+    )
   }
-  
-  col_types <- readr::cols_only(
-    Name = readr::col_character(),
-    Day = readr::col_character(),
-    Time = readr::col_character(),
-    Count = readr::col_integer(),
-    `Time Offset` = readr::col_double(),
-    LocNumber = readr::col_integer(),
-    Failures = readr::col_integer(),
-    `Hauled Out` = readr::col_integer(),
-    Satellites = readr::col_integer(),
-    InitLat = readr::col_double(),
-    InitLon = readr::col_double(),
-    InitTime = readr::col_character(),
-    InitType = readr::col_character(),
-    Latitude = readr::col_double(),
-    Longitude = readr::col_double(),
-    Height = readr::col_character(),
-    `Bad Sats` = readr::col_character(),
-    Residual = readr::col_character(),
-    `Time Error` = readr::col_character(),
-    `TWIC Power` = readr::col_character(),
-    `Fastloc Power` = readr::col_character(),
-    Noise = readr::col_character(),
-    `Range Bits` = readr::col_integer()
-    # per-satellite Id/Range/Signal/Doppler/CNR columns repeat and are dropped
-)
-  
-  gps_df <- readr::read_csv(gps_file, col_types = col_types,
-                            skip = 3, name_repair = "minimal",
-                            progress = FALSE, show_col_types = FALSE) |>
+
+  # Older Portal exports have blank lines before the header; newer do not
+  first <- readLines(gps_file, n = 10, warn = FALSE)
+  skip <- max(0L, which(grepl("^Name,Day,Time", first))[1] - 1L, na.rm = TRUE)
+
+  keep <- c(
+    Name = "c",
+    Day = "c",
+    Time = "c",
+    Count = "i",
+    `Time Offset` = "d",
+    LocNumber = "i",
+    Failures = "i",
+    `Hauled Out` = "i",
+    Satellites = "i",
+    InitLat = "d",
+    InitLon = "d",
+    InitTime = "c",
+    InitType = "c",
+    Latitude = "d",
+    Longitude = "d",
+    Height = "d",
+    `Bad Sats` = "i",
+    `50CI` = "d",
+    `95CI` = "d",
+    R95 = "d",
+    Residual = "d",
+    `Time Error` = "d",
+    `TWIC Power` = "d",
+    `Fastloc Power` = "d",
+    Noise = "d",
+    `Range Bits` = "i"
+  )
+  # Per-satellite Id/Range/Signal/Doppler/CNR columns repeat and are dropped
+  raw <- readr::read_csv(
+    gps_file,
+    col_types = readr::cols(.default = readr::col_character()),
+    skip = skip,
+    name_repair = "minimal",
+    progress = FALSE,
+    show_col_types = FALSE
+  )
+  raw <- raw[,
+    !duplicated(names(raw)) & names(raw) %in% names(keep),
+    drop = FALSE
+  ]
+  gps_df <- readr::type_convert(
+    raw,
+    col_types = do.call(readr::cols, as.list(keep[names(raw)])),
+    na = c("", "NA")
+  ) |>
     janitor::clean_names() |>
     dplyr::rename(deployid = name)
-  
+
   gps_df <- gps_df |>
-    dplyr::mutate(date_time = lubridate::parse_date_time(paste(day,time),"dbYHMS",tz = "UTC")) |>
-    dplyr::select(-day,-time) |>
+    dplyr::mutate(
+      date_time = lubridate::parse_date_time(
+        paste(day, time),
+        "dbYHMS",
+        tz = "UTC"
+      )
+    ) |>
+    dplyr::select(-day, -time) |>
     finalize_reader("date_time")
-  
+
   return(gps_df)
 }
