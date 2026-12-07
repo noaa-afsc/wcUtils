@@ -2,10 +2,20 @@
 % Please edit documentation in R/x_pct_depth.R
 \name{x_pct_depth}
 \alias{x_pct_depth}
-\title{Determine percent TAD at specific depth}
+\title{Depth above which a given proportion of time was spent}
 \usage{
 x_pct_depth(ecdf, pct_tad)
 }
+\arguments{
+\item{ecdf}{data.frame with \code{depth_break} and \code{ecd_prop}, or \code{NULL}}
+
+\item{pct_tad}{target cumulative proportion of time, in \verb{[0, 1]}}
+}
+\value{
+a single depth (m), or \code{NA} if \code{ecdf} is \code{NULL} or empty
+}
 \description{
-Determine percent TAD at specific depth
+Interpolates the ECDF onto a 1 m grid with \code{\link[=spline_ecdf]{spline_ecdf()}} and returns the
+depth whose cumulative proportion is closest to \code{pct_tad} (e.g. \code{0.5} for
+the median depth of time-at-depth).
 }

@@ -69,10 +69,10 @@ tidyTimelines <- function(histos, row_min = 1) {
     bins <- list(bin = paste0("bin", 1:24), hour = 0:23)
     bins <- as.data.frame(bins)
     timeline <- histos_sub %>%
-      tidyr::gather(bin, percent_dry, starts_with('bin')) %>%
+      tidyr::gather(bin, percent_dry, dplyr::starts_with('bin')) %>%
       merge(bins) %>%
       dplyr::mutate(timeline_start_dt = date + lubridate::hours(hour)) %>%
-      dplyr::select(one_of(
+      dplyr::select(dplyr::all_of(
         c(
           "deployid",
           "hist_type",
@@ -94,13 +94,13 @@ tidyTimelines <- function(histos, row_min = 1) {
                  ))
     bins <- as.data.frame(bins)
     timeline <- histos_sub %>%
-      tidyr::gather(bin, dry_status, starts_with('bin')) %>%
+      tidyr::gather(bin, dry_status, dplyr::starts_with('bin')) %>%
       merge(bins) %>%
       dplyr::mutate(
         timeline_start_dt = date + lubridate::seconds(secs),
         percent_dry = ifelse(dry_status == 0, 100, 0)
       ) %>%
-      dplyr::select(one_of(
+      dplyr::select(dplyr::all_of(
         c(
           "deployid",
           "hist_type",
@@ -124,10 +124,10 @@ tidyTimelines <- function(histos, row_min = 1) {
     bins <- list(bin = paste0("bin", 1:24), hour = 0:23)
     bins <- as.data.frame(bins)
     timeline1 <- histos_sub %>%
-      tidyr::gather(bin, percent_dry, starts_with('bin')) %>%
+      tidyr::gather(bin, percent_dry, dplyr::starts_with('bin')) %>%
       merge(bins) %>%
       dplyr::mutate(timeline_start_dt = date + lubridate::hours(hour)) %>%
-      dplyr::select(one_of(
+      dplyr::select(dplyr::all_of(
         c(
           "deployid",
           "hist_type",
@@ -148,13 +148,13 @@ tidyTimelines <- function(histos, row_min = 1) {
                  ))
     bins <- as.data.frame(bins)
     timeline2 <- histos_sub %>%
-      tidyr::gather(bin, dry_status, starts_with('bin')) %>%
+      tidyr::gather(bin, dry_status, dplyr::starts_with('bin')) %>%
       merge(bins) %>%
       dplyr::mutate(
         timeline_start_dt = date + lubridate::seconds(secs),
         percent_dry = ifelse(dry_status == 0, 100, 0)
       ) %>%
-      dplyr::select(one_of(
+      dplyr::select(dplyr::all_of(
         c(
           "deployid",
           "hist_type",

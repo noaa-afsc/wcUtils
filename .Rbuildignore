@@ -9,3 +9,4 @@ README.html
 ^\.DS_Store$
 ^\.Rhistory$
 ^\.github$
+^data-raw$

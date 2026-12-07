@@ -1,15 +1,13 @@
 #' Parse a *-All.csv file into a proper data.frame
 #'
 #' @param allmsg_file file path or file connection to a *-All.csv file
-#' @param to_lower whether to convert the column names to lower case
-#' @param fix_csv whether to attemtp to fix any comma, csv issues
+#' @param to_lower unused; retained for backward compatibility. Column names are always snake_case.
+#' @param fix_csv `r lifecycle::badge("deprecated")` no longer supported; ignored with a warning.
 #'
 #' @return a data frame
 #' @export
 read_allmsg <- function(allmsg_file,to_lower = TRUE, fix_csv = FALSE) {
-  if (fix_csv) {
-    fixCSV(allmsg_file,overwrite = TRUE)
-  }
+  check_fix_csv(fix_csv)
   
   col_types <- readr::cols(
     DeployID = readr::col_character(),

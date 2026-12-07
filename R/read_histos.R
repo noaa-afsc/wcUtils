@@ -1,16 +1,14 @@
 #' Parse a *-Histos.csv files into a proper data.frame
 #'
 #' @param histo_file file path or file connection to a *-Histos.csv file
-#' @param to_lower whether to convert the column names to lower case
+#' @param to_lower unused; retained for backward compatibility. Column names are always snake_case.
 #' @param dt_fmt format for the Date column
-#' @param fix_csv whether to attemtp to fix any comma, csv issues
+#' @param fix_csv `r lifecycle::badge("deprecated")` no longer supported; ignored with a warning.
 #'
 #' @return a list of two data frames
 #' @export
 read_histos <- function(histo_file, to_lower = TRUE, dt_fmt = "%H:%M:%S %d-%b-%Y", fix_csv = FALSE) {
-  if (fix_csv) {
-    fixCSV(histo_file,overwrite = TRUE)
-  }
+  check_fix_csv(fix_csv)
   
   col_types <- readr::cols(
     DeployID = readr::col_character(),

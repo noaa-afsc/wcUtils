@@ -1,14 +1,12 @@
 #' Parse a *-Locations.csv files into a proper data.frame
 #'
 #' @param loc_file file path or file connection to a *-Locations.csv file
-#' @param fix_csv whether to attemtp to fix any comma, csv issues
+#' @param fix_csv `r lifecycle::badge("deprecated")` no longer supported; ignored with a warning.
 #'
 #' @return a data frame
 #' @export
 read_locs <- function(loc_file,fix_csv = FALSE) {
-  if (fix_csv) {
-    fixCSV(loc_file,overwrite = TRUE)
-  }
+  check_fix_csv(fix_csv)
   
   col_list <- readr::read_csv(loc_file, 
                               n_max =1,

@@ -54,9 +54,9 @@ tidyTimeAtDepth <- function(histos) {
   }
   if (nrow(limits) > 0) {
   tad_out <- histos_tbl %>%
-    tidyr::gather(bin,pct_tad, starts_with('bin')) %>%
+    tidyr::gather(bin,pct_tad, dplyr::starts_with('bin')) %>%
     dplyr::rename(tad_start_dt=date) %>% 
-    dplyr::select(one_of(c("deployid","tad_start_dt","bin","pct_tad"))) %>%
+    dplyr::select(dplyr::all_of(c("deployid","tad_start_dt","bin","pct_tad"))) %>%
     dplyr::inner_join(limits) %>% 
     dplyr::select(deployid,tad_start_dt,bin,bin_upper_limit,pct_tad) %>% 
     dplyr::mutate(bin = factor(bin, 
@@ -65,9 +65,9 @@ tidyTimeAtDepth <- function(histos) {
     dplyr::arrange(deployid,tad_start_dt,bin) 
   } else {
     tad_out <- histos_tbl %>%
-      tidyr::gather(bin,pct_tad, starts_with('bin')) %>%
+      tidyr::gather(bin,pct_tad, dplyr::starts_with('bin')) %>%
       dplyr::rename(tad_start_dt=date) %>% 
-      dplyr::select(one_of(c("deployid","tad_start_dt","bin","pct_tad"))) %>%
+      dplyr::select(dplyr::all_of(c("deployid","tad_start_dt","bin","pct_tad"))) %>%
       dplyr::select(deployid,tad_start_dt,bin,pct_tad) %>% 
       dplyr::mutate(bin = factor(bin, 
                                  levels = paste0("bin",1:72), 

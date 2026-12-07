@@ -22,6 +22,12 @@ test_that("read_allmsg is not overridden by read_haulout", {
   expect_true(any(grepl("allmsg_file", deparse(args(read_allmsg)))))
 })
 
+test_that("fix_csv = TRUE is deprecated and ignored", {
+  f <- test_path("fixtures", "39489-Locations.csv")
+  expect_warning(out <- read_locs(f, fix_csv = TRUE), "deprecated")
+  expect_equal(out, read_locs(f))
+})
+
 test_that("read_haulout errors on wrong file", {
   expect_error(
     read_haulout(test_path("fixtures", "synthetic-PDTs.csv")),

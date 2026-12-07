@@ -9,7 +9,7 @@ read_locs(loc_file, fix_csv = FALSE)
 \arguments{
 \item{loc_file}{file path or file connection to a *-Locations.csv file}
 
-\item{fix_csv}{whether to attemtp to fix any comma, csv issues}
+\item{fix_csv}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} no longer supported; ignored with a warning.}
 }
 \value{
 a data frame

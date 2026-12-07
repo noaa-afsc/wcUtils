@@ -42,9 +42,9 @@ tidyDiveDepths <- function(histos) {
   
   if(nrow(limits) > 0) {
     divedepth_out <- histos_tbl %>%
-      tidyr::gather(bin,num_dives, starts_with('bin')) %>%
+      tidyr::gather(bin,num_dives, dplyr::starts_with('bin')) %>%
       dplyr::rename(divedepth_dt=date) %>% 
-      dplyr::select(one_of(c("deployid","divedepth_dt","bin","num_dives"))) %>%
+      dplyr::select(dplyr::all_of(c("deployid","divedepth_dt","bin","num_dives"))) %>%
       dplyr::inner_join(limits) %>% 
       dplyr::select(deployid,divedepth_dt,bin,bin_upper_limit,num_dives) %>% 
       dplyr::mutate(bin = factor(bin, 
@@ -53,9 +53,9 @@ tidyDiveDepths <- function(histos) {
       dplyr::arrange(deployid,divedepth_dt,bin) 
   } else {
     divedepth_out <- histos_tbl %>%
-      tidyr::gather(bin,num_dives, starts_with('bin')) %>%
+      tidyr::gather(bin,num_dives, dplyr::starts_with('bin')) %>%
       dplyr::rename(divedepth_dt=date) %>% 
-      dplyr::select(one_of(c("deployid","divedepth_dt","bin","num_dives"))) %>%
+      dplyr::select(dplyr::all_of(c("deployid","divedepth_dt","bin","num_dives"))) %>%
       dplyr::select(deployid,divedepth_dt,bin,num_dives) %>% 
       dplyr::mutate(bin = factor(bin, 
                                  levels = paste0("bin",1:72), 

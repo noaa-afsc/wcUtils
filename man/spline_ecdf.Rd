@@ -2,10 +2,21 @@
 % Please edit documentation in R/spline_ecdf.R
 \name{spline_ecdf}
 \alias{spline_ecdf}
-\title{approximate ecdf with spline}
+\title{Interpolate an ECDF onto a regular depth grid with a monotone spline}
 \usage{
 spline_ecdf(ecdf, bin.width)
 }
+\arguments{
+\item{ecdf}{data.frame with \code{depth_break} and \code{ecd_prop}, or \code{NULL}}
+
+\item{bin.width}{depth interval (m) of the output grid}
+}
+\value{
+a tibble with \code{depth_break} (0 to max depth by \code{bin.width}) and
+\code{ecd_prop}, or \code{NULL} if \code{ecdf} is \code{NULL}
+}
 \description{
-approximate ecdf with spline
+Uses a Hyman-filtered cubic spline (\code{\link[stats:spline]{stats::spline()}}, \code{method = "hyman"}),
+which preserves monotonicity of the ECDF. Spurious zero-depth rows are
+first removed with \code{\link[=drop_deep_zero]{drop_deep_zero()}}.
 }

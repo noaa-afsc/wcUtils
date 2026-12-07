@@ -1,12 +1,15 @@
-#' approximate ecdf with spline
+#' Interpolate an ECDF onto a regular depth grid with a monotone spline
 #'
-#' @param ecdf 
-#' @param bin.width 
+#' Uses a Hyman-filtered cubic spline ([stats::spline()], `method = "hyman"`),
+#' which preserves monotonicity of the ECDF. Spurious zero-depth rows are
+#' first removed with [drop_deep_zero()].
 #'
-#' @return
+#' @param ecdf data.frame with `depth_break` and `ecd_prop`, or `NULL`
+#' @param bin.width depth interval (m) of the output grid
+#'
+#' @return a tibble with `depth_break` (0 to max depth by `bin.width`) and
+#'   `ecd_prop`, or `NULL` if `ecdf` is `NULL`
 #' @export
-#'
-#' @examples
 spline_ecdf <- function(ecdf, bin.width) {
   if (is.null(ecdf)) {
     return(NULL)
