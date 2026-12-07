@@ -33,3 +33,22 @@ test_that("read_ecdf on real data gives monotone ECDFs ending at 1", {
   }
   expect_true(all(e$percent_dry[e$ecdf_status == "no_wet_time"] == 100))
 })
+
+# HF2024_1015_17U2932 (PTT 174814): hourly Percent timelines, no LIMITS, MinMaxDepth
+test_that("Percent-only Histos without LIMITS tidies to hourly timelines", {
+  h <- read_histos(test_path("fixtures", "174814-Histos.csv"))
+  expect_equal(unique(h$histos$hist_type), "Percent")
+  expect_equal(nrow(h$limits), 0)
+  tl <- tidy_timelines(h)
+  n_days <- sum(lubridate::hour(h$histos$date) == 0)
+  expect_equal(nrow(tl), 24 * n_days)
+  expect_true(all(tl$percent_dry >= 0 & tl$percent_dry <= 100))
+  expect_warning(expect_null(tidy_dive_depths(h)), "No Dive Depth")
+})
+
+test_that("read_minmaxdepth keeps all-empty MaxDepth as numeric NA", {
+  m <- read_minmaxdepth(test_path("fixtures", "174814-MinMaxDepth.csv"))
+  expect_type(m$max_depth, "double")
+  expect_true(all(is.na(m$max_depth)))
+  expect_equal(attr(m$date_time, "tzone"), "UTC")
+})
