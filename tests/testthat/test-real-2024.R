@@ -34,7 +34,9 @@ test_that("read_ecdf on real data gives monotone ECDFs ending at 1", {
   expect_true(all(e$percent_dry[e$ecdf_status == "no_wet_time"] == 100))
 })
 
-# HF2024_1015_17U2932 (PTT 174814): hourly Percent timelines, no LIMITS, MinMaxDepth
+# HF2024_1015_17U2932 (PTT 174814): SPOT6 (no pressure sensor) - locations +
+# hourly Percent dry timelines only. Its MinMaxDepth file is a Portal artifact
+# (MinDepth 0 from Status, MaxDepth empty), used here only as a parser edge case.
 test_that("Percent-only Histos without LIMITS tidies to hourly timelines", {
   h <- read_histos(test_path("fixtures", "174814-Histos.csv"))
   expect_equal(unique(h$histos$hist_type), "Percent")
@@ -46,7 +48,7 @@ test_that("Percent-only Histos without LIMITS tidies to hourly timelines", {
   expect_warning(expect_null(tidy_dive_depths(h)), "No Dive Depth")
 })
 
-test_that("read_minmaxdepth keeps all-empty MaxDepth as numeric NA", {
+test_that("all-empty columns are read as numeric NA (SPOT6 MinMaxDepth artifact)", {
   m <- read_minmaxdepth(test_path("fixtures", "174814-MinMaxDepth.csv"))
   expect_type(m$max_depth, "double")
   expect_true(all(is.na(m$max_depth)))
