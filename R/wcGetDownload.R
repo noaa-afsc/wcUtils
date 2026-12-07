@@ -1,133 +1,97 @@
 #' Retrieve data from Wildlife Computers Data Portal
-#' 
-#' \code{wcGetDownload} will return a list of data frames containing deployment data
-#' 
-#' The Wildlife Computers Data Portal will return deployment data in the form of a zipped file with 
-#' various comma-separated files and other accessory files. The *.csv files correspond to particular
-#' data streams. This function, currently, focuses on the locations, behavior, histograms, timelines, status, and messages
-#' data streams.
-#' 
-#' For most of the files, the data are read in with \code{read.csv} and, other than a few steps to 
-#' set the data types, the data are provided 'as is'. The one exception is the histogram data 
-#' stream. Here, we use the \code{tidyr} and \code{dplyr} package to 'tidy' the data into a more 
-#' appropriate data structure. For now, this is only implemented with timeline data and the 'tidy'd'
-#' data is provided within the list element \code{$timelines}
-#' 
-#' @param id a single character representing a data portal unique deployment identifier
-#' @param tidy whether to tidy the histogram data stream and create a timelines output
-#'   
-#' @return a list of data frames with up to 6 named elemnts (locations, behavior, histograms,
-#'   status,timelines,messages)
-#' @importFrom magrittr %>%
+#'
+#' \code{wcGetDownload} returns a list of data frames containing deployment
+#' data.
+#'
+#' The portal returns deployment data as a zip archive of comma-separated
+#' files. This function downloads (validating the archive and retrying if it
+#' is corrupt), extracts to a temporary directory that is always cleaned up,
+#' and parses the recognised data streams. Elements are only present when the
+#' corresponding file exists in the archive:
+#'
+#' | element | source file | parser |
+#' |---|---|---|
+#' | `locations` | `*-Locations.csv` | [read_locs()] |
+#' | `fastgps` | `*-<n>-FastGPS.csv` | [read_fastGPS()] |
+#' | `all_locations` | `*-<n>-Locations.csv` | [read_locs()] |
+#' | `behavior` | `*-Behavior.csv` | [read_behav()] |
+#' | `ecdf` | `*-ECDHistos.csv` | [read_ecdf()] |
+#' | `pdt` | `*-PDTs.csv` | [read_pdt()] |
+#' | `haulout` | `*-HaulOut.csv` | [read_haulout()] |
+#' | `histos` | `*-Histos.csv` | [read_histos()] |
+#' | `messages` | `*-All.csv` | [read_allmsg()] |
+#'
+#' When `tidy = TRUE` and histogram data exist, `timelines`, `dive_depths`,
+#' `dive_durations`, and `time_depth` are added via the `tidy*` functions.
+#'
+#' @param id a single data portal unique deployment identifier
+#' @inheritParams wcPOST
+#' @param tidy whether to tidy the histogram data streams
+#' @param owner reserved for future use; currently ignored
+#' @param max_tries maximum download attempts for a corrupt archive
+#'
+#' @return a named list of data frames
+#' @examples
+#' \dontrun{
+#' dat <- wcGetDownload("5329f0c7a86a2318a060f1a6")
+#' names(dat)
+#' }
 #' @export
-wcGetDownload <- function(id,wc.key=Sys.getenv("WCACCESSKEY"),
-                          wc.secret=Sys.getenv("WCSECRETKEY"),
-                          keyfile=NULL, tidy=TRUE) {
-  download_params <- paste("action=download_deployment&id=",id,sep="")
-    
-    if (!is.null(keyfile)) {
-      keys <- jsonlite::fromJSON(keyfile)
-      wc.key <- keys$WCACCESSKEY
-      wc.secret <- keys$WCSECRETKEY
-      r <- wcPOST(wc.key,wc.secret,
-                  params=download_params)
+wcGetDownload <- function(id,
+                          wc.key = Sys.getenv("WCACCESSKEY"),
+                          wc.secret = Sys.getenv("WCSECRETKEY"),
+                          keyfile = NULL,
+                          tidy = TRUE,
+                          owner = NULL,
+                          max_tries = 3) {
+  keys <- wc_keys(wc.key, wc.secret, keyfile)
+  tmp <- withr::local_tempdir(pattern = "wcUtils-")
+  zip_file <- wc_download_zip(id, keys, file.path(tmp, "download.zip"),
+                              max_tries = max_tries)
+  exdir <- file.path(tmp, "extract")
+  utils::unzip(zip_file, exdir = exdir)
+  parse_deployment_dir(exdir, tidy = tidy)
+}
+
+#' Parse an extracted deployment directory into a list of data frames
+#' @noRd
+parse_deployment_dir <- function(path, tidy = TRUE) {
+  find <- function(pattern) {
+    list.files(path, full.names = TRUE, pattern = pattern, recursive = TRUE)
+  }
+  files <- list(
+    locations = find("^\\w+-Locations\\.csv$"),
+    fastgps = find("^\\w+-\\d+-FastGPS\\.csv$"),
+    all_locations = find("-[0-9]+-Locations\\.csv$"),
+    behavior = find("^\\w+-Behavior\\.csv$"),
+    ecdf = find("^\\w+-ECDHistos\\.csv$"),
+    pdt = find("^\\w+-PDTs\\.csv$"),
+    haulout = find("^\\w+-HaulOut\\.csv$"),
+    histos = find("^\\w+-Histos\\.csv$"),
+    messages = find("^\\w+-All\\.csv$")
+  )
+  readers <- list(
+    locations = read_locs, fastgps = read_fastGPS, all_locations = read_locs,
+    behavior = read_behav, ecdf = read_ecdf, pdt = read_pdt,
+    haulout = read_haulout, histos = read_histos, messages = read_allmsg
+  )
+
+  out <- list()
+  for (nm in names(files)) {
+    f <- files[[nm]]
+    if (length(f) == 0) next
+    if (length(f) > 1) {
+      cli::cli_warn("Multiple {nm} files found; using {.file {basename(f[1])}}.")
+      f <- f[1]
     }
-  if (!is.null(wc.key) & !is.null(wc.secret)) {
-    r <- wcPOST(wc.key,wc.secret,params=download_params)
+    out[[nm]] <- readers[[nm]](f)
   }
-    
-    if (is.null(wc.key) | is.null(wc.secret)) {
-      stop("Wildlife Computers keys not found. Please specify in .Renviron (see help) or other environment variable")
-    }
-  
-  temp_file <- tempfile()
-  writeBin(httr::content(r, "raw"), temp_file)
-  temp_path <- tempfile()
-  dir.create(temp_path)
-  
-  options(warn = 2)
-  unzip.fail <- try(unzip(temp_file, exdir=temp_path))
-  
-  while(inherits(unzip.fail, "try-error")){
-    message(paste("error unzipping: ",id))
-    unlink(temp_file)
-    unlink(temp_path)
-    temp_file <- tempfile()
-    r <- wcPOST(wc.key,wc.secret,
-                params=download_params)
-    writeBin(httr::content(r, "raw"), temp_file)
-    temp_path <- tempfile()
-    dir.create(temp_path)
-    unzip.fail <- try(unzip(temp_file, exdir=temp_path))
+
+  if (tidy && !is.null(out$histos)) {
+    out$timelines <- tidyTimelines(out$histos)
+    out$dive_depths <- tidyDiveDepths(out$histos)
+    out$dive_durations <- tidyDiveDurations(out$histos)
+    out$time_depth <- tidyTimeAtDepth(out$histos)
   }
-  
-  options(warn = 0)
-  
-  
-  loc_file <- list.files(temp_path,full.names=TRUE,pattern="^\\w+-Locations\\.csv$")
-  fastgps_file <- list.files(temp_path,full.names=TRUE,pattern="^\\w+-\\d+-FastGPS\\.csv$")
-  all_locs_file <- list.files(temp_path, full.names=TRUE, pattern = "-[0-9]+-Locations.csv")
-  behav_file <- list.files(temp_path,full.names=TRUE,pattern="^\\w+-Behavior\\.csv$")
-  histo_file <- list.files(temp_path,full.names=TRUE,pattern="^\\w+-Histos\\.csv$")
-  ecdf_file <- list.files(temp_path,full.names=TRUE,pattern ="^\\w+-ECDHistos\\.csv$")
-  pdt_file <- list.files(temp_path,full.names=TRUE,pattern="^\\w+-PDTs\\.csv$")
-  status_file <- list.files(temp_path,full.names=TRUE,pattern="^\\w+-Status\\.csv$")
-  messages_file <- list.files(temp_path,full.names=TRUE,pattern="^\\w+-All\\.csv$")
-  
-  df_list <- vector("list")
-  
-  if(!rlang::is_empty(loc_file)){
-    df_list$locations <- read_locs(loc_file)
-  }
-  if(!rlang::is_empty(fastgps_file)){
-    df_list$fastgps <- read_fastGPS(fastgps_file)
-  }
-  if(!rlang::is_empty(all_locs_file)){
-    df_list$all_locations <- read_locs(all_locs_file)
-  }
-  if(!rlang::is_empty(behav_file)) {
-  df_list$behavior <- read_behav(behav_file)
-  }
-  if(!rlang::is_empty(ecdf_file)) {
-    df_list$ecdf <- read_ecdf(ecdf_file)
-  }
-  if(!rlang::is_empty(pdt_file)) {
-    df_list$pdt <- read_pdt(pdt_file)
-  }
-  if(!rlang::is_empty(histo_file)) {
-  df_list$histos <- read_histos(histo_file)
-  if (tidy) { 
-    df_list$timelines <- tidyTimelines(df_list$histos)
-    df_list$dive_depths <- tidyDiveDepths(df_list$histos)
-    df_list$dive_durations <- tidyDiveDurations(df_list$histos)
-    df_list$time_depth <- tidyTimeAtDepth(df_list$histos)
-    }
-  }
-  if(!rlang::is_empty(messages_file)) {
-    df_list$messages <- read_allmsg(messages_file)
-  }
-  # if(length(status_file)==1) {
-  #   test <- try(readr::read_csv(status_file,
-  #                               progress = FALSE,
-  #                               show_col_types = FALSE),
-  #               silent = TRUE)
-  #   if(!inherits(test,"try-error")) {
-  #     df_list$status <- readr::read_csv(
-  #       status_file,
-  #       progress = FALSE,
-  #       show_col_types = FALSE)
-  #   }
-  #   else {
-  #     df_list$status <- readr::read_csv(
-  #       status_file,
-  #       progress = FALSE,
-  #       show_col_types = FALSE,
-  #       skip=1
-  #     )
-  #   }
-  # }
-  Sys.sleep(3)
-  unlink(temp_path)
-  unlink(temp_file)
-  return(df_list)
+  out
 }

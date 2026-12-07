@@ -12,44 +12,50 @@ wcPOST(
 )
 }
 \arguments{
-\item{wc.key}{public access key (default retrieves from option value set in .Renviron)}
+\item{wc.key}{public access key (default: \code{WCACCESSKEY} env var)}
 
-\item{wc.secret}{secret access key (default retrieves from option value set in .Renviron)}
+\item{wc.secret}{secret access key (default: \code{WCSECRETKEY} env var)}
 
-\item{keyfile}{path to a json formatted keyfile with WCACCESSKEY and WCSECRETKEY}
+\item{keyfile}{path to a JSON keyfile with \code{WCACCESSKEY} and \code{WCSECRETKEY};
+takes precedence over \code{wc.key}/\code{wc.secret}}
 
 \item{params}{POST message (default returns a list of deployments)}
 }
 \value{
-an \code{httr} response object is returned. Content of the response can be obtained with
-the \code{httr::content()} function.
+an \code{httr} response object. Content can be obtained with
+\code{httr::content()}.
 }
 \description{
 \code{wcPOST} returns a response from a POST to the API
 }
 \details{
-This function provides basic access to the API via POST. The \code{params} value contains the
-string to include in the body of the POST. The default action is to return a list of deployments
-associated with your account . Most users will likely not call this function directly, but
-instead, rely on other helper/wrapper functions within the package.
+This function provides basic access to the API via POST. The \code{params} value
+contains the string to include in the body of the POST. The default action
+returns a list of deployments associated with your account. Most users will
+rely on the helper/wrapper functions within the package instead.
 
-The Wildlife Computers Data Portal API uses a form of keyed-hash message authentication code for
-secure access. Your 'Access Key' and 'Secret Key' can be obtained from the data portal website
-(Account Settings > Web Services Security). For security reasons you should NOT include the keys
-as plain text in any scripts. Instead, include the key values as within your
-\code{.Renviron}.
+The API uses a keyed-hash message authentication code (HMAC-SHA256). Your
+'Access Key' and 'Secret Key' can be obtained from the data portal website
+(Account Settings > Web Services Security). Do NOT include the keys as
+plain text in scripts. Requests are sent over HTTPS and transient failures
+are retried with exponential backoff; HTTP errors raise an R error of class
+\code{wcUtils_http_error}.
 }
 \section{Setting key values within .Renviron}{
 
-This option is a preferred option for storing keys,
-passwords and other sensitive values. Your \code{.Renviron} should be secured via OS
-security/permissions (e.g. on Linux/OS X \code{.Renviron} is stored within the home directory
-which is only accessible by an authorized user. However, you should not share your
-\code{.Renviron} or include your \code{.Renviron} in version control (e.g. git) if you use this
-option. An alternative is to read values from a different file in the home directory or to use
-OS level environment variables.
+Store keys in \verb{~/.Renviron} (never in version control), e.g.
 
-preformatted{ WCACCESSKEY = 'E4iZhsfdje7590JDNR/VARTEZyhfwb84485X5Xw86ow='
-WCSECRETKEY = 'WIRJFYhfjdsuSEqKoE7WSDvXUHzVP0pHDJSscmeA7fw=' }
+\if{html}{\out{<div class="sourceCode">}}\preformatted{WCACCESSKEY=your-access-key
+WCSECRETKEY=your-secret-key
+}\if{html}{\out{</div>}}
+
+Alternatively, supply a JSON \code{keyfile} with fields \code{WCACCESSKEY} and
+\code{WCSECRETKEY}.
 }
 
+\examples{
+\dontrun{
+r <- wcPOST()
+ids <- wcGetIDs(r)
+}
+}

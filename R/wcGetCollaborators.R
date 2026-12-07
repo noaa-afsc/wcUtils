@@ -1,23 +1,31 @@
-wcGetCollaborators <- function(wc.key=Sys.getenv("WCACCESSKEY"),
-                   wc.secret=Sys.getenv("WCSECRETKEY"),
-                   keyfile=NULL,
-                   params="action=get_collaborators") {
-  
-  if (!is.null(keyfile)) {
-    keys <- jsonlite::fromJSON(keyfile)
-    wc.key <- keys$WCACCESSKEY
-    wc.secret <- keys$WCSECRETKEY
-  }
-  
-  if (is.null(wc.key) | is.null(wc.secret)) {
-    stop("Wildlife Computers keys not found. 
-         Either use .Renviron (see help) or a keyfile.json")
-  }
-  
-  x.hash <- digest::hmac(wc.secret,params,algo = "sha256")
-  
-  r <- httr::POST("http://my.wildlifecomputers.com/services/",
-                  body = params,
-                  httr::add_headers("X-Access" = wc.key,"X-Hash" = x.hash))
-  return(r)
+#' Retrieve collaborator deployments from the Data Portal
+#'
+#' Returns deployments shared with you by other portal users
+#' (`action=get_collaborators`).
+#'
+#' @inheritParams wcPOST
+#'
+#' @return a data frame with columns `id` (deployment id) and `email_address`
+#'   (owner)
+#' @examples
+#' \dontrun{
+#' wcGetCollaborators()
+#' }
+#' @export
+wcGetCollaborators <- function(wc.key = Sys.getenv("WCACCESSKEY"),
+                               wc.secret = Sys.getenv("WCSECRETKEY"),
+                               keyfile = NULL) {
+  keys <- wc_keys(wc.key, wc.secret, keyfile)
+  r <- wc_request("action=get_collaborators", keys)
+  parse_collaborators(wc_as_xml(r))
+}
+
+#' @noRd
+parse_collaborators <- function(doc) {
+  nodes <- xml2::xml_find_all(doc, "//collaborator")
+  data.frame(
+    id = xml_child_text(nodes, "./id"),
+    email_address = xml_child_text(nodes, "./email_address"),
+    stringsAsFactors = FALSE
+  )
 }

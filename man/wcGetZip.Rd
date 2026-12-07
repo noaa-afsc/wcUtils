@@ -7,24 +7,36 @@
 wcGetZip(
   id,
   wc.key = Sys.getenv("WCACCESSKEY"),
-  wc.secret = Sys.getenv("WCACCESSKEY"),
-  keyfile = NULL
+  wc.secret = Sys.getenv("WCSECRETKEY"),
+  keyfile = NULL,
+  dest_dir = tempdir(),
+  max_tries = 3
 )
 }
 \arguments{
-\item{wc.key}{public access key (default retrieves from option value set in .Renviron)}
+\item{id}{data portal unique deployment identifier}
 
-\item{wc.secret}{secret access key (default retrieves from option value set in .Renviron)}
+\item{wc.key}{public access key (default: \code{WCACCESSKEY} env var)}
 
-\item{keyfile}{path to a json formatted keyfile with WCACCESSKEY and wcSecretKey}
+\item{wc.secret}{secret access key (default: \code{WCSECRETKEY} env var)}
+
+\item{keyfile}{path to a JSON keyfile with \code{WCACCESSKEY} and \code{WCSECRETKEY};
+takes precedence over \code{wc.key}/\code{wc.secret}}
+
+\item{dest_dir}{directory to write the zip to (default: session temp dir)}
+
+\item{max_tries}{maximum download attempts for a corrupt archive}
 }
 \value{
-a path to the zip file
+path to the zip file
 }
 \description{
-\code{wcGetZip} will return a path to a downloaded zip file
+\code{wcGetZip} downloads a deployment's zip archive and returns its path.
+The archive is validated and re-downloaded (with backoff) up to \code{max_tries}
+times if corrupt.
 }
-\details{
-The Wildlife Computers Data Portal will return deployment data in the form of a zipped file with
-various comma-separated files and other accessory files.
+\examples{
+\dontrun{
+zip <- wcGetZip("5329f0c7a86a2318a060f1a6")
+}
 }

@@ -10,30 +10,58 @@ wcGetDownload(
   wc.secret = Sys.getenv("WCSECRETKEY"),
   keyfile = NULL,
   tidy = TRUE,
-  owner = NULL
+  owner = NULL,
+  max_tries = 3
 )
 }
 \arguments{
-\item{id}{a single character representing a data portal unique deployment identifier}
+\item{id}{a single data portal unique deployment identifier}
 
-\item{tidy}{whether to tidy the histogram data stream and create a timelines output}
+\item{wc.key}{public access key (default: \code{WCACCESSKEY} env var)}
+
+\item{wc.secret}{secret access key (default: \code{WCSECRETKEY} env var)}
+
+\item{keyfile}{path to a JSON keyfile with \code{WCACCESSKEY} and \code{WCSECRETKEY};
+takes precedence over \code{wc.key}/\code{wc.secret}}
+
+\item{tidy}{whether to tidy the histogram data streams}
+
+\item{owner}{reserved for future use; currently ignored}
+
+\item{max_tries}{maximum download attempts for a corrupt archive}
 }
 \value{
-a list of data frames with up to 6 named elemnts (locations, behavior, histograms,
-status,timelines,messages)
+a named list of data frames
 }
 \description{
-\code{wcGetDownload} will return a list of data frames containing deployment data
+\code{wcGetDownload} returns a list of data frames containing deployment
+data.
 }
 \details{
-The Wildlife Computers Data Portal will return deployment data in the form of a zipped file with
-various comma-separated files and other accessory files. The *.csv files correspond to particular
-data streams. This function, currently, focuses on the locations, behavior, histograms, timelines, status, and messages
-data streams.
+The portal returns deployment data as a zip archive of comma-separated
+files. This function downloads (validating the archive and retrying if it
+is corrupt), extracts to a temporary directory that is always cleaned up,
+and parses the recognised data streams. Elements are only present when the
+corresponding file exists in the archive:\tabular{lll}{
+   element \tab source file \tab parser \cr
+   \code{locations} \tab \verb{*-Locations.csv} \tab \code{\link[=read_locs]{read_locs()}} \cr
+   \code{fastgps} \tab \verb{*-<n>-FastGPS.csv} \tab \code{\link[=read_fastGPS]{read_fastGPS()}} \cr
+   \code{all_locations} \tab \verb{*-<n>-Locations.csv} \tab \code{\link[=read_locs]{read_locs()}} \cr
+   \code{behavior} \tab \verb{*-Behavior.csv} \tab \code{\link[=read_behav]{read_behav()}} \cr
+   \code{ecdf} \tab \verb{*-ECDHistos.csv} \tab \code{\link[=read_ecdf]{read_ecdf()}} \cr
+   \code{pdt} \tab \verb{*-PDTs.csv} \tab \code{\link[=read_pdt]{read_pdt()}} \cr
+   \code{haulout} \tab \verb{*-HaulOut.csv} \tab \code{\link[=read_haulout]{read_haulout()}} \cr
+   \code{histos} \tab \verb{*-Histos.csv} \tab \code{\link[=read_histos]{read_histos()}} \cr
+   \code{messages} \tab \verb{*-All.csv} \tab \code{\link[=read_allmsg]{read_allmsg()}} \cr
+}
 
-For most of the files, the data are read in with \code{read.csv} and, other than a few steps to
-set the data types, the data are provided 'as is'. The one exception is the histogram data
-stream. Here, we use the \code{tidyr} and \code{dplyr} package to 'tidy' the data into a more
-appropriate data structure. For now, this is only implemented with timeline data and the 'tidy'd'
-data is provided within the list element \code{$timelines}
+
+When \code{tidy = TRUE} and histogram data exist, \code{timelines}, \code{dive_depths},
+\code{dive_durations}, and \code{time_depth} are added via the \verb{tidy*} functions.
+}
+\examples{
+\dontrun{
+dat <- wcGetDownload("5329f0c7a86a2318a060f1a6")
+names(dat)
+}
 }
