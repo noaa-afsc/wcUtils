@@ -1,0 +1,6 @@
+{"contents":[
+ {"deviceMsgUid":59220647342112783,"providerMsgId":1229782859166781441,"msgType":"operation-mo-pdrgroup","deviceUid":67899,"deviceRef":"264702","programRef":"522","msgTs":1796684355000,"msgDatetime":"2026-12-07T22:19:15.000Z","acqDatetime":"2026-12-07T22:19:20.000Z",
+  "kineisMetadata":{"sat":"MC","mod":"A2","level":-124.5,"snr":12.1,"freq":401677862.5},
+  "rawData":"1f441e","bitLength":24,
+  "dopplerLocId":1261,"dopplerRevision":2,"dopplerDatetime":"2026-12-07T22:23:01.000Z","dopplerLocLon":-170.10763,"dopplerLocLat":57.25232,"dopplerLocErrorRadius":1622.0,"dopplerLocClass":"0","dopplerNbMsg":4}
+],"pageInfo":{"hasNextPage":true,"hasPreviousPage":false,"endCursor":"1"}}

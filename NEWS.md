@@ -1,3 +1,22 @@
+# wcUtils (development version)
+
+## Kineis/CLS Telemetry API
+
+* New `kineis_auth()` / `kineis_auth_clear()`: authenticate with the Kineis
+  (CLS) Telemetry API using `KINEIS_USERNAME` / `KINEIS_PASSWORD`. Tokens are
+  cached and renewed automatically.
+* New `kineis_devices()`, `kineis_messages()` (bulk, paginated),
+  `kineis_message_count()`, and `kineis_realtime()` (checkpoint polling).
+* New `tidy_kineis_messages()` and `read_kineis_csv()` (Kineis portal export)
+  return a common tibble schema (UTC times, 64-bit ids as character).
+* New `kineis_write_wc_upload()` writes messages in the Kineis portal export
+  format for manual upload to the Wildlife Computers Portal; output is
+  byte-identical to a Kineis portal export.
+* New `combine_argos_sources()` merges `read_allmsg()` and Kineis messages,
+  matching on PTT, payload, and time (±1 s), with `source` / `in_kineis`
+  provenance.
+* New vignette `vignette("kineis")` covering account setup and workflow.
+
 # wcUtils 0.3.0
 
 ## Breaking changes

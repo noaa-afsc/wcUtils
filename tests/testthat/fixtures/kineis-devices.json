@@ -1,0 +1,5 @@
+{"contents":[
+ {"deviceUid":67899,"deviceRef":"264702","programRef":"522","customerId":678,"customerName":"NOAA MML",
+  "modems":[{"modemRef":"264702","modemAddress":"ABC123","modemType":"KIM","modemModel":"KIM1"}]},
+ {"deviceUid":67900,"deviceRef":"264709","programRef":"522","customerId":678,"customerName":"NOAA MML","modems":[]}
+]}

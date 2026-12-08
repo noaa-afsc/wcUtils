@@ -1,0 +1,6 @@
+{"contents":[
+ {"deviceMsgUid":59220647342112784,"deviceUid":67899,"deviceRef":"264702","programRef":"522","msgDatetime":"2026-12-07T22:54:33.000Z",
+  "kineisMetadata":{"sat":"MC"},"rawData":"1f641e","bitLength":24,
+  "gpsLocDatetime":"2026-12-07T22:54:00.000Z","gpsLocLon":-170.1,"gpsLocLat":57.2,
+  "sensors":{"SENSOR #1":"31","SENSOR #2":"100","SENSOR #3":"30"}}
+],"pageInfo":{"hasNextPage":false,"hasPreviousPage":true,"endCursor":"2"}}

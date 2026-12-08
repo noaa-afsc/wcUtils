@@ -4,7 +4,8 @@ Version: 0.3.0
 Authors@R: 
     person("Josh M.", "London", , "josh.london@noaa.gov", role = c("aut", "cre"))
 Description: Provides access to, and downloading of, data from the Wildlife
-    Computers Data Portal API, along with functions that parse and tidy the
+    Computers Data Portal API and raw messages from the Kineis (CLS)
+    Telemetry API, along with functions that parse and tidy the
     resulting biologger data streams (locations, behavior, histograms,
     ECD histograms, PDTs, messages).
 License: CC0 | file LICENSE
@@ -30,8 +31,11 @@ Imports:
     xml2
 Suggests:
     httr2,
+    knitr,
+    rmarkdown,
     scam,
     testthat (>= 3.0.0)
+VignetteBuilder: knitr
 Config/testthat/edition: 3
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)

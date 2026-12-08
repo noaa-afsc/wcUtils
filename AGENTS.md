@@ -1,9 +1,9 @@
 # wcUtils: access and tidy Wildlife Computers biologger data
 
 ## Purpose
-R access to the Wildlife Computers (WC) Data Portal API, plus readers and tidiers for portal/DAP CSV products. Small user base and used in critical workflows: preserve behavior; any change must come with tests.
+R access to the Wildlife Computers (WC) Data Portal API and the Kineis/CLS Telemetry API, plus readers and tidiers for portal/DAP CSV products. Small user base and used in critical workflows: preserve behavior; any change must come with tests.
 
-## Current state (v0.3.0, dev branch; R CMD check clean, 204 tests; live API verified 2026-12-07)
+## Current state (v0.3.0 + Kineis layer, dev branch; R CMD check clean, 355 expectations; WC live API verified 2026-12-07)
 - API layer (`R/wc_api.R`):
   - `wc_keys()`: env vars `WCACCESSKEY`/`WCSECRETKEY` or a JSON keyfile; `""` counts as missing.
   - `wc_request()`: httr RETRY, HTTPS, typed errors (`wcUtils_http_error`).
@@ -42,16 +42,28 @@ R access to the Wildlife Computers (WC) Data Portal API, plus readers and tidier
 - Distribution: GitHub/r-universe only (not CRAN).
 - fixCSV removed (GPL licensing); the `fix_csv` arg is deprecated.
 - Raw data → GCS bucket; package keeps only small fixtures. Data is not restricted.
-- Kineis de-dup key: PTT + message datetime (±1 s) + satellite.
+- Kineis de-dup key: PTT + hex payload + |Δt| ≤ 1 s (satellite not used: WC labels Kineis-received messages with Argos sat codes).
+- Kineis credentials: env vars only (no keyring).
+- Kineis → WC upload stays manual (no WC upload API).
+
+## Kineis layer (R/kineis_*.R, R/combine_argos_sources.R, test-kineis.R, vignettes/kineis.Rmd)
+- Exports: `kineis_auth()`/`_clear()`, `kineis_devices()`, `kineis_messages()` (bulk, cursor pagination, `max_pages` warn), `kineis_message_count()`, `kineis_realtime()` (checkpoint attr, chr), `tidy_kineis_messages()`, `read_kineis_csv()`, `kineis_write_wc_upload()`, `combine_argos_sources()`.
+- Auth: OpenID password grant (client `api-telemetry`); token cached in `.kineis_cache`, refresh-token renewal; 401 → re-auth once; 403 hint names roles. Mock points: `kineis_http_token()`, `kineis_http_post()`. URLs: `options(wcUtils.kineis_auth_url=, wcUtils.kineis_base_url=)`.
+- Tidy schema = `kineis_template()`; 64-bit ids chr (`bigint_as_char`); `source` = kineis_api|kineis_csv.
+- Upload writer is byte-identical to the Kineis portal export (BOM, CRLF, minimal quoting, newest first); fixture `kineis-264702-export.csv` (35 rows). Missing sensors/bit length derived from `raw_data`.
+- Rows without a location carry sensor data and must never be dropped (pinned by test). Writer drops only rows lacking ptt/msg_date/raw_data, with a warning.
+- Export facts: Sensors = one value per payload byte, names sorted lexically; a message appears once without and once with each Doppler location (11/35 rows no location; 22:54:33 only without).
+- `combine_argos_sources()`: WC `sensor_number_01..31` = payload bytes; keeps WC rows (`in_kineis` flag), adds unmatched Kineis rows (`source = "kineis"`), collapses Kineis repeats preferring the located row. Real 264702 check: 14 matched, 11 Kineis-only.
 
 ## TODO
-1. Phase 6: Kineis/CLS API (`inst/api_docs/openapi.json`: `/telemetry/api/v1/retrieve-bulk|realtime|device-list`; JWT/OpenID auth). Map to the `read_allmsg` schema; add `combine_argos_sources()` with provenance. Enter Plan mode first.
+1. Kineis live verification (waiting on credentials; roles `api_telemetry_bulk`, optional `api_telemetry_realtime`). Pull 264702 for the export window; check API→CSV mapping (`dopplerLocClass`, `dopplerNbMsg`, sensors format); confirm the Portal accepts the written file; save a trimmed real JSON fixture.
 2. Meaning of ECD Type `coasted`/`interpolated`/`observed`: unknown. Currently kept in `other_types` and not modeled.
 3. Move `data-raw/deployments` to GCS; write a getting-started vignette (key setup, download workflow).
 4. Optional: migrate httr → httr2; add a pkgdown site; readers for Argos/RawArgos/Corrupt (QA).
 
 ## Live API testing
-- Keys are in the R session env (`WCACCESSKEY`/`WCSECRETKEY`); only check `nzchar()`, never print them. Read-only actions only (never `update_deployment`).
+- Keys are in the R session env (`WCACCESSKEY`/`WCSECRETKEY`; later `KINEIS_*`); only check `nzchar()`, never print them. Read-only actions only (never `update_deployment`).
+- PTT 264702 (Kineis test tag, prg 522): WC id `6b165d1317e84815b46a685c` (2026-12-07; older 2024 record id `6660fdd2...` also exists).
 - Test deployments (both returned by a `HF2024_1015` deploy_id search):
   - PTT 264697, `HF2024_1015_22U3184`, id `66495c4617e84813dcd50860`: ECDHistos, PDTs, SST, SeriesRange, Status, FastGPS.
   - PTT 174814, `HF2024_1015_17U2932`, id `66495c4517e84813dcd50857`: SPOT6 with no pressure sensor, so only locations + hourly Percent dry timelines are meaningful. Its MinMaxDepth file is a Portal artifact, not depth data.
@@ -62,4 +74,4 @@ R access to the Wildlife Computers (WC) Data Portal API, plus readers and tidier
 - Portal guide: https://static.wildlifecomputers.com/Portal-and-Tag-Agent-User-Guide-2.pdf
 - Kineis integration guide: https://static.wildlifecomputers.com/Kineis-Data-Integration-Quick-Guide.pdf
 - Portal API: `inst/api_docs/Portal_API_Whitepaper.txt`. Actions: get_deployments (owner_id, ptt_decimal), download_deployment (flags=gpe3), get_locations, get_collaborators, update_deployment.
-- Kineis/CLS API: `inst/api_docs/openapi.json`.
+- Kineis docs (`inst/api_docs/`): `openapi.json`, `kineis_example_scripts/`, `API-Telemetry UserManual-v1.4.pdf`, postman collection, `264702_kineis_demo_export.csv`.
