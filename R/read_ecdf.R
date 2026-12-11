@@ -4,12 +4,11 @@
 #' stored within a `*-ECDHistos.csv` file that is output from either the
 #' Wildlife Computers Data Portal or DAP processing software. The function
 #' presumes the `*-ECDHistos.csv` data file is provided as-is from these sources
-#' and has not been edited. The resulting output is a nested `tibble` that
-#' adheres to tidy data principles and includes new columns (`shallow_ecdf`,
-#' `deep_ecdf`, `full_ecdf`, and `full_pdf`.
+#' and has not been edited. The resulting output is a nested `tibble` with one
+#' row per summary period and list-columns `shallow_ecdf`, `deep_ecdf`,
+#' `full_ecdf`, and `other_types`.
 #'
-#' In addition to *tidying* up the original data into a more workable *long*
-#' format, this function calculates four new columns.
+#' Columns are described below.
 #'
 #' **shallow_ecdf**
 #' The `shallow_ecdf` column is a list-col that contains nested S3 objects of
@@ -22,11 +21,29 @@
 #' **full_ecdf**
 #' The combined ECDF for both shallow and deep regions. The resulting ECDF is
 #' weighted based on the reported proportion of time spent within each region.
+#' Use [to_pdf()] to convert it to a density.
 #'
-#' **full_pdf**
-#' The `full_ecdf` is transformed into a probability density function and two
-#' columns are returned: `pdf` and `prob`. The later represents the probability
-#' the tag spent time at a given depth.
+#' **percent_dry** and **max_dives**
+#' `percent_dry` is the `PercentTime` of the `dry` row. `max_dives` is the
+#' `MaxDives` value; per the Wildlife Computers spreadsheet description it is
+#' repeated on the shallow and deep rows and "does not represent the number of
+#' dives occurring in each depth threshold".
+#'
+#' **Percentiles**
+#' All `Percent_##` columns present are used (## may be 20, 25, 33, 40, 50, 60,
+#' 66, 80, or 100 depending on tag type); `MinDepth` is the 0th percentile.
+#'
+#' **other_types**
+#' Rows whose `Type` is not shallow, deep, or dry (e.g. coasted, interpolated,
+#' observed) are not combined; they are kept in this list-column and a warning
+#' is issued.
+#'
+#' **ecdf_status**
+#' One of `"ok"`, `"no_data"` (neither region reported), `"no_wet_time"`
+#' (both regions report 0% time, typically hauled out; `full_ecdf` is an empty
+#' 0-row ECDF rather than `NULL`; compare with `percent_dry`),
+#' `"invalid_breaks"` (non-increasing depth breaks), or `"other_type"` (only
+#' non-shallow/deep types reported). Times are UTC; `ptt` is character.
 #'
 #' @param ecdf_csv file path for the `*-ECDHistos.csv`
 #'
@@ -34,70 +51,107 @@
 #' @export
 #'
 read_ecdf <- function(ecdf_csv) {
-  # column type specifications for ECDHistos.csv
   .cols <- readr::cols(
     .default = readr::col_double(),
     DeployID = readr::col_character(),
-    Ptt = readr::col_integer(),
+    Ptt = readr::col_character(),
     Source = readr::col_character(),
     Instr = readr::col_character(),
-    Start = readr::col_datetime("%H:%M:%S %d-%b-%Y"),
-    End = readr::col_datetime("%H:%M:%S %d-%b-%Y"),
+    Start = readr::col_datetime(wc_dt_fmt),
+    End = readr::col_datetime(wc_dt_fmt),
     Kind = readr::col_character(),
     Type = readr::col_character()
   )
-  
-  .orders <- c("dmY HMS",
-               "Ymd HMS",
-               "HMS dbY",
-               "dbY HMS")
-  
-  ecdhistos <-
-    readr::read_csv(ecdf_csv, col_types = .cols) %>%
-    # dplyr::mutate(
-    #   Start = lubridate::parse_date_time(Start, .orders),
-    #   End = lubridate::parse_date_time(End, .orders)
-    # ) %>%
-    janitor::clean_names(case = "snake") %>%
-    dplyr::select(-c(min_sec, max_sec)) %>%
-    dplyr::arrange(deploy_id, start) %>%
-    # begin pivot of data to longer, tidy format
+  keys <- c("deployid", "ptt", "source", "instr", "start", "end", "kind")
+
+  raw <- readr::read_csv(ecdf_csv, col_types = .cols, progress = FALSE) |>
+    janitor::clean_names(case = "snake") |>
+    dplyr::rename(deployid = "deploy_id")
+
+  # Period-level summaries computed once on the wide data (vectorized)
+  periods <- raw |>
+    dplyr::summarise(
+      percent_dry = sum(.data$percent_time[.data$type == "dry"], na.rm = TRUE),
+      # MaxDives is repeated on shallow/deep rows; not a per-region count
+      max_dives = suppressWarnings(max(
+        .data$max_dives[.data$type %in% c("shallow", "deep")],
+        na.rm = TRUE
+      )),
+      .by = dplyr::all_of(keys)
+    ) |>
+    dplyr::mutate(
+      max_dives = ifelse(is.finite(.data$max_dives), .data$max_dives, NA_real_)
+    )
+
+  other <- raw |> dplyr::filter(!.data$type %in% c("shallow", "deep", "dry"))
+  if (nrow(other) > 0) {
+    cli::cli_warn(c(
+      "ECD types {.val {unique(other$type)}} are not combined into {.field full_ecdf}.",
+      i = "They are retained in the {.field other_types} list-column."
+    ))
+  }
+  other_nested <- other |>
+    tidyr::nest(other_types = -dplyr::all_of(keys))
+
+  pct_cols <- grep("^percent_\\d+$", names(raw), value = TRUE)
+  regions <- raw |>
+    dplyr::filter(.data$type %in% c("shallow", "deep")) |>
+    dplyr::select(dplyr::all_of(c(
+      keys,
+      "type",
+      "percent_time",
+      "min_depth",
+      pct_cols
+    ))) |>
     tidyr::pivot_longer(
-      cols = c(min_depth, percent_20:percent_100),
+      cols = dplyr::all_of(c("min_depth", pct_cols)),
       names_to = "ecd_pct",
       values_to = "depth_break"
-    ) %>%
+    ) |>
     dplyr::mutate(
-      ecd_pct = dplyr::case_when(
-        ecd_pct == "min_depth" ~ 0.0,
-        ecd_pct == "percent_20" ~ 20.0,
-        ecd_pct == "percent_33" ~ 33.0,
-        ecd_pct == "percent_40" ~ 40.0,
-        ecd_pct == "percent_60" ~ 60.0,
-        ecd_pct == "percent_66" ~ 66.0,
-        ecd_pct == "percent_80" ~ 80.0,
-        ecd_pct == "percent_100" ~ 100.0
+      ecd_pct = as.numeric(
+        sub("^min_depth$", "0", sub("^percent_", "", .data$ecd_pct))
       )
-    ) %>%
-    dplyr::group_by(deploy_id, ptt, source, instr, start, end, kind, type) %>%
-    dplyr::arrange(ecd_pct, .by_group = TRUE) %>%
-    tidyr::nest() %>%
-    tidyr::pivot_wider(names_from = type, values_from = data) %>%
-    dplyr::mutate(dry = purrr::map_dbl(dry,
-                                       ~ purrr::pluck(., "percent_time", 1,
-                                                      .default = 0.0)),
-                  n_dives_shallow = purrr::map_dbl(shallow,
-                                           ~ purrr::pluck(., "max_dives", 1,
-                                                          .default = 0.0)),
-                  n_dives_deep = purrr::map_dbl(deep,
-                                                ~ purrr::pluck(., "max_dives",1,
-                                                               .default = 0.0))
-                  ) %>%
-    dplyr::rename(percent_dry = dry) %>%
-    dplyr::ungroup() %>%
-    dplyr::mutate(shallow_ecdf = purrr::map2("shallow",shallow, as_ecdf),
-                  deep_ecdf = purrr::map2("deep",deep, as_ecdf)) %>%
-    dplyr::mutate(full_ecdf = purrr::map2(shallow_ecdf, deep_ecdf,
-                                          combine_ecdf, return = "ecdf")) %>% 
-    dplyr::select(-c(shallow,deep))
+    ) |>
+    dplyr::arrange(
+      dplyr::across(dplyr::all_of(keys)),
+      .data$type,
+      .data$ecd_pct
+    ) |>
+    tidyr::nest(data = c("percent_time", "ecd_pct", "depth_break")) |>
+    tidyr::pivot_wider(names_from = "type", values_from = "data")
+  for (r in c("shallow", "deep")) {
+    if (!r %in% names(regions)) regions[[r]] <- list(NULL)
+  }
+
+  out <- periods |>
+    dplyr::left_join(regions, by = keys) |>
+    dplyr::left_join(other_nested, by = keys) |>
+    dplyr::arrange(.data$deployid, .data$start)
+  if (!"other_types" %in% names(out)) {
+    out$other_types <- list(NULL)
+  }
+
+  out$shallow_ecdf <- lapply(out$shallow, function(x) as_ecdf("shallow", x))
+  out$deep_ecdf <- lapply(out$deep, function(x) as_ecdf("deep", x))
+  out$ecdf_status <- mapply(
+    ecdf_status,
+    out$shallow_ecdf,
+    out$deep_ecdf,
+    USE.NAMES = FALSE
+  )
+  out$ecdf_status[
+    vapply(out$shallow_ecdf, is.null, TRUE) &
+      vapply(out$deep_ecdf, is.null, TRUE) &
+      !vapply(out$other_types, is.null, TRUE)
+  ] <- "other_type"
+  out$full_ecdf <- mapply(
+    combine_ecdf,
+    out$shallow_ecdf,
+    out$deep_ecdf,
+    MoreArgs = list(return = "ecdf"),
+    SIMPLIFY = FALSE,
+    USE.NAMES = FALSE
+  )
+  dplyr::select(out, -dplyr::any_of(c("shallow", "deep")))
 }

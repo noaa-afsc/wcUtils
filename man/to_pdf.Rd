@@ -2,16 +2,18 @@
 % Please edit documentation in R/to_pdf.R
 \name{to_pdf}
 \alias{to_pdf}
-\title{Transform a `wcECDF` Object Into a Probability Density Function}
+\title{Transform an ECDF Into a Probability Density Function}
 \usage{
 to_pdf(ecdf)
 }
 \arguments{
-\item{ecdf}{two-column data.frame with `ecdf_prop` and `depth_break`}
+\item{ecdf}{data.frame with \code{ecd_prop} and \code{depth_break}, sorted by depth}
 }
 \value{
-a two-column data.frame with `ecdf_prop` and `depth_break`
+\code{ecdf} with two added columns: \code{pdf} (density per meter between
+successive breaks) and \code{propTAD} (proportion of time between successive
+breaks). The first row of each is 0. A 0-row input returns a 0-row output.
 }
 \description{
-Transform a `wcECDF` Object Into a Probability Density Function
+Transform an ECDF Into a Probability Density Function
 }

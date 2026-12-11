@@ -1,0 +1,1217 @@
+{
+	"info": {
+		"_postman_id": "796f8e36-505e-4f16-a467-cf7faeb074d7",
+		"name": "api-telemetry API",
+		"description": "The API telemetry (version 0.0.10) is used to retrieve telemetry data. It is including messages received from device (which are containing messages timestamps, metadata, gps location, sensors data and eventually doppler information) and doppler revisions. This data can be retrieved using two modes: a bulk mode allowing to retrieve messages of list of devices for a given date/time interval and a realtime mode allowing to retrieve messages when they are collected.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "30371706"
+	},
+	"item": [
+		{
+			"name": "telemetry",
+			"item": [
+				{
+					"name": "api",
+					"item": [
+						{
+							"name": "v1",
+							"item": [
+								{
+									"name": "retrieve-bulk",
+									"item": [
+										{
+											"name": "Request1 - Bulk messages retrieving for a list of device and a date/time interval (role api_telemetry_bulk).",
+											"request": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "application/json"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													}
+												],
+												"body": {
+													"mode": "raw",
+													"raw": "{\n  \"pagination\": {\n    \"first\": 100\n  },\n  \"retrieveMetadata\": true,\n  \"retrieveRawData\": true,\n  \"retrieveDoppler\": true,\n  \"retrieveGpsLoc\": true,\n  \"retrieveSensors\": true,\n  \"retrieveAdditionnalProperties\": true,\n  \"deviceRefs\": [\n  ],\n  \"fromDatetime\": \"2025-06-04T00:00:00.001Z\",\n  \"toDatetime\": \"2025-06-05T00:00:00.001Z\",\n  \"datetimeFormat\": \"DATETIME\"\n}",
+													"options": {
+														"raw": {
+															"headerFamily": "json",
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{baseUrl}}/telemetry/api/v1/retrieve-bulk?lang=<string>",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"telemetry",
+														"api",
+														"v1",
+														"retrieve-bulk"
+													],
+													"query": [
+														{
+															"key": "lang",
+															"value": "<string>",
+															"description": "if the &#39;lang&#39; is null, the language is retrieved from the &#39;User-language&#39; field in the header. Otherwise, the default &#39;EN&#39; language is used."
+														}
+													]
+												},
+												"description": "This endpoint allow to retrieve messages for a list of devices and a time interval.  <br/>   The list of devices is optional and by default the messages of all devices of the user will be returned.  Devices can be selected by their references (for that use deviceRefs list) <br/> A time interval shall be provided. For that from and to date/time parameters shall be provided (to is optional and if not set, the current date/time is used) under one of the following form: <ul>   <li><code>ts</code> corresponding to millisecond epoch from 1/1/1970 (parameters fromTs / toTs)</li>   <li><code>dateTime</code> expressed using the  YYYY-MM-DDTHH:mm:ss.SSSZ format (parameters fromDatetime / toDatetime).</li> </ul> All the ts or dateTime shall be given in UTC.<br/> <br/> The response is paginated, allowing messages to be retrieved in blocks. To achieve this, the \"pagination\" section must be configured, where \"first\" specifies the number of items to retrieve, and \"after\" indicates the starting position in the dataset. To retrieve the first page, <code>after</code> shall be omitted. To retrieve the next page, <code>after</code> shall be set with the <code>endCursor</code> of the response<br/> The following example describes how to use pagination. If the dataset is composed of 25 messages, it will be retrieved by 3 requests returning pages of 10 messages (except the last page) has follow: <ul> <li>request 1: <code>\"pagination\": { \"first\": 10 }</code></li> <li>response 1: <code>\"pageInfo\": { \"hasNextPage\": true, \"hasPreviousPage\": false, \"endCursor\": \"9\" }</code></li> <li>request 2: <code>\"pagination\": { \"first\": 10, \"after\": \"9\" }</code></li> <li>response 2: <code>\"pageInfo\": { \"hasNextPage\": true, \"hasPreviousPage\": true, \"endCursor\": \"19\" }</code></li> <li>request 3: <code>\"pagination\": { \"first\": 10, \"after\": \"19\" }</code></li> <li>response 3: <code>\"pageInfo\": { \"hasNextPage\": false, \"hasPreviousPage\": true, \"endCursor\": \"24\" }</code></li> </ul> <br/>   The returned messages can be sorted according to the value of a field of the message if the \"sortBy\" section is set with the name of the field (attribute \"field\") and the direction (attribute \"sortDirection\"). "
+											},
+											"response": [
+												{
+													"name": "The reponse",
+													"originalRequest": {
+														"method": "POST",
+														"header": [
+															{
+																"key": "Content-Type",
+																"value": "application/json"
+															},
+															{
+																"key": "Accept",
+																"value": "application/json"
+															},
+															{
+																"key": "Authorization",
+																"value": "<API Key>",
+																"description": "Added as a part of security scheme: apikey"
+															}
+														],
+														"body": {
+															"mode": "raw",
+															"raw": "{\n  \"pagination\": {\n    \"first\": \"<integer>\",\n    \"after\": \"<string>\"\n  },\n  \"sortBy\": [\n    {\n      \"field\": \"<string>\",\n      \"sortDirection\": \"ASC\"\n    },\n    {\n      \"field\": \"<string>\",\n      \"sortDirection\": \"ASC\"\n    }\n  ],\n  \"retrieveMetadata\": \"<boolean>\",\n  \"retrieveRawData\": \"<boolean>\",\n  \"retrieveDoppler\": \"<boolean>\",\n  \"retrieveGpsLoc\": \"<boolean>\",\n  \"retrieveSensors\": \"<boolean>\",\n  \"retrieveAdditionnalProperties\": \"<boolean>\",\n  \"deviceUids\": [\n    \"<long>\",\n    \"<long>\"\n  ],\n  \"deviceRefs\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"fromTs\": \"<long>\",\n  \"fromDatetime\": \"<dateTime>\",\n  \"toTs\": \"<long>\",\n  \"toDatetime\": \"<dateTime>\",\n  \"datetimeFormat\": \"TS\"\n}",
+															"options": {
+																"raw": {
+																	"headerFamily": "json",
+																	"language": "json"
+																}
+															}
+														},
+														"url": {
+															"raw": "{{baseUrl}}/telemetry/api/v1/retrieve-bulk?lang=<string>",
+															"host": [
+																"{{baseUrl}}"
+															],
+															"path": [
+																"telemetry",
+																"api",
+																"v1",
+																"retrieve-bulk"
+															],
+															"query": [
+																{
+																	"key": "lang",
+																	"value": "<string>",
+																	"description": "if the &#39;lang&#39; is null, the language is retrieved from the &#39;User-language&#39; field in the header. Otherwise, the default &#39;EN&#39; language is used."
+																}
+															]
+														}
+													},
+													"status": "OK",
+													"code": 200,
+													"_postman_previewlanguage": "json",
+													"header": [
+														{
+															"key": "Content-Type",
+															"value": "application/json"
+														}
+													],
+													"cookie": [],
+													"body": "{\n  \"contents\": [\n    {\n      \"deviceMsgUid\": \"<long>\",\n      \"providerMsgId\": \"<long>\",\n      \"deviceUid\": \"<long>\",\n      \"deviceRef\": \"<string>\",\n      \"msgTs\": \"<long>\",\n      \"msgDatetime\": \"<dateTime>\",\n      \"acqTs\": \"<long>\",\n      \"acqDatetime\": \"<dateTime>\",\n      \"kineisMetadata\": {\n        \"sat\": \"<string>\",\n        \"mod\": \"<string>\",\n        \"level\": \"<double>\",\n        \"snr\": \"<double>\",\n        \"freq\": \"<double>\"\n      },\n      \"rawData\": \"<string>\",\n      \"bitLength\": \"<integer>\",\n      \"dopplerLocId\": \"<long>\",\n      \"dopplerRevision\": \"<integer>\",\n      \"dopplerTs\": \"<long>\",\n      \"dopplerDatetime\": \"<dateTime>\",\n      \"dopplerAcqTs\": \"<long>\",\n      \"dopplerAcqDatetime\": \"<dateTime>\",\n      \"dopplerLocLon\": \"<double>\",\n      \"dopplerLocLat\": \"<double>\",\n      \"dopplerLocAlt\": \"<double>\",\n      \"dopplerLocErrorRadius\": \"<double>\",\n      \"dopplerDeviceFrequency\": \"<double>\",\n      \"dopplerLocClass\": \"<string>\",\n      \"dopplerNbMsg\": \"<integer>\",\n      \"gpsLocTs\": \"<long>\",\n      \"gpsLocDatetime\": \"<dateTime>\",\n      \"gpsLocLon\": \"<double>\",\n      \"gpsLocLat\": \"<double>\",\n      \"gpsLocAlt\": \"<double>\",\n      \"gpsLocSpeed\": \"<double>\",\n      \"gpsLocHeading\": \"<double>\",\n      \"sensors\": {\n        \"description\": \"sensor values\",\n        \"example\": \"\\\"DIGITAL_SENSOR\\\": \\\"7.6\\\", \\\"POWER_SUPPLY\\\": \\\"5.2\\\"\"\n      },\n      \"domains\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"programRef\": \"<string>\"\n    },\n    {\n      \"deviceMsgUid\": \"<long>\",\n      \"providerMsgId\": \"<long>\",\n      \"deviceUid\": \"<long>\",\n      \"deviceRef\": \"<string>\",\n      \"msgTs\": \"<long>\",\n      \"msgDatetime\": \"<dateTime>\",\n      \"acqTs\": \"<long>\",\n      \"acqDatetime\": \"<dateTime>\",\n      \"kineisMetadata\": {\n        \"sat\": \"<string>\",\n        \"mod\": \"<string>\",\n        \"level\": \"<double>\",\n        \"snr\": \"<double>\",\n        \"freq\": \"<double>\"\n      },\n      \"rawData\": \"<string>\",\n      \"bitLength\": \"<integer>\",\n      \"dopplerLocId\": \"<long>\",\n      \"dopplerRevision\": \"<integer>\",\n      \"dopplerTs\": \"<long>\",\n      \"dopplerDatetime\": \"<dateTime>\",\n      \"dopplerAcqTs\": \"<long>\",\n      \"dopplerAcqDatetime\": \"<dateTime>\",\n      \"dopplerLocLon\": \"<double>\",\n      \"dopplerLocLat\": \"<double>\",\n      \"dopplerLocAlt\": \"<double>\",\n      \"dopplerLocErrorRadius\": \"<double>\",\n      \"dopplerDeviceFrequency\": \"<double>\",\n      \"dopplerLocClass\": \"<string>\",\n      \"dopplerNbMsg\": \"<integer>\",\n      \"gpsLocTs\": \"<long>\",\n      \"gpsLocDatetime\": \"<dateTime>\",\n      \"gpsLocLon\": \"<double>\",\n      \"gpsLocLat\": \"<double>\",\n      \"gpsLocAlt\": \"<double>\",\n      \"gpsLocSpeed\": \"<double>\",\n      \"gpsLocHeading\": \"<double>\",\n      \"sensors\": {\n        \"description\": \"sensor values\",\n        \"example\": \"\\\"DIGITAL_SENSOR\\\": \\\"7.6\\\", \\\"POWER_SUPPLY\\\": \\\"5.2\\\"\"\n      },\n      \"domains\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"programRef\": \"<string>\"\n    }\n  ],\n  \"pageInfo\": {\n    \"hasNextPage\": \"<boolean>\",\n    \"hasPreviousPage\": \"<boolean>\",\n    \"endCursor\": \"<string>\"\n  }\n}"
+												},
+												{
+													"name": "Bad request",
+													"originalRequest": {
+														"method": "POST",
+														"header": [
+															{
+																"key": "Content-Type",
+																"value": "application/json"
+															},
+															{
+																"key": "Accept",
+																"value": "application/json"
+															},
+															{
+																"key": "Authorization",
+																"value": "<API Key>",
+																"description": "Added as a part of security scheme: apikey"
+															}
+														],
+														"body": {
+															"mode": "raw",
+															"raw": "{\n  \"pagination\": {\n    \"first\": \"<integer>\",\n    \"after\": \"<string>\"\n  },\n  \"sortBy\": [\n    {\n      \"field\": \"<string>\",\n      \"sortDirection\": \"ASC\"\n    },\n    {\n      \"field\": \"<string>\",\n      \"sortDirection\": \"ASC\"\n    }\n  ],\n  \"retrieveMetadata\": \"<boolean>\",\n  \"retrieveRawData\": \"<boolean>\",\n  \"retrieveDoppler\": \"<boolean>\",\n  \"retrieveGpsLoc\": \"<boolean>\",\n  \"retrieveSensors\": \"<boolean>\",\n  \"retrieveAdditionnalProperties\": \"<boolean>\",\n  \"deviceUids\": [\n    \"<long>\",\n    \"<long>\"\n  ],\n  \"deviceRefs\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"fromTs\": \"<long>\",\n  \"fromDatetime\": \"<dateTime>\",\n  \"toTs\": \"<long>\",\n  \"toDatetime\": \"<dateTime>\",\n  \"datetimeFormat\": \"TS\"\n}",
+															"options": {
+																"raw": {
+																	"headerFamily": "json",
+																	"language": "json"
+																}
+															}
+														},
+														"url": {
+															"raw": "{{baseUrl}}/telemetry/api/v1/retrieve-bulk?lang=<string>",
+															"host": [
+																"{{baseUrl}}"
+															],
+															"path": [
+																"telemetry",
+																"api",
+																"v1",
+																"retrieve-bulk"
+															],
+															"query": [
+																{
+																	"key": "lang",
+																	"value": "<string>",
+																	"description": "if the &#39;lang&#39; is null, the language is retrieved from the &#39;User-language&#39; field in the header. Otherwise, the default &#39;EN&#39; language is used."
+																}
+															]
+														}
+													},
+													"status": "Bad Request",
+													"code": 400,
+													"_postman_previewlanguage": "json",
+													"header": [
+														{
+															"key": "Content-Type",
+															"value": "application/json"
+														}
+													],
+													"cookie": [],
+													"body": "{\n  \"origin\": \"<string>\",\n  \"type\": \"<string>\",\n  \"code\": \"<string>\",\n  \"msg\": \"<string>\"\n}"
+												},
+												{
+													"name": "Unexpected error",
+													"originalRequest": {
+														"method": "POST",
+														"header": [
+															{
+																"key": "Content-Type",
+																"value": "application/json"
+															},
+															{
+																"key": "Accept",
+																"value": "application/json"
+															},
+															{
+																"key": "Authorization",
+																"value": "<API Key>",
+																"description": "Added as a part of security scheme: apikey"
+															}
+														],
+														"body": {
+															"mode": "raw",
+															"raw": "{\n  \"pagination\": {\n    \"first\": \"<integer>\",\n    \"after\": \"<string>\"\n  },\n  \"sortBy\": [\n    {\n      \"field\": \"<string>\",\n      \"sortDirection\": \"ASC\"\n    },\n    {\n      \"field\": \"<string>\",\n      \"sortDirection\": \"ASC\"\n    }\n  ],\n  \"retrieveMetadata\": \"<boolean>\",\n  \"retrieveRawData\": \"<boolean>\",\n  \"retrieveDoppler\": \"<boolean>\",\n  \"retrieveGpsLoc\": \"<boolean>\",\n  \"retrieveSensors\": \"<boolean>\",\n  \"retrieveAdditionnalProperties\": \"<boolean>\",\n  \"deviceUids\": [\n    \"<long>\",\n    \"<long>\"\n  ],\n  \"deviceRefs\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"fromTs\": \"<long>\",\n  \"fromDatetime\": \"<dateTime>\",\n  \"toTs\": \"<long>\",\n  \"toDatetime\": \"<dateTime>\",\n  \"datetimeFormat\": \"TS\"\n}",
+															"options": {
+																"raw": {
+																	"headerFamily": "json",
+																	"language": "json"
+																}
+															}
+														},
+														"url": {
+															"raw": "{{baseUrl}}/telemetry/api/v1/retrieve-bulk?lang=<string>",
+															"host": [
+																"{{baseUrl}}"
+															],
+															"path": [
+																"telemetry",
+																"api",
+																"v1",
+																"retrieve-bulk"
+															],
+															"query": [
+																{
+																	"key": "lang",
+																	"value": "<string>",
+																	"description": "if the &#39;lang&#39; is null, the language is retrieved from the &#39;User-language&#39; field in the header. Otherwise, the default &#39;EN&#39; language is used."
+																}
+															]
+														}
+													},
+													"status": "Internal Server Error",
+													"code": 500,
+													"_postman_previewlanguage": "json",
+													"header": [
+														{
+															"key": "Content-Type",
+															"value": "application/json"
+														}
+													],
+													"cookie": [],
+													"body": ""
+												}
+											]
+										},
+										{
+											"name": "Request2 - Bulk messages retrieving for a list of device and a date/time interval (role api_telemetry_bulk).  Copy",
+											"request": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "application/json"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													}
+												],
+												"body": {
+													"mode": "raw",
+													"raw": "{\n  \"pagination\": {\n    \"first\": 100,\n    \"after\": \"99\"\n  },\n  \"retrieveMetadata\": true,\n  \"retrieveRawData\": true,\n  \"retrieveDoppler\": true,\n  \"retrieveGpsLoc\": true,\n  \"retrieveSensors\": true,\n  \"retrieveAdditionnalProperties\": true,\n  \"deviceRefs\": [\n  ],\n  \"fromDatetime\": \"2025-06-04T00:00:00.001Z\",\n  \"toDatetime\": \"2025-06-05T00:00:00.001Z\",\n  \"datetimeFormat\": \"DATETIME\"\n}",
+													"options": {
+														"raw": {
+															"headerFamily": "json",
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{baseUrl}}/telemetry/api/v1/retrieve-bulk?lang=<string>",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"telemetry",
+														"api",
+														"v1",
+														"retrieve-bulk"
+													],
+													"query": [
+														{
+															"key": "lang",
+															"value": "<string>",
+															"description": "if the &#39;lang&#39; is null, the language is retrieved from the &#39;User-language&#39; field in the header. Otherwise, the default &#39;EN&#39; language is used."
+														}
+													]
+												},
+												"description": "This endpoint allow to retrieve messages for a list of devices and a time interval.  <br/>   The list of devices is optional and by default the messages of all devices of the user will be returned.  Devices can be selected by their references (for that use deviceRefs list) <br/> A time interval shall be provided. For that from and to date/time parameters shall be provided (to is optional and if not set, the current date/time is used) under one of the following form: <ul>   <li><code>ts</code> corresponding to millisecond epoch from 1/1/1970 (parameters fromTs / toTs)</li>   <li><code>dateTime</code> expressed using the  YYYY-MM-DDTHH:mm:ss.SSSZ format (parameters fromDatetime / toDatetime).</li> </ul> All the ts or dateTime shall be given in UTC.<br/> <br/> The response is paginated, allowing messages to be retrieved in blocks. To achieve this, the \"pagination\" section must be configured, where \"first\" specifies the number of items to retrieve, and \"after\" indicates the starting position in the dataset. To retrieve the first page, <code>after</code> shall be omitted. To retrieve the next page, <code>after</code> shall be set with the <code>endCursor</code> of the response<br/> The following example describes how to use pagination. If the dataset is composed of 25 messages, it will be retrieved by 3 requests returning pages of 10 messages (except the last page) has follow: <ul> <li>request 1: <code>\"pagination\": { \"first\": 10 }</code></li> <li>response 1: <code>\"pageInfo\": { \"hasNextPage\": true, \"hasPreviousPage\": false, \"endCursor\": \"9\" }</code></li> <li>request 2: <code>\"pagination\": { \"first\": 10, \"after\": \"9\" }</code></li> <li>response 2: <code>\"pageInfo\": { \"hasNextPage\": true, \"hasPreviousPage\": true, \"endCursor\": \"19\" }</code></li> <li>request 3: <code>\"pagination\": { \"first\": 10, \"after\": \"19\" }</code></li> <li>response 3: <code>\"pageInfo\": { \"hasNextPage\": false, \"hasPreviousPage\": true, \"endCursor\": \"24\" }</code></li> </ul> <br/>   The returned messages can be sorted according to the value of a field of the message if the \"sortBy\" section is set with the name of the field (attribute \"field\") and the direction (attribute \"sortDirection\"). "
+											},
+											"response": [
+												{
+													"name": "The reponse",
+													"originalRequest": {
+														"method": "POST",
+														"header": [
+															{
+																"key": "Content-Type",
+																"value": "application/json"
+															},
+															{
+																"key": "Accept",
+																"value": "application/json"
+															},
+															{
+																"key": "Authorization",
+																"value": "<API Key>",
+																"description": "Added as a part of security scheme: apikey"
+															}
+														],
+														"body": {
+															"mode": "raw",
+															"raw": "{\n  \"pagination\": {\n    \"first\": \"<integer>\",\n    \"after\": \"<string>\"\n  },\n  \"sortBy\": [\n    {\n      \"field\": \"<string>\",\n      \"sortDirection\": \"ASC\"\n    },\n    {\n      \"field\": \"<string>\",\n      \"sortDirection\": \"ASC\"\n    }\n  ],\n  \"retrieveMetadata\": \"<boolean>\",\n  \"retrieveRawData\": \"<boolean>\",\n  \"retrieveDoppler\": \"<boolean>\",\n  \"retrieveGpsLoc\": \"<boolean>\",\n  \"retrieveSensors\": \"<boolean>\",\n  \"retrieveAdditionnalProperties\": \"<boolean>\",\n  \"deviceUids\": [\n    \"<long>\",\n    \"<long>\"\n  ],\n  \"deviceRefs\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"fromTs\": \"<long>\",\n  \"fromDatetime\": \"<dateTime>\",\n  \"toTs\": \"<long>\",\n  \"toDatetime\": \"<dateTime>\",\n  \"datetimeFormat\": \"TS\"\n}",
+															"options": {
+																"raw": {
+																	"headerFamily": "json",
+																	"language": "json"
+																}
+															}
+														},
+														"url": {
+															"raw": "{{baseUrl}}/telemetry/api/v1/retrieve-bulk?lang=<string>",
+															"host": [
+																"{{baseUrl}}"
+															],
+															"path": [
+																"telemetry",
+																"api",
+																"v1",
+																"retrieve-bulk"
+															],
+															"query": [
+																{
+																	"key": "lang",
+																	"value": "<string>",
+																	"description": "if the &#39;lang&#39; is null, the language is retrieved from the &#39;User-language&#39; field in the header. Otherwise, the default &#39;EN&#39; language is used."
+																}
+															]
+														}
+													},
+													"status": "OK",
+													"code": 200,
+													"_postman_previewlanguage": "json",
+													"header": [
+														{
+															"key": "Content-Type",
+															"value": "application/json"
+														}
+													],
+													"cookie": [],
+													"body": "{\n  \"contents\": [\n    {\n      \"deviceMsgUid\": \"<long>\",\n      \"providerMsgId\": \"<long>\",\n      \"deviceUid\": \"<long>\",\n      \"deviceRef\": \"<string>\",\n      \"msgTs\": \"<long>\",\n      \"msgDatetime\": \"<dateTime>\",\n      \"acqTs\": \"<long>\",\n      \"acqDatetime\": \"<dateTime>\",\n      \"kineisMetadata\": {\n        \"sat\": \"<string>\",\n        \"mod\": \"<string>\",\n        \"level\": \"<double>\",\n        \"snr\": \"<double>\",\n        \"freq\": \"<double>\"\n      },\n      \"rawData\": \"<string>\",\n      \"bitLength\": \"<integer>\",\n      \"dopplerLocId\": \"<long>\",\n      \"dopplerRevision\": \"<integer>\",\n      \"dopplerTs\": \"<long>\",\n      \"dopplerDatetime\": \"<dateTime>\",\n      \"dopplerAcqTs\": \"<long>\",\n      \"dopplerAcqDatetime\": \"<dateTime>\",\n      \"dopplerLocLon\": \"<double>\",\n      \"dopplerLocLat\": \"<double>\",\n      \"dopplerLocAlt\": \"<double>\",\n      \"dopplerLocErrorRadius\": \"<double>\",\n      \"dopplerDeviceFrequency\": \"<double>\",\n      \"dopplerLocClass\": \"<string>\",\n      \"dopplerNbMsg\": \"<integer>\",\n      \"gpsLocTs\": \"<long>\",\n      \"gpsLocDatetime\": \"<dateTime>\",\n      \"gpsLocLon\": \"<double>\",\n      \"gpsLocLat\": \"<double>\",\n      \"gpsLocAlt\": \"<double>\",\n      \"gpsLocSpeed\": \"<double>\",\n      \"gpsLocHeading\": \"<double>\",\n      \"sensors\": {\n        \"description\": \"sensor values\",\n        \"example\": \"\\\"DIGITAL_SENSOR\\\": \\\"7.6\\\", \\\"POWER_SUPPLY\\\": \\\"5.2\\\"\"\n      },\n      \"domains\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"programRef\": \"<string>\"\n    },\n    {\n      \"deviceMsgUid\": \"<long>\",\n      \"providerMsgId\": \"<long>\",\n      \"deviceUid\": \"<long>\",\n      \"deviceRef\": \"<string>\",\n      \"msgTs\": \"<long>\",\n      \"msgDatetime\": \"<dateTime>\",\n      \"acqTs\": \"<long>\",\n      \"acqDatetime\": \"<dateTime>\",\n      \"kineisMetadata\": {\n        \"sat\": \"<string>\",\n        \"mod\": \"<string>\",\n        \"level\": \"<double>\",\n        \"snr\": \"<double>\",\n        \"freq\": \"<double>\"\n      },\n      \"rawData\": \"<string>\",\n      \"bitLength\": \"<integer>\",\n      \"dopplerLocId\": \"<long>\",\n      \"dopplerRevision\": \"<integer>\",\n      \"dopplerTs\": \"<long>\",\n      \"dopplerDatetime\": \"<dateTime>\",\n      \"dopplerAcqTs\": \"<long>\",\n      \"dopplerAcqDatetime\": \"<dateTime>\",\n      \"dopplerLocLon\": \"<double>\",\n      \"dopplerLocLat\": \"<double>\",\n      \"dopplerLocAlt\": \"<double>\",\n      \"dopplerLocErrorRadius\": \"<double>\",\n      \"dopplerDeviceFrequency\": \"<double>\",\n      \"dopplerLocClass\": \"<string>\",\n      \"dopplerNbMsg\": \"<integer>\",\n      \"gpsLocTs\": \"<long>\",\n      \"gpsLocDatetime\": \"<dateTime>\",\n      \"gpsLocLon\": \"<double>\",\n      \"gpsLocLat\": \"<double>\",\n      \"gpsLocAlt\": \"<double>\",\n      \"gpsLocSpeed\": \"<double>\",\n      \"gpsLocHeading\": \"<double>\",\n      \"sensors\": {\n        \"description\": \"sensor values\",\n        \"example\": \"\\\"DIGITAL_SENSOR\\\": \\\"7.6\\\", \\\"POWER_SUPPLY\\\": \\\"5.2\\\"\"\n      },\n      \"domains\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"programRef\": \"<string>\"\n    }\n  ],\n  \"pageInfo\": {\n    \"hasNextPage\": \"<boolean>\",\n    \"hasPreviousPage\": \"<boolean>\",\n    \"endCursor\": \"<string>\"\n  }\n}"
+												},
+												{
+													"name": "Bad request",
+													"originalRequest": {
+														"method": "POST",
+														"header": [
+															{
+																"key": "Content-Type",
+																"value": "application/json"
+															},
+															{
+																"key": "Accept",
+																"value": "application/json"
+															},
+															{
+																"key": "Authorization",
+																"value": "<API Key>",
+																"description": "Added as a part of security scheme: apikey"
+															}
+														],
+														"body": {
+															"mode": "raw",
+															"raw": "{\n  \"pagination\": {\n    \"first\": \"<integer>\",\n    \"after\": \"<string>\"\n  },\n  \"sortBy\": [\n    {\n      \"field\": \"<string>\",\n      \"sortDirection\": \"ASC\"\n    },\n    {\n      \"field\": \"<string>\",\n      \"sortDirection\": \"ASC\"\n    }\n  ],\n  \"retrieveMetadata\": \"<boolean>\",\n  \"retrieveRawData\": \"<boolean>\",\n  \"retrieveDoppler\": \"<boolean>\",\n  \"retrieveGpsLoc\": \"<boolean>\",\n  \"retrieveSensors\": \"<boolean>\",\n  \"retrieveAdditionnalProperties\": \"<boolean>\",\n  \"deviceUids\": [\n    \"<long>\",\n    \"<long>\"\n  ],\n  \"deviceRefs\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"fromTs\": \"<long>\",\n  \"fromDatetime\": \"<dateTime>\",\n  \"toTs\": \"<long>\",\n  \"toDatetime\": \"<dateTime>\",\n  \"datetimeFormat\": \"TS\"\n}",
+															"options": {
+																"raw": {
+																	"headerFamily": "json",
+																	"language": "json"
+																}
+															}
+														},
+														"url": {
+															"raw": "{{baseUrl}}/telemetry/api/v1/retrieve-bulk?lang=<string>",
+															"host": [
+																"{{baseUrl}}"
+															],
+															"path": [
+																"telemetry",
+																"api",
+																"v1",
+																"retrieve-bulk"
+															],
+															"query": [
+																{
+																	"key": "lang",
+																	"value": "<string>",
+																	"description": "if the &#39;lang&#39; is null, the language is retrieved from the &#39;User-language&#39; field in the header. Otherwise, the default &#39;EN&#39; language is used."
+																}
+															]
+														}
+													},
+													"status": "Bad Request",
+													"code": 400,
+													"_postman_previewlanguage": "json",
+													"header": [
+														{
+															"key": "Content-Type",
+															"value": "application/json"
+														}
+													],
+													"cookie": [],
+													"body": "{\n  \"origin\": \"<string>\",\n  \"type\": \"<string>\",\n  \"code\": \"<string>\",\n  \"msg\": \"<string>\"\n}"
+												},
+												{
+													"name": "Unexpected error",
+													"originalRequest": {
+														"method": "POST",
+														"header": [
+															{
+																"key": "Content-Type",
+																"value": "application/json"
+															},
+															{
+																"key": "Accept",
+																"value": "application/json"
+															},
+															{
+																"key": "Authorization",
+																"value": "<API Key>",
+																"description": "Added as a part of security scheme: apikey"
+															}
+														],
+														"body": {
+															"mode": "raw",
+															"raw": "{\n  \"pagination\": {\n    \"first\": \"<integer>\",\n    \"after\": \"<string>\"\n  },\n  \"sortBy\": [\n    {\n      \"field\": \"<string>\",\n      \"sortDirection\": \"ASC\"\n    },\n    {\n      \"field\": \"<string>\",\n      \"sortDirection\": \"ASC\"\n    }\n  ],\n  \"retrieveMetadata\": \"<boolean>\",\n  \"retrieveRawData\": \"<boolean>\",\n  \"retrieveDoppler\": \"<boolean>\",\n  \"retrieveGpsLoc\": \"<boolean>\",\n  \"retrieveSensors\": \"<boolean>\",\n  \"retrieveAdditionnalProperties\": \"<boolean>\",\n  \"deviceUids\": [\n    \"<long>\",\n    \"<long>\"\n  ],\n  \"deviceRefs\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"fromTs\": \"<long>\",\n  \"fromDatetime\": \"<dateTime>\",\n  \"toTs\": \"<long>\",\n  \"toDatetime\": \"<dateTime>\",\n  \"datetimeFormat\": \"TS\"\n}",
+															"options": {
+																"raw": {
+																	"headerFamily": "json",
+																	"language": "json"
+																}
+															}
+														},
+														"url": {
+															"raw": "{{baseUrl}}/telemetry/api/v1/retrieve-bulk?lang=<string>",
+															"host": [
+																"{{baseUrl}}"
+															],
+															"path": [
+																"telemetry",
+																"api",
+																"v1",
+																"retrieve-bulk"
+															],
+															"query": [
+																{
+																	"key": "lang",
+																	"value": "<string>",
+																	"description": "if the &#39;lang&#39; is null, the language is retrieved from the &#39;User-language&#39; field in the header. Otherwise, the default &#39;EN&#39; language is used."
+																}
+															]
+														}
+													},
+													"status": "Internal Server Error",
+													"code": 500,
+													"_postman_previewlanguage": "json",
+													"header": [
+														{
+															"key": "Content-Type",
+															"value": "application/json"
+														}
+													],
+													"cookie": [],
+													"body": ""
+												}
+											]
+										}
+									]
+								},
+								{
+									"name": "retrieve-bulk-count",
+									"item": [
+										{
+											"name": "Retrieve the total count of bulk message data ",
+											"request": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "application/json"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													}
+												],
+												"body": {
+													"mode": "raw",
+													"raw": "{\n  \"groupBy\": \"deviceUid\",\n  \"fromDatetime\": \"2025-06-04T00:00:00.001Z\",\n  \"toDatetime\": \"2025-06-05T00:00:00.001Z\"\n}",
+													"options": {
+														"raw": {
+															"headerFamily": "json",
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{baseUrl}}/telemetry/api/v1/retrieve-bulk-count?lang=<string>",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"telemetry",
+														"api",
+														"v1",
+														"retrieve-bulk-count"
+													],
+													"query": [
+														{
+															"key": "lang",
+															"value": "<string>",
+															"description": "if the &#39;lang&#39; is null, the language is retrieved from the &#39;User-language&#39; field in the header. Otherwise, the default &#39;EN&#39; language is used."
+														}
+													]
+												},
+												"description": "This endpoint allows to retrieve the number of messages according to specific criteria provided in the request.<br/> <br/> It also provides the ability to group the number of messages by the content of an attribute (as a group by in sql paradigm). <br/> A time interval shall be provided. For that from and to date/time parameters shall be provided (to is optionnal and if not set, the current date/time is used) under one of the following form: <ul> <li><code>ts</code> corresponding to millisecond epoch from 1/1/1970 (parameters fromTs / toTs)</li> <li><code>dateTime</code> expressed using the  YYYY-MM-DDTHH:mm:ss.SSSZ format (parameters fromDatetime / toDatetime).</li> </ul> All the ts or dateTime shall be given in UTC.<br/> <br/> An optional parameter <code>groupBy</code> can be provided to group by one of the following attribute of the message: <ul> <li>deviceUid</li> <li>deviceRef</li> <li>programRef</li> <li>domains</li> <li>sat</li> <li>mod</li> <li>dopplerRevision</li> <li>dopplerLocClass</li> <li>dopplerNbMsg</li> </ul> "
+											},
+											"response": [
+												{
+													"name": "Result ",
+													"originalRequest": {
+														"method": "POST",
+														"header": [
+															{
+																"key": "Content-Type",
+																"value": "application/json"
+															},
+															{
+																"key": "Accept",
+																"value": "application/json"
+															},
+															{
+																"key": "Authorization",
+																"value": "<API Key>",
+																"description": "Added as a part of security scheme: apikey"
+															}
+														],
+														"body": {
+															"mode": "raw",
+															"raw": "{\n  \"groupBy\": \"deviceUid\",\n  \"fromTs\": \"<long>\",\n  \"fromDatetime\": \"<dateTime>\",\n  \"toTs\": \"<long>\",\n  \"toDatetime\": \"<dateTime>\"\n}",
+															"options": {
+																"raw": {
+																	"headerFamily": "json",
+																	"language": "json"
+																}
+															}
+														},
+														"url": {
+															"raw": "{{baseUrl}}/telemetry/api/v1/retrieve-bulk-count?lang=<string>",
+															"host": [
+																"{{baseUrl}}"
+															],
+															"path": [
+																"telemetry",
+																"api",
+																"v1",
+																"retrieve-bulk-count"
+															],
+															"query": [
+																{
+																	"key": "lang",
+																	"value": "<string>",
+																	"description": "if the &#39;lang&#39; is null, the language is retrieved from the &#39;User-language&#39; field in the header. Otherwise, the default &#39;EN&#39; language is used."
+																}
+															]
+														}
+													},
+													"status": "OK",
+													"code": 200,
+													"_postman_previewlanguage": "json",
+													"header": [
+														{
+															"key": "Content-Type",
+															"value": "application/json"
+														}
+													],
+													"cookie": [],
+													"body": "{\n  \"totalCount\": \"<integer>\",\n  \"groupBy\": [\n    {\n      \"groupKey\": \"<string>\",\n      \"count\": \"<long>\"\n    },\n    {\n      \"groupKey\": \"<string>\",\n      \"count\": \"<long>\"\n    }\n  ]\n}"
+												},
+												{
+													"name": "Bad request",
+													"originalRequest": {
+														"method": "POST",
+														"header": [
+															{
+																"key": "Content-Type",
+																"value": "application/json"
+															},
+															{
+																"key": "Accept",
+																"value": "application/json"
+															},
+															{
+																"key": "Authorization",
+																"value": "<API Key>",
+																"description": "Added as a part of security scheme: apikey"
+															}
+														],
+														"body": {
+															"mode": "raw",
+															"raw": "{\n  \"groupBy\": \"deviceUid\",\n  \"fromTs\": \"<long>\",\n  \"fromDatetime\": \"<dateTime>\",\n  \"toTs\": \"<long>\",\n  \"toDatetime\": \"<dateTime>\"\n}",
+															"options": {
+																"raw": {
+																	"headerFamily": "json",
+																	"language": "json"
+																}
+															}
+														},
+														"url": {
+															"raw": "{{baseUrl}}/telemetry/api/v1/retrieve-bulk-count?lang=<string>",
+															"host": [
+																"{{baseUrl}}"
+															],
+															"path": [
+																"telemetry",
+																"api",
+																"v1",
+																"retrieve-bulk-count"
+															],
+															"query": [
+																{
+																	"key": "lang",
+																	"value": "<string>",
+																	"description": "if the &#39;lang&#39; is null, the language is retrieved from the &#39;User-language&#39; field in the header. Otherwise, the default &#39;EN&#39; language is used."
+																}
+															]
+														}
+													},
+													"status": "Bad Request",
+													"code": 400,
+													"_postman_previewlanguage": "json",
+													"header": [
+														{
+															"key": "Content-Type",
+															"value": "application/json"
+														}
+													],
+													"cookie": [],
+													"body": "{\n  \"origin\": \"<string>\",\n  \"type\": \"<string>\",\n  \"code\": \"<string>\",\n  \"msg\": \"<string>\"\n}"
+												},
+												{
+													"name": "Unexpected error",
+													"originalRequest": {
+														"method": "POST",
+														"header": [
+															{
+																"key": "Content-Type",
+																"value": "application/json"
+															},
+															{
+																"key": "Accept",
+																"value": "application/json"
+															},
+															{
+																"key": "Authorization",
+																"value": "<API Key>",
+																"description": "Added as a part of security scheme: apikey"
+															}
+														],
+														"body": {
+															"mode": "raw",
+															"raw": "{\n  \"groupBy\": \"deviceUid\",\n  \"fromTs\": \"<long>\",\n  \"fromDatetime\": \"<dateTime>\",\n  \"toTs\": \"<long>\",\n  \"toDatetime\": \"<dateTime>\"\n}",
+															"options": {
+																"raw": {
+																	"headerFamily": "json",
+																	"language": "json"
+																}
+															}
+														},
+														"url": {
+															"raw": "{{baseUrl}}/telemetry/api/v1/retrieve-bulk-count?lang=<string>",
+															"host": [
+																"{{baseUrl}}"
+															],
+															"path": [
+																"telemetry",
+																"api",
+																"v1",
+																"retrieve-bulk-count"
+															],
+															"query": [
+																{
+																	"key": "lang",
+																	"value": "<string>",
+																	"description": "if the &#39;lang&#39; is null, the language is retrieved from the &#39;User-language&#39; field in the header. Otherwise, the default &#39;EN&#39; language is used."
+																}
+															]
+														}
+													},
+													"status": "Internal Server Error",
+													"code": 500,
+													"_postman_previewlanguage": "json",
+													"header": [
+														{
+															"key": "Content-Type",
+															"value": "application/json"
+														}
+													],
+													"cookie": [],
+													"body": ""
+												}
+											]
+										}
+									]
+								},
+								{
+									"name": "retrieve-kineis-aop",
+									"item": [
+										{
+											"name": "Retrieve the aop ",
+											"request": {
+												"auth": {
+													"type": "apikey",
+													"apikey": [
+														{
+															"key": "key",
+															"value": "Authorization",
+															"type": "string"
+														},
+														{
+															"key": "value",
+															"value": "{{apiKey}}",
+															"type": "string"
+														},
+														{
+															"key": "in",
+															"value": "header",
+															"type": "string"
+														}
+													]
+												},
+												"method": "POST",
+												"header": [
+													{
+														"key": "Accept",
+														"value": "application/octet-stream"
+													}
+												],
+												"url": {
+													"raw": "{{baseUrl}}/telemetry/api/v1/retrieve-kineis-aop",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"telemetry",
+														"api",
+														"v1",
+														"retrieve-kineis-aop"
+													]
+												},
+												"description": "This endpoint allows to retrieve the last aop for the Kineis satellites. <br/> The response is a binary content which includes Adapted Orbital Parameters (AOP) of the satellites and Constellation Status (CS).   <br/><br/> The binary is composed of an aggregation of AOP and CS of all satellites operated by Kinéis. The content may evolve depending on the satellites entering into operation or reaching the end of their life and being able to be removed from the network.   <br/> <br/> - For AOP, two formats could be used: <ul>     <li>AOP MultiSat format: this longest and optimized format contains all the AOP information for several satellites kept on a same orbital plane (1 complete AOP for a Reference satellite and up to 4 other relative satellites are coded in a time-relative format from the Reference one).</li>     <li>AOP MonoSat format: this shortest format contains only one complete satellite AOP.</li> </ul> <br/>   The AOP Multisat format (message length: 3x99 = 297 bits) is well adapted to code the orbital parameters of several satellites kept in orbit thanks to regular orbital maneuvers and using a same orbital plane (up to 5 AOPs/satellites deduced from one single AOP MultiSat Downlink Message). <br/>   Field details: <ul>     <li>Broadcaster Reference: coded on 8 bits, it identifies the component broadcasting the current data. Set to \"00\" for data broadcasted by API.</li>     <li>AOP MultiSat format reference: coded on 32 bits, set to \"0x0000035A\" for AOP MultiSat format.</li>     <li>AOP Satellite REF fields: these fields detail the different orbital parameters of the satellite declared as \"Reference\" in the considered orbital plane.</li>       <ul>                                   <li>Satellite Address REF: coded on 8 bits, it identifies the \"Reference\" satellite (see Satellite Identification Table).</li>                                   <li>Date REF:</li>                                       coded on 35 bits, it represents the UTC date of the Reference AOP, it is expressed in number of Seconds since a specific T0 date (unit:                                         second, resolution: 125ms). T0 is fixed at 01/01/2020 00:00:00 UTC.                                   <li>AN Longitude REF: coded on 19 bits, it represents the longitude of the Ascending Node of the orbit of the Reference Satellite (point where satellite ground track intersects the equatorial plane on the northbound crossing).</li>                                   <li>AN Longitude Drift between 2 successive Ascending Nodes REF: coded on 13 bits, it represents the angular separation in longitude between two successive ascending nodes for the Reference Satellite.</li>                                   <li>Nodal period REF: coded on 18 bits, it represents the elapsed time between two successive ascending node passes for the Reference Satellite.</li>                                   <li>Semi-major axis REF: coded on 20 bits, it represents the distance from the orbit apogee (point farthest from the Earth) to the center of the Earth for the Reference Satellite.</li>                                   <li>Semi-major axis decay REF:</li>                                       coded on 10 bits, it represents the absolute semi-major axis first derivative for the Reference Satellite. Example: 75 (decimal conversion) means -75 decimeters/day (or -7.5 meters/day).                                   <li>Inclination REF: coded on 18 bits, it represents the angle between the plane of the Reference Satellite orbit and the Earth’s equatorial plane.</li>       </ul>     <li>AOP Satellites REL fields:</li>         these fields detail the complement information used for satellites kept on the same orbital plane as the Reference Satellite. A maximum of 4 Relative Satellites can be present in the AOP MultiSat DWK Message. Two fields are required for each \"Relative\" Satellite:         <ul>           <li>Satellite Address REL\"i\", with index \"i\" from 1 (minimum) to 4 (maximum): coded on 8 bits, it identifies the \"Relative\" index \"i\" satellite (see Satellite Identification Table).</li>                 Note: once a Satellite Address REL\"i\" containing all fields at \"0\" appears in the downlink message (\"0000 0000\" binary coding, forbidden operational Satellite Address, see Annex 7), it corresponds to zero padding for remaining AOP – Satellites REL fields (i.e., not significant) until FCS field.           <li>Delta Date REL\"i\", with index \"i\" from 1 (minimum) to 4 (maximum):</li>                 coded on 17 bits, it characterizes the delta UTC Date to apply to the \"Reference\" Satellite Date to obtain the \"Relative\" satellite index \"i\" UTC Date. Delta Date REL\"i\" is expressed in number of Seconds relative to \"Date REF\" value (unit: second, resolution: 125ms, the same as Date REF, see Figure 24).                 The calculation formula to retrieve Date REL\"i\" value from Delta Date REL\"i\" and Date REF values is presented in Annex D: Examples of orbital parameters coding and calculation for \"Relative\" Satellites of the Allcast AOP MultiSat downlink message.                 </br>                 As the Reference and Relative Satellites maintained in orbit are sharing the same orbital plane, the following orbital parameters of the Reference Satellite can also be used for the Relative Satellites:               <ul>                     <li>AN Longitude Drift between 2 successive Ascending Nodes REF = REL\"i\",</li>                     <li>Nodal period REF = REL\"i\",</li>                     <li>Semi-major axis REF = REL\"i\",</li>                     <li>Semi-major axis decay REF = REL\"i\",</li>                     <li>Inclination REF = REL\"i\"</li>                     <li>Only AN Longitude REL\"i\" has to be deduced from Delta Date REL\"i\" and other orbital parameters values. The calculation formula to retrieve AN Longitude REL\"i\" is presented in Annex D: Examples of orbital parameters coding and calculation for \"Relative\" Satellites of the Allcast AOP MultiSat downlink message.</li>               </ul>         </ul>     <li>FCS: coded on 16 bits, the Frame Check Sequence allows the device to check the integrity of the received \"AOP MultiSat\" Message, Satellite Address Transmitter excluded.</li>       HOW TO CHECK FCS:         <ul>           <li>Applied on: AOP MonoSat format reference + Satellite Address REF + Date REF + AN Longitude REF + AN Longitude Drift between 2 successive AN REF + Nodal period REF + Absolute Semi-major axis REF + Semi-major axis decay REF + Inclination REF + Satellite Address 1 + Date 1 +Satellite Address 2 + Date 2 +Satellite Address 3 + Date 3 +Satellite Address 4 + Date 4</li>           <li>Polynom: X^16+X^12+X^5+1</li>           <li>Details: Initialization @0, no final XOR</li>         </ul>     <li>Padding: Zero-value padding bits for byte alignment</li> </ul>     The AOP Monosat format (message length: 2x99 = 198 bits) contains the orbital parameters of only one satellite.   <br/>   Field details:     <ul>       <li>Broadcaster Reference: coded on 8 bits, it identifies the component broadcasting the current data. Set to \"00\" for data broadcasted by API.</li>       <li>AOP MonoSat format reference: coded on 32, set to \"0x0000026C\" for AOP MonoSat format.</li>       <li>AOP – Satellite fields: these fields detail the different orbital parameters of the satellite.</li>           <ul>               <li>Satellite Address: coded on 8 bits, it identifies the satellite (see Satellite Identification Table).</li>               <li>Date:</li>                   coded on 35 bits, it represents the UTC date of the Reference AOP, it is expressed in number of Seconds since a specific T0 date (unit:                     second, resolution: 125ms). T0 is fixed at 01/01/2020 00:00:00 UTC.               <li>AN Longitude: coded on 19 bits, it represents the longitude of the Ascending Node of the orbit of the Satellite (point where satellite ground track intersects the equatorial plane on the northbound crossing).</li>               <li>AN Longitude Drift between 2 successive Ascending Nodes: coded on 13 bits, it represents the angular separation in longitude between two successive ascending nodes for the Satellite.</li>               <li>Nodal period: coded on 18 bits, it represents the elapsed time between two successive ascending node passes for the Satellite.</li>               <li>Semi-major axis: coded on 20 bits, it represents the distance from the orbit apogee (point farthest from the Earth) to the center of the Earth for the Satellite.</li>               <li>Semi-major axis decay: coded on 10 bits, it represents the semi-major axis first derivative for the Satellite.</li>               <li>Inclination: coded on 18 bits, it represents the angle between the plane of the Satellite orbit and the Earth’s equatorial plane.</li>               <li>Zero Padding: coded on 1 bit, this field is fixed at \"0\" binary coding.</li>           </ul>       <li>FCS: coded on 16 bits, the Frame Check Sequence allows the device to check the integrity of the received \"AOP MonoSat\" Message, Broadcaster Reference excluded.</li>     </ul>     HOW TO CHECK FCS:     <ul>       <li>Applied on: AOP MonoSat format reference + Satellite Address + Date + AN Longitude + AN Longitude Drift between 2 successive Ascending Nodes + Nodal period + Semi-major axis + Semi-major axis decay + Inclination</li>       <li>Polynom: X^16+X^12+X^5+1</li>       <li>Details: Initialization @0, no final XOR</li>       <li>Padding: Zero-value padding bits for byte alignment</li>     </ul>   <br/> - For CS, three formats could be used:   <ul>     <li>CS for 2 satellites</li>     <li>CS for 10 satellites</li>     <li>CS for 17 satellites</li>   </ul>     Fields detail:   <ul>     <li>Broadcaster Reference: coded on 8 bits, it identifies the component broadcasting the current data. Set to \"00\" for data broadcasted by API.</li>     <li>Constellation Status format reference:</li>         coded on 32 bits, the different 32-bits Constellation Status format references are:         <ul>           <li>Short version (2 Satellites): \"0x00000443\";</li>           <li>Medium version (10 Satellites): \"0x00000575\";</li>           <li>Long version (17 Satellites): \"0x0000062F\".</li>         </ul>     <li>Constellation Status Counter: coded on 6 bits, the incremental value of the Constellation Status Counter is used at device level to clearly identify a new Constellation Status broadcasted in the system (rollover after 64 values, incrementation after each CS modification by the Kinéis Service Center).</li>     <li>Constellation Status Index: as a CS Message can only contain a finite number of Satellites (2, 10 or 17 Satellites, depending on the CS message version), the operational status of the different satellites can be spread in different CS Messages (with the same Constellation Status Counter). Coded on 3 bits, Constellation Status Index indicates the index of the Constellation Status Message received by the device.</li>     <li>Total Number of Constellation Status Messages: as indicates, this field also coded on 3 bits indicates how many different CS Messages (with the same Constellation Status Counter) are broadcasted in the system by the satellites. Jointly with the previous Constellation Status Index, it allows the device to know how many CS Messages it must retrieve and which one(s) it misses. All operational satellites are declared in one of the broadcasted CS Messages. The absence of a previously operational satellite in the current CS Messages means that this satellite can be considered as no longer operational (i.e. decommissioned satellite).</li>     <li>Satellite \"i\" Status:</li>         the following fields enumerate the Operational Status of the satellites contained in the CS Message received (one of the 3 possible versions). Each satellite information represents a group of 13 bits containing:         <ul>           <li>Satellite \"i\" Address: coded on 8 bits, it identifies the index \"i\" satellite (see Satellite Identification Table).</li>             Note: once a Satellite “i” Address containing all fields at \"0\" appears in the downlink message (\"0000 0000\" binary coding, forbidden operational Satellite Address, see Annex 7), it corresponds to zero padding for remaining Satellites Status fields of the Constellation Status DWK Message (i.e., not significant) until FCS field.</li>           <li>Payload Type: coded on 3 bits, it identifies the Payload Type embedded on the Satellite \"i\". The Payload Type allows the device on the ground to know its uplink and downlink compatibilities with this satellite (uplink signal modulations & frequency bandwidths, downlink type and associated services if any).           <li>Payload Uplink Mission Status: coded on 1 bit, it gives the Operational Status of the Uplink Data Collection capability of the Kinéis or Argos Legacy Payload onboard the Satellite \"i\" (\"1\" binary value = Operational, \"0\" binary value = Not Operational).</li>           <li>Payload Downlink Mission Status: coded on 1 bit, it gives the Operational Status of the Downlink capability of the Kinéis or Argos Legacy Payload onboard the Satellite \"i\" (\"1\" binary value = Operational, \"0\" binary value = Not Operational or No Downlink).</li>         </ul>     <li>FCS: coded on 16 bits, the Frame Check Sequence allows the device to check the integrity of the received \"Constellation Status\" Message, Broadcaster Reference excluded.</li>     HOW TO CHECK FCS:     <ul>       <li>Applied on: Constellation Status format reference + Constellation Status Counter + Constellation Status Index + Total Number of Constellation Status Messages + Satellite 1 Address + Payload Type + Payload Uplink Mission Status + Payload Downlink Mission Status + ... + Satellite \"max\" Address + Payload Type + Payload Uplink Mission Status + Payload Downlink Mission Status</li>       <li>Polynom: X^16+X^12+X^5+1</li>       <li>Details: Initialization @0, no final XOR</li>       <li>Padding: Zero-value padding bits for byte alignment</li>     </ul>   </ul>  Satellite Identification Table: </br> Full Satellite Name|Satellite Mnemonic|Argos/Kinéis Payload onboard|Satellite Address (hexadecimal coding) <ul>   <li>NOAA-19 (a.k.a. NOAA-P or NOAA N')|NP||ARGOS-3|FC</li>   <li>METOP-B|MB|ARGOS-3|F9</li>   <li>SARAL|SR|ARGOS-3|FD</li>   <li>METOP-C|MC|ARGOS-3|FB</li>   <li>ANGELS|A1|ARGOS-NEO|F6</li>   <li>OCEANSAT-3|O3|ARGOS-4|F2</li>   <li>HOPS|CS|ARGOS-4|F1</li>   <li>METOP-SG1B|MD|ARGOS-4|F3</li>   <li>METOP-SG2B|ME|ARGOS-4|F4</li>   <li>KINEIS-1A|1A|KINEIS V1|0B</li>   <li>KINEIS-1B|1B|KINEIS V1|16</li>   <li>KINEIS-1C|1C|KINEIS V1|1D</li>   <li>KINEIS-1D|1D|KINEIS V1|27</li>   <li>KINEIS-1E|1E|KINEIS V1|2C</li>   <li>KINEIS-2A|2A|KINEIS V1|31</li>   <li>KINEIS-2B|2B|KINEIS V1|3A</li>   <li>KINEIS-2C|2C|KINEIS V1|45</li>   <li>KINEIS-2D|2D|KINEIS V1|4E</li>   <li>KINEIS-2E|2E|KINEIS V1|53</li>   <li>KINEIS-3A|3A|KINEIS V1|58</li>   <li>KINEIS-3B|3B|KINEIS V1|62</li>   <li>KINEIS-3C|3C|KINEIS V1|69</li>   <li>KINEIS-3D|3D|KINEIS V1|74</li>   <li>KINEIS-3E|3E|KINEIS V1|7F</li>   <li>KINEIS-4A|4A|KINEIS V1|81</li>   <li>KINEIS-4B|4B|KINEIS V1|8A</li>   <li>KINEIS-4C|4C|KINEIS V1|97</li>   <li>KINEIS-4D|4D|KINEIS V1|9C</li>   <li>KINEIS-4E|4E|KINEIS V1|A6</li>   <li>KINEIS-5A|5A|KINEIS V1|AD</li>   <li>KINEIS-5B|5B|KINEIS V1|B0</li>   <li>KINEIS-5C|5C|KINEIS V1|BB</li>   <li>KINEIS-5D|5D|KINEIS V1|C4</li>   <li>KINEIS-5E|5E|KINEIS V1|CF</li>   <li>Reserved(no satellite)|||00</li> </ul> "
+											},
+											"response": [
+												{
+													"name": "Untitled Response",
+													"originalRequest": {
+														"method": "POST",
+														"header": [
+															{
+																"key": "Accept",
+																"value": "application/octet-stream"
+															},
+															{
+																"key": "Authorization",
+																"value": "<API Key>",
+																"description": "Added as a part of security scheme: apikey"
+															}
+														],
+														"url": {
+															"raw": "{{baseUrl}}/telemetry/api/v1/retrieve-kineis-aop",
+															"host": [
+																"{{baseUrl}}"
+															],
+															"path": [
+																"telemetry",
+																"api",
+																"v1",
+																"retrieve-kineis-aop"
+															]
+														}
+													},
+													"status": "OK",
+													"code": 200,
+													"_postman_previewlanguage": "text",
+													"header": [
+														{
+															"key": "Content-Type",
+															"value": "application/octet-stream"
+														}
+													],
+													"cookie": [],
+													"body": "<binary>"
+												},
+												{
+													"name": "Unexpected error",
+													"originalRequest": {
+														"method": "POST",
+														"header": [
+															{
+																"key": "Accept",
+																"value": "application/octet-stream"
+															},
+															{
+																"key": "Authorization",
+																"value": "<API Key>",
+																"description": "Added as a part of security scheme: apikey"
+															}
+														],
+														"url": {
+															"raw": "{{baseUrl}}/telemetry/api/v1/retrieve-kineis-aop",
+															"host": [
+																"{{baseUrl}}"
+															],
+															"path": [
+																"telemetry",
+																"api",
+																"v1",
+																"retrieve-kineis-aop"
+															]
+														}
+													},
+													"status": "Internal Server Error",
+													"code": 500,
+													"_postman_previewlanguage": "text",
+													"header": [
+														{
+															"key": "Content-Type",
+															"value": "application/octet-stream"
+														}
+													],
+													"cookie": [],
+													"body": ""
+												}
+											]
+										}
+									]
+								},
+								{
+									"name": "retrieve-realtime",
+									"item": [
+										{
+											"name": "Realtime messages retrieving for a list of device from a date/time (role api_telemetry_realtime). ",
+											"event": [
+												{
+													"listen": "prerequest",
+													"script": {
+														"exec": [
+															"pm.environment.set(\"checkpoint\", Date.now()-300000);"
+														],
+														"type": "text/javascript",
+														"packages": {}
+													}
+												}
+											],
+											"request": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "application/json"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													}
+												],
+												"body": {
+													"mode": "raw",
+													"raw": "{\n    \"retrieveMetadata\": true,\n    \"retrieveRawData\": true,\n    \"retrieveDoppler\": true,\n    \"retrieveGpsLoc\": true,\n    \"retrieveSensors\": true,\n    \"retrieveAdditionnalProperties\": true,\n    \"deviceRefs\": [\n    ],\n    \"datetimeFormat\": \"DATETIME\",\n    \"fromCheckpoint\" : \"{{checkpoint}}\"\n  }",
+													"options": {
+														"raw": {
+															"headerFamily": "json",
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{baseUrl}}/telemetry/api/v1/retrieve-realtime?lang=<string>",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"telemetry",
+														"api",
+														"v1",
+														"retrieve-realtime"
+													],
+													"query": [
+														{
+															"key": "lang",
+															"value": "<string>",
+															"description": "if the &#39;lang&#39; is null, the language is retrieved from the &#39;User-language&#39; field in the header. Otherwise, the default &#39;EN&#39; language is used."
+														}
+													]
+												},
+												"description": "This endpoint allow to retrieve messages in realtime for a list of devices. It shall be called periodically (ie: every 5mn). At each call only new messages are returned. For that a fromCheckpoint is used as parameter and it must be set with the checkpoint returned by the previous call of /retrieve-realtime.<br/>     <br/> The list of devices is optional and by default the messages of all devices of the user will be returned.  Devices can be selected by their references (for that use deviceRefs list) <br/> The <code>fromCheckpoint</code> shall be provided for each call. It must be set with the checkpoint returned by the previous call of /retrieve-realtime. The fist call to /retrieve-realtime is done with a fromCheckpoint set to 0. In this case, the messages received in the last 6 hours are returned.<br/> <br/> In the response, with the message list, a checkpoint is provided and shall be passed in the next call of /retrieve-realtime. "
+											},
+											"response": [
+												{
+													"name": "The reponse",
+													"originalRequest": {
+														"method": "POST",
+														"header": [
+															{
+																"key": "Content-Type",
+																"value": "application/json"
+															},
+															{
+																"key": "Accept",
+																"value": "application/json"
+															},
+															{
+																"key": "Authorization",
+																"value": "<API Key>",
+																"description": "Added as a part of security scheme: apikey"
+															}
+														],
+														"body": {
+															"mode": "raw",
+															"raw": "{\n  \"fromCheckpoint\": \"<long>\",\n  \"retrieveMetadata\": \"<boolean>\",\n  \"retrieveRawData\": \"<boolean>\",\n  \"retrieveDoppler\": \"<boolean>\",\n  \"retrieveGpsLoc\": \"<boolean>\",\n  \"retrieveSensors\": \"<boolean>\",\n  \"retrieveAdditionnalProperties\": \"<boolean>\",\n  \"deviceUids\": [\n    \"<long>\",\n    \"<long>\"\n  ],\n  \"deviceRefs\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"datetimeFormat\": \"TS\"\n}",
+															"options": {
+																"raw": {
+																	"headerFamily": "json",
+																	"language": "json"
+																}
+															}
+														},
+														"url": {
+															"raw": "{{baseUrl}}/telemetry/api/v1/retrieve-realtime?lang=<string>",
+															"host": [
+																"{{baseUrl}}"
+															],
+															"path": [
+																"telemetry",
+																"api",
+																"v1",
+																"retrieve-realtime"
+															],
+															"query": [
+																{
+																	"key": "lang",
+																	"value": "<string>",
+																	"description": "if the &#39;lang&#39; is null, the language is retrieved from the &#39;User-language&#39; field in the header. Otherwise, the default &#39;EN&#39; language is used."
+																}
+															]
+														}
+													},
+													"status": "OK",
+													"code": 200,
+													"_postman_previewlanguage": "json",
+													"header": [
+														{
+															"key": "Content-Type",
+															"value": "application/json"
+														}
+													],
+													"cookie": [],
+													"body": "{\n  \"checkpoint\": \"<long>\",\n  \"contents\": [\n    {\n      \"deviceMsgUid\": \"<long>\",\n      \"providerMsgId\": \"<long>\",\n      \"deviceUid\": \"<long>\",\n      \"deviceRef\": \"<string>\",\n      \"msgTs\": \"<long>\",\n      \"msgDatetime\": \"<dateTime>\",\n      \"acqTs\": \"<long>\",\n      \"acqDatetime\": \"<dateTime>\",\n      \"kineisMetadata\": {\n        \"sat\": \"<string>\",\n        \"mod\": \"<string>\",\n        \"level\": \"<double>\",\n        \"snr\": \"<double>\",\n        \"freq\": \"<double>\"\n      },\n      \"rawData\": \"<string>\",\n      \"bitLength\": \"<integer>\",\n      \"dopplerLocId\": \"<long>\",\n      \"dopplerRevision\": \"<integer>\",\n      \"dopplerTs\": \"<long>\",\n      \"dopplerDatetime\": \"<dateTime>\",\n      \"dopplerAcqTs\": \"<long>\",\n      \"dopplerAcqDatetime\": \"<dateTime>\",\n      \"dopplerLocLon\": \"<double>\",\n      \"dopplerLocLat\": \"<double>\",\n      \"dopplerLocAlt\": \"<double>\",\n      \"dopplerLocErrorRadius\": \"<double>\",\n      \"dopplerDeviceFrequency\": \"<double>\",\n      \"dopplerLocClass\": \"<string>\",\n      \"dopplerNbMsg\": \"<integer>\",\n      \"gpsLocTs\": \"<long>\",\n      \"gpsLocDatetime\": \"<dateTime>\",\n      \"gpsLocLon\": \"<double>\",\n      \"gpsLocLat\": \"<double>\",\n      \"gpsLocAlt\": \"<double>\",\n      \"gpsLocSpeed\": \"<double>\",\n      \"gpsLocHeading\": \"<double>\",\n      \"sensors\": {\n        \"description\": \"sensor values\",\n        \"example\": \"\\\"DIGITAL_SENSOR\\\": \\\"7.6\\\", \\\"POWER_SUPPLY\\\": \\\"5.2\\\"\"\n      },\n      \"domains\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"programRef\": \"<string>\"\n    },\n    {\n      \"deviceMsgUid\": \"<long>\",\n      \"providerMsgId\": \"<long>\",\n      \"deviceUid\": \"<long>\",\n      \"deviceRef\": \"<string>\",\n      \"msgTs\": \"<long>\",\n      \"msgDatetime\": \"<dateTime>\",\n      \"acqTs\": \"<long>\",\n      \"acqDatetime\": \"<dateTime>\",\n      \"kineisMetadata\": {\n        \"sat\": \"<string>\",\n        \"mod\": \"<string>\",\n        \"level\": \"<double>\",\n        \"snr\": \"<double>\",\n        \"freq\": \"<double>\"\n      },\n      \"rawData\": \"<string>\",\n      \"bitLength\": \"<integer>\",\n      \"dopplerLocId\": \"<long>\",\n      \"dopplerRevision\": \"<integer>\",\n      \"dopplerTs\": \"<long>\",\n      \"dopplerDatetime\": \"<dateTime>\",\n      \"dopplerAcqTs\": \"<long>\",\n      \"dopplerAcqDatetime\": \"<dateTime>\",\n      \"dopplerLocLon\": \"<double>\",\n      \"dopplerLocLat\": \"<double>\",\n      \"dopplerLocAlt\": \"<double>\",\n      \"dopplerLocErrorRadius\": \"<double>\",\n      \"dopplerDeviceFrequency\": \"<double>\",\n      \"dopplerLocClass\": \"<string>\",\n      \"dopplerNbMsg\": \"<integer>\",\n      \"gpsLocTs\": \"<long>\",\n      \"gpsLocDatetime\": \"<dateTime>\",\n      \"gpsLocLon\": \"<double>\",\n      \"gpsLocLat\": \"<double>\",\n      \"gpsLocAlt\": \"<double>\",\n      \"gpsLocSpeed\": \"<double>\",\n      \"gpsLocHeading\": \"<double>\",\n      \"sensors\": {\n        \"description\": \"sensor values\",\n        \"example\": \"\\\"DIGITAL_SENSOR\\\": \\\"7.6\\\", \\\"POWER_SUPPLY\\\": \\\"5.2\\\"\"\n      },\n      \"domains\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"programRef\": \"<string>\"\n    }\n  ]\n}"
+												},
+												{
+													"name": "Bad request",
+													"originalRequest": {
+														"method": "POST",
+														"header": [
+															{
+																"key": "Content-Type",
+																"value": "application/json"
+															},
+															{
+																"key": "Accept",
+																"value": "application/json"
+															},
+															{
+																"key": "Authorization",
+																"value": "<API Key>",
+																"description": "Added as a part of security scheme: apikey"
+															}
+														],
+														"body": {
+															"mode": "raw",
+															"raw": "{\n  \"fromCheckpoint\": \"<long>\",\n  \"retrieveMetadata\": \"<boolean>\",\n  \"retrieveRawData\": \"<boolean>\",\n  \"retrieveDoppler\": \"<boolean>\",\n  \"retrieveGpsLoc\": \"<boolean>\",\n  \"retrieveSensors\": \"<boolean>\",\n  \"retrieveAdditionnalProperties\": \"<boolean>\",\n  \"deviceUids\": [\n    \"<long>\",\n    \"<long>\"\n  ],\n  \"deviceRefs\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"datetimeFormat\": \"TS\"\n}",
+															"options": {
+																"raw": {
+																	"headerFamily": "json",
+																	"language": "json"
+																}
+															}
+														},
+														"url": {
+															"raw": "{{baseUrl}}/telemetry/api/v1/retrieve-realtime?lang=<string>",
+															"host": [
+																"{{baseUrl}}"
+															],
+															"path": [
+																"telemetry",
+																"api",
+																"v1",
+																"retrieve-realtime"
+															],
+															"query": [
+																{
+																	"key": "lang",
+																	"value": "<string>",
+																	"description": "if the &#39;lang&#39; is null, the language is retrieved from the &#39;User-language&#39; field in the header. Otherwise, the default &#39;EN&#39; language is used."
+																}
+															]
+														}
+													},
+													"status": "Bad Request",
+													"code": 400,
+													"_postman_previewlanguage": "json",
+													"header": [
+														{
+															"key": "Content-Type",
+															"value": "application/json"
+														}
+													],
+													"cookie": [],
+													"body": "{\n  \"origin\": \"<string>\",\n  \"type\": \"<string>\",\n  \"code\": \"<string>\",\n  \"msg\": \"<string>\"\n}"
+												},
+												{
+													"name": "Unexpected error",
+													"originalRequest": {
+														"method": "POST",
+														"header": [
+															{
+																"key": "Content-Type",
+																"value": "application/json"
+															},
+															{
+																"key": "Accept",
+																"value": "application/json"
+															},
+															{
+																"key": "Authorization",
+																"value": "<API Key>",
+																"description": "Added as a part of security scheme: apikey"
+															}
+														],
+														"body": {
+															"mode": "raw",
+															"raw": "{\n  \"fromCheckpoint\": \"<long>\",\n  \"retrieveMetadata\": \"<boolean>\",\n  \"retrieveRawData\": \"<boolean>\",\n  \"retrieveDoppler\": \"<boolean>\",\n  \"retrieveGpsLoc\": \"<boolean>\",\n  \"retrieveSensors\": \"<boolean>\",\n  \"retrieveAdditionnalProperties\": \"<boolean>\",\n  \"deviceUids\": [\n    \"<long>\",\n    \"<long>\"\n  ],\n  \"deviceRefs\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"datetimeFormat\": \"TS\"\n}",
+															"options": {
+																"raw": {
+																	"headerFamily": "json",
+																	"language": "json"
+																}
+															}
+														},
+														"url": {
+															"raw": "{{baseUrl}}/telemetry/api/v1/retrieve-realtime?lang=<string>",
+															"host": [
+																"{{baseUrl}}"
+															],
+															"path": [
+																"telemetry",
+																"api",
+																"v1",
+																"retrieve-realtime"
+															],
+															"query": [
+																{
+																	"key": "lang",
+																	"value": "<string>",
+																	"description": "if the &#39;lang&#39; is null, the language is retrieved from the &#39;User-language&#39; field in the header. Otherwise, the default &#39;EN&#39; language is used."
+																}
+															]
+														}
+													},
+													"status": "Internal Server Error",
+													"code": 500,
+													"_postman_previewlanguage": "json",
+													"header": [
+														{
+															"key": "Content-Type",
+															"value": "application/json"
+														}
+													],
+													"cookie": [],
+													"body": ""
+												}
+											]
+										}
+									]
+								}
+							]
+						}
+					]
+				}
+			]
+		}
+	],
+	"auth": {
+		"type": "oauth2",
+		"oauth2": [
+			{
+				"key": "password",
+				"value": "",
+				"type": "string"
+			},
+			{
+				"key": "username",
+				"value": "",
+				"type": "string"
+			},
+			{
+				"key": "grant_type",
+				"value": "password_credentials",
+				"type": "string"
+			},
+			{
+				"key": "addTokenTo",
+				"value": "header",
+				"type": "string"
+			},
+			{
+				"key": "refreshRequestParams",
+				"value": [],
+				"type": "any"
+			},
+			{
+				"key": "tokenRequestParams",
+				"value": [],
+				"type": "any"
+			},
+			{
+				"key": "authRequestParams",
+				"value": [],
+				"type": "any"
+			},
+			{
+				"key": "challengeAlgorithm",
+				"value": "S256",
+				"type": "string"
+			},
+			{
+				"key": "clientSecret",
+				"value": "{{kcSecret}}",
+				"type": "string"
+			},
+			{
+				"key": "clientId",
+				"value": "{{kcClientId}}",
+				"type": "string"
+			},
+			{
+				"key": "client_authentication",
+				"value": "header",
+				"type": "string"
+			},
+			{
+				"key": "accessTokenUrl",
+				"value": "{{kcUrl}}/realms/{{kcRealm}}/protocol/openid-connect/token",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "https://api.groupcls.com"
+		},
+		{
+			"key": "kcUrl",
+			"value": "https://account.groupcls.com/auth",
+			"type": "string"
+		},
+		{
+			"key": "kcRealm",
+			"value": "cls",
+			"type": "string"
+		},
+		{
+			"key": "kcClientId",
+			"value": "api-telemetry",
+			"type": "string"
+		}
+	]
+}

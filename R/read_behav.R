@@ -1,14 +1,16 @@
 #' Parse a *-Behavior.csv file into a proper data.frame
 #'
 #' @param behav_file file path or file connection to a *-Behavior.csv file
-#' @param to_lower whether to convert the column names to lower case
-#' @param fix_csv whether to attempt to fix any comma, csv issues
+#' @param to_lower `r lifecycle::badge("deprecated")` column names are always snake_case.
+#' @param fix_csv `r lifecycle::badge("deprecated")` no longer supported; ignored with a warning.
 #'
-#' @return a data frame
+#' @return a tibble sorted by `deployid` and time (UTC)
 #' @export
-read_behav <- function(behav_file,to_lower = TRUE, fix_csv = FALSE) {
-  if (fix_csv) {
-    fixCSV(behav_file,overwrite = TRUE)
+read_behav <- function(behav_file,to_lower = lifecycle::deprecated(), fix_csv = FALSE) {
+  check_fix_csv(fix_csv)
+  if (lifecycle::is_present(to_lower)) {
+    lifecycle::deprecate_warn("0.3.0", "read_behav(to_lower)",
+                              details = "Column names are always snake_case.")
   }
 
   col_types <- readr::cols_only(
@@ -18,8 +20,8 @@ read_behav <- function(behav_file,to_lower = TRUE, fix_csv = FALSE) {
     Source = readr::col_character(),
     Instr = readr::col_character(),
     Count = readr::col_integer(),
-    Start = readr::col_datetime("%H:%M:%S %d-%b-%Y"),
-    End = readr::col_datetime("%H:%M:%S %d-%b-%Y"),
+    Start = readr::col_datetime(wc_dt_fmt),
+    End = readr::col_datetime(wc_dt_fmt),
     What = readr::col_character(),
     Number = readr::col_integer(),
     Shape = readr::col_character(),
@@ -31,14 +33,11 @@ read_behav <- function(behav_file,to_lower = TRUE, fix_csv = FALSE) {
     Deep = readr::col_integer()
   )
   
-  behav_df <- readr::read_csv(behav_file,col_types = col_types) %>% 
-    janitor::clean_names() %>% 
+  behav_df <- readr::read_csv(behav_file, col_types = col_types, progress = FALSE) |>
+    janitor::clean_names() |>
     dplyr::rename(deployid = deploy_id)
   
-  behav_df <- behav_df %>% 
-    dplyr::group_by(deployid) %>% 
-    dplyr::arrange(deployid,start) %>%
-    data.frame()
+  behav_df <- finalize_reader(behav_df, "start")
   
   return(behav_df)
   

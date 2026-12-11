@@ -1,0 +1,8 @@
+DeployID,Ptt,Source,Instr,Start,End,Kind,Type,MinDepth,PercentTime,MinSec,MaxSec,MaxDives,Percent_25,Percent_50,Percent_80,Percent_100
+SYN-01,100001,Transmission,SPLASH10,00:00:00 01-Jan-2020,00:00:00 02-Jan-2020,Depth,dry,,20,17280,17280,,,,,
+SYN-01,100001,Transmission,SPLASH10,00:00:00 01-Jan-2020,00:00:00 02-Jan-2020,Depth,shallow,0,60,51840,51840,12,2,5,8,10
+SYN-01,100001,Transmission,SPLASH10,00:00:00 01-Jan-2020,00:00:00 02-Jan-2020,Depth,deep,10,20,17280,17280,12,20,40,80,100
+SYN-01,100001,Transmission,SPLASH10,00:00:00 02-Jan-2020,00:00:00 03-Jan-2020,Depth,dry,,100,86400,86400,,,,,
+SYN-01,100001,Transmission,SPLASH10,00:00:00 02-Jan-2020,00:00:00 03-Jan-2020,Depth,shallow,0,0,0,0,0,,,,
+SYN-01,100001,Transmission,SPLASH10,00:00:00 02-Jan-2020,00:00:00 03-Jan-2020,Depth,deep,,0,0,0,0,,,,
+SYN-01,100001,Transmission,SPLASH10,00:00:00 03-Jan-2020,00:00:00 04-Jan-2020,Depth,coasted,0,100,86400,86400,3,1,2,3,4

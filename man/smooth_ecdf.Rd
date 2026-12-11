@@ -2,13 +2,21 @@
 % Please edit documentation in R/smooth_ecdf.R
 \name{smooth_ecdf}
 \alias{smooth_ecdf}
-\title{Create smoothed ECDF}
+\title{Create a smoothed ECDF on a regular depth grid}
 \usage{
 smooth_ecdf(ecdf, bin.width)
 }
 \arguments{
-\item{bin.width}{}
+\item{ecdf}{data.frame with \code{depth_break} and \code{ecd_prop}}
+
+\item{bin.width}{depth interval (m) of the output grid}
+}
+\value{
+data.frame with \code{depth_break} and \code{ecd_prop}
 }
 \description{
-Create smoothed ECDF
+Fits a monotone curve to ECDF depth breaks and predicts at regular depth
+intervals. With 2-3 breaks a weighted zero-intercept linear model is used;
+with more breaks a shape-constrained (monotone increasing, \code{bs = "mpi"})
+additive model is fitted with \code{scam}. Predictions are clamped to \verb{[0, 1]}.
 }

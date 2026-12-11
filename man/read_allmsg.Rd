@@ -4,17 +4,17 @@
 \alias{read_allmsg}
 \title{Parse a *-All.csv file into a proper data.frame}
 \usage{
-read_allmsg(allmsg_file, to_lower = TRUE, fix_csv = FALSE)
+read_allmsg(allmsg_file, to_lower = lifecycle::deprecated(), fix_csv = FALSE)
 }
 \arguments{
 \item{allmsg_file}{file path or file connection to a *-All.csv file}
 
-\item{to_lower}{whether to convert the column names to lower case}
+\item{to_lower}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} column names are always snake_case.}
 
-\item{fix_csv}{whether to attemtp to fix any comma, csv issues}
+\item{fix_csv}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} no longer supported; ignored with a warning.}
 }
 \value{
-a data frame
+a tibble sorted by \code{deployid} and \code{msg_date} (UTC). \code{satellite_system} is "Argos" or "Kineis" (from \verb{Loc. type}; the Portal mixes both after Kineis import).
 }
 \description{
 Parse a *-All.csv file into a proper data.frame

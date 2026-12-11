@@ -1,0 +1,3 @@
+DeployID,PTT,Instr,ID,Start,End,Duration,LocationQuality,Latitude,Longitude,DurationMinMinutes,DurationMaxMinutes
+SYN01,100001,SPLASH10,4,12:10:00 02-Jan-2020,18:40:00 02-Jan-2020,,,,,380,400
+SYN01,100001,SPLASH10,3,06:00:00 01-Jan-2020,09:30:00 01-Jan-2020,,,,,200,220

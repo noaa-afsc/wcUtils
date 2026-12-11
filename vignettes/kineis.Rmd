@@ -1,0 +1,155 @@
+---
+title: "Kineis data: API access and Wildlife Computers upload"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Kineis data: API access and Wildlife Computers upload}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
+```
+
+Tags that transmit through the Kineis satellite constellation deliver raw
+messages to the Kineis (CLS) system, not directly to the Wildlife Computers
+(WC) Portal. Kineis delivers raw bytes only; WC decodes them into
+behavior, histograms, status, and so on once you upload them to the Portal.
+wcUtils helps you:
+
+1. download raw Kineis messages with the Kineis Telemetry API,
+2. write them in the file format the WC Portal accepts for upload,
+3. after decoding, download from the WC Portal as usual with `wc_get_download()`,
+4. compare or merge the WC and Kineis message streams with `combine_argos_sources()`.
+
+```{r}
+library(wcUtils)
+```
+
+## 1. Get Kineis API access (one time)
+
+The Kineis API uses a different login from the WC Portal. It uses your
+Kineis/CLS web-portal username and password, which wcUtils exchanges for a
+short-lived access token. (CLS runs its login with a server called Keycloak,
+which is why the documentation mentions OpenID Connect and JWT tokens. You do
+not need to do anything with these yourself.)
+
+Your account must have API access enabled. Ask Kineis/CLS user support or
+your account manager to enable the **Telemetry API** for your account with:
+
+| Role | Needed for |
+|---|---|
+| `api_telemetry_bulk` | `kineis_messages()`, `kineis_message_count()` (historical pulls; required) |
+| `api_telemetry_realtime` | `kineis_realtime()` (polling for new messages; optional) |
+
+For shared or automated workflows, consider asking for a dedicated API user.
+
+## 2. Store your credentials
+
+Store credentials as environment variables in your user `~/.Renviron`, not
+in scripts or project files:
+
+```{r}
+usethis::edit_r_environ()
+```
+
+Add these two lines, save, and restart R:
+
+```
+KINEIS_USERNAME=your.name@example.org
+KINEIS_PASSWORD=your-password
+```
+
+Do not commit `.Renviron` to version control. Check the setup:
+
+```{r}
+kineis_auth()
+#> ✔ Authenticated with Kineis/CLS as "your.name@example.org".
+```
+
+Tokens are cached for the session and renewed automatically. `kineis_auth()`
+is only needed to check your setup; any other `kineis_*()` call
+authenticates as needed. Use `kineis_auth_clear()` to forget the token.
+
+## 3. Download raw messages
+
+```{r}
+kineis_devices()
+
+kineis_message_count(ptt = 264702, from = "2026-12-01", to = "2026-12-08")
+
+msgs <- kineis_messages(ptt = 264702, from = "2026-12-01", to = "2026-12-08")
+```
+
+All date-times are UTC. Inputs may be `Date`, `POSIXct`, or
+`"YYYY-MM-DD HH:MM:SS"` strings. `ptt` may be a vector; `NULL` returns all
+devices on your account.
+
+The result has one row per message record. Kineis can return the same
+message more than once (with and without a Doppler location), as its portal
+export does. `raw_data` is the hexadecimal payload. Doppler locations are in
+`loc_date`, `longitude`, `latitude`, `error_radius`, and `loc_quality` (Kineis
+class), and GPS fixes are in the `gps_*` columns.
+
+To poll for new messages (requires `api_telemetry_realtime`):
+
+```{r}
+new <- kineis_realtime(ptt = 264702)
+cp <- attr(new, "checkpoint")
+# later
+newer <- kineis_realtime(ptt = 264702, checkpoint = cp)
+```
+
+If you have no API access, you can read a CSV exported manually from the
+Kineis portal into the same format with `read_kineis_csv()`.
+
+## 4. Upload to Wildlife Computers for decoding
+
+```{r}
+kineis_write_wc_upload(msgs, "264702_kineis.csv")
+```
+
+The file reproduces the Kineis portal CSV export exactly (same columns,
+encoding, and line endings). Upload it manually in the WC Portal as you would
+a Kineis portal export (see the WC *Kineis Data Integration Quick Guide*,
+https://static.wildlifecomputers.com/Kineis-Data-Integration-Quick-Guide.pdf).
+After the Portal processes it, download the decoded data:
+
+```{r}
+ids <- wc_get_ptt_id(wc_post(), ptt = 264702)
+dl <- wc_get_download(ids$ids[1])
+```
+
+In the Portal outputs, Kineis rows are identified by `satellite_system ==
+"Kineis"`.
+
+## 5. Compare WC and Kineis messages
+
+```{r}
+both <- combine_argos_sources(dl$messages, msgs)
+dplyr::count(both, source, in_kineis)
+```
+
+A Kineis message matches a WC message when the PTT and payload bytes are
+identical and the times differ by at most `tolerance` seconds (default 1).
+WC rows are kept and flagged with `in_kineis`. Kineis messages not yet in
+the Portal are added with `source == "kineis"`, which shows what still
+needs to be uploaded.
+
+## Troubleshooting
+
+| Message | Likely cause |
+|---|---|
+| "credentials not found" | Environment variables not set, or R not restarted after editing `.Renviron`. |
+| "authentication failed (HTTP 401)" | Wrong username/password, or API access not enabled. |
+| "HTTP 403" | Account lacks the role for that endpoint. |
+| "results are incomplete" | More pages than `max_pages`; narrow the date range. |
+
+To use the CLS test environment:
+
+```{r}
+options(
+  wcUtils.kineis_auth_url = "https://user.commonservices.pre.aws.groupcls.com/auth/realms/cls/protocol/openid-connect/token",
+  wcUtils.kineis_base_url = "https://api-test.groupcls.com/telemetry/api/v1"
+)
+```

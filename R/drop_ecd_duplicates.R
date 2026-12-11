@@ -1,20 +1,23 @@
-#' Drop duplicates within an ECDF
+#' Drop duplicated depth breaks within an ECDF
 #'
-#' @param e
+#' When multiple ECDF percentiles share the same `depth_break`, only the row
+#' with the largest `ecd_prop` is kept for that depth. This preserves the ECDF
+#' as a right-continuous, non-decreasing step function. Original row order is
+#' otherwise maintained.
 #'
-#' @return
+#' @param e data.frame with columns `depth_break` and `ecd_prop`
+#'
+#' @return `e` with one row per unique `depth_break`
 #' @export
-#'
-#' @examples
 drop_ecd_duplicates <- function(e) {
   d <- e$depth_break
-  if(sum(duplicated(d)) < 1) {
+  if (!anyDuplicated(d)) {
     return(e)
   }
-  dup_idx <- unique(
-    c(which(duplicated(d)), which(duplicated(d, fromLast = TRUE)))
-  )
-  dup_idx <- head(sort(dup_idx), -1)
-  
-  e <- e[-dup_idx,]
+  grp_max <- stats::ave(e$ecd_prop, d, FUN = function(x) max(x, na.rm = TRUE))
+  keep <- e$ecd_prop == grp_max
+  keep[is.na(keep)] <- FALSE
+  # ties at the group max: keep the last occurrence
+  keep <- keep & !duplicated(data.frame(d, keep), fromLast = TRUE)
+  e[keep, , drop = FALSE]
 }

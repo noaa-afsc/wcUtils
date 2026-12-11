@@ -1,6 +1,15 @@
 ^.*\.Rproj$
 ^\.Rproj\.user$
 README.html
-README.md
 ^README\.Rmd$
 ^README-.*\.png$
+^dev$
+^AGENTS\.md$
+^inst/api_docs$
+^\.DS_Store$
+^\.Rhistory$
+^\.github$
+^data-raw$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$
