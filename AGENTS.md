@@ -53,10 +53,18 @@ R access to the Wildlife Computers (WC) Data Portal API and the Kineis/CLS Telem
 - Upload writer is byte-identical to the Kineis portal export (BOM, CRLF, minimal quoting, newest first); fixture `kineis-264702-export.csv` (35 rows). Missing sensors/bit length derived from `raw_data`.
 - Rows without a location carry sensor data and must never be dropped (pinned by test). Writer drops only rows lacking ptt/msg_date/raw_data, with a warning.
 - Export facts: Sensors = one value per payload byte, names sorted lexically; a message appears once without and once with each Doppler location (11/35 rows no location; 22:54:33 only without).
-- `combine_argos_sources()`: WC `sensor_number_01..31` = payload bytes; keeps WC rows (`in_kineis` flag), adds unmatched Kineis rows (`source = "kineis"`), collapses Kineis repeats preferring the located row. Real 264702 check: 14 matched, 11 Kineis-only.
+- `combine_argos_sources()`: WC `sensor_number_01..31` = payload bytes; keeps WC rows (`in_kineis` flag), adds unmatched Kineis rows (`source = "kineis"`), collapses Kineis receptions of one transmission (same PTT+payload, Δt ≤ tolerance) preferring a located row.
+- Live API facts (verified 2026-12-08, 264702 device_uid 73420, 116 devices on account):
+  - API returns one record per satellite reception: KIN* sats and Argos sats (MC, CS, O3, MB) for the same transmission, ms apart, different `device_msg_uid`.
+  - `msgDatetime` has ms and no `Z` (UTC); export truncates to seconds.
+  - `sensors` is brace-less JSON (`"SENSOR #1": "31",...`) → converted to portal format; values equal payload bytes.
+  - Bulk returns the latest Doppler revision for every record, so no location-less rows; the export snapshot had older revisions and 11 rows without a location. Doppler values (class, nb_msg, error radius) can differ from an earlier export.
+  - API has messages acquired after the export (7 extra); all 25 export messages are in the API.
+  - Writer de-dups identical output lines (multi-sat receptions).
+  - Real fixture: `kineis-264702-bulk.json` (19 records, 22:44–22:57).
 
 ## TODO
-1. Kineis live verification (waiting on credentials; roles `api_telemetry_bulk`, optional `api_telemetry_realtime`). Pull 264702 for the export window; check API→CSV mapping (`dopplerLocClass`, `dopplerNbMsg`, sensors format); confirm the Portal accepts the written file; save a trimmed real JSON fixture.
+1. Kineis: live API verified 2026-12-08. Remaining: confirm the WC Portal accepts a file written from API data (user action).
 2. Meaning of ECD Type `coasted`/`interpolated`/`observed`: unknown. Currently kept in `other_types` and not modeled.
 3. Move `data-raw/deployments` to GCS; write a getting-started vignette (key setup, download workflow).
 4. Optional: migrate httr → httr2; add a pkgdown site; readers for Argos/RawArgos/Corrupt (QA).

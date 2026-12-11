@@ -66,7 +66,7 @@ combine_argos_sources <- function(wc, kineis, tolerance = 1) {
   wc$ptt <- as.character(wc$ptt)
   wc$source <- rep("wc_portal", nrow(wc))
 
-  k <- collapse_kineis(kineis)
+  k <- collapse_kineis(kineis, tolerance)
   k$raw_data <- tolower(k$raw_data)
 
   matched_k <- logical(nrow(k))
@@ -96,9 +96,25 @@ combine_argos_sources <- function(wc, kineis, tolerance = 1) {
   dplyr::arrange(out, .data$ptt, .data$msg_date)
 }
 
-collapse_kineis <- function(k) {
-  k <- k[order(is.na(k$loc_date)), ]
-  k[!duplicated(paste(k$ptt, k$msg_date, k$raw_data)), ]
+collapse_kineis <- function(k, tolerance = 1) {
+  if (nrow(k) == 0) {
+    return(k)
+  }
+  # Group receptions of one transmission (same PTT and payload, times within
+  # `tolerance` s, e.g. received by several satellites); keep a located row
+  k <- k[order(k$ptt, k$raw_data, k$msg_date), ]
+  t <- as.numeric(k$msg_date)
+  same <- c(
+    FALSE,
+    k$ptt[-1] == k$ptt[-nrow(k)] &
+      k$raw_data[-1] == k$raw_data[-nrow(k)] &
+      diff(t) <= tolerance
+  )
+  same[is.na(same)] <- FALSE
+  grp <- cumsum(!same)
+  o <- order(grp, is.na(k$loc_date), k$msg_date)
+  k <- k[o, ]
+  k[!duplicated(grp[o]), ]
 }
 
 kineis_template_allmsg <- function() {

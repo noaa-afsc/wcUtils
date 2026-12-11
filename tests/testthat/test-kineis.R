@@ -403,3 +403,65 @@ test_that("live: device list and a short bulk pull", {
   x <- kineis_messages(ptt = d$ptt[1], from = Sys.time() - 86400)
   expect_equal(names(x), names(kineis_template()))
 })
+
+# ---- real API response (264702, 2026-12-07 22:44-22:57 UTC) -----------------
+
+real_api <- function() {
+  jsonlite::fromJSON(
+    fixture_json("kineis-264702-bulk.json"),
+    simplifyVector = FALSE,
+    bigint_as_char = TRUE
+  )$contents
+}
+
+test_that("real API sensors string is converted to portal format", {
+  x <- tidy_kineis_messages(real_api())
+  expect_equal(nrow(x), 19)
+  expect_false(anyNA(x$sensors))
+  expect_equal(x$sensors, raw_to_sensor_string(x$raw_data))
+  expect_equal(
+    kineis_sensor_string('"SENSOR #1": "31","SENSOR #2": "100"'),
+    "SENSOR #1=31,SENSOR #2=100"
+  )
+  expect_equal(kineis_sensor_string(""), NA_character_)
+})
+
+test_that("real API: ms times, ids, and Doppler fields parse", {
+  x <- tidy_kineis_messages(real_api())
+  expect_true(any(as.numeric(x$msg_date) %% 1 > 0))
+  expect_true(all(nchar(x$device_msg_uid) >= 18))
+  expect_true(all(x$loc_quality %in% c("0", "1", "2", "3", "A", "B", "Z")))
+  expect_true(all(c("KIN3A", "MC") %in% x$sat))
+})
+
+test_that("receptions by several satellites are written once", {
+  x <- tidy_kineis_messages(real_api())
+  out <- withr::local_tempfile(fileext = ".csv")
+  kineis_write_wc_upload(x, out)
+  back <- read_kineis_csv(out)
+  secs <- format(x$msg_date, "%Y-%m-%d %H:%M:%S", tz = "UTC")
+  expect_equal(nrow(back), nrow(dplyr::distinct(
+    tibble::tibble(secs, x$raw_data, x$loc_date)
+  )))
+  expect_false(anyDuplicated(readLines(out)) > 0)
+})
+
+test_that("real API rows match the portal export messages", {
+  x <- tidy_kineis_messages(real_api())
+  k <- read_kineis_csv(test_path("fixtures", "kineis-264702-export.csv"))
+  sec <- function(d) format(d, "%Y-%m-%d %H:%M:%S", tz = "UTC")
+  win <- k$msg_date >= min(x$msg_date) - 1 & k$msg_date <= max(x$msg_date)
+  key_k <- unique(paste(sec(k$msg_date[win]), k$raw_data[win]))
+  key_x <- unique(paste(sec(x$msg_date), x$raw_data))
+  expect_true(all(key_k %in% key_x))
+})
+
+test_that("combine collapses multi-satellite receptions within tolerance", {
+  x <- tidy_kineis_messages(real_api())
+  cb <- suppressMessages(combine_argos_sources(NULL, x))
+  n_tx <- nrow(dplyr::distinct(
+    tibble::tibble(p = x$raw_data, s = round(as.numeric(x$msg_date)))
+  ))
+  expect_equal(nrow(cb), n_tx)
+  expect_false(anyNA(cb$sensor_number_01))
+})

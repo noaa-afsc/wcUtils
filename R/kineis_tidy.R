@@ -71,6 +71,20 @@ kineis_sensor_string <- function(s) {
     return(NA_character_)
   }
   if (is.character(s) && length(s) == 1 && is.null(names(s))) {
+    if (!nzchar(s)) {
+      return(NA_character_)
+    }
+    # The API returns JSON object members without braces:
+    # "SENSOR #1": "31","SENSOR #2": "100"
+    if (startsWith(trimws(s), "\"")) {
+      parsed <- tryCatch(
+        jsonlite::fromJSON(paste0("{", s, "}")),
+        error = function(e) NULL
+      )
+      if (!is.null(parsed)) {
+        return(kineis_sensor_string(parsed))
+      }
+    }
     return(s)
   }
   s <- unlist(s)
@@ -282,6 +296,10 @@ kineis_write_wc_upload <- function(x, path, newest_first = TRUE) {
     `Doppler Class` = x$loc_quality,
     `Doppler Nb. Msg` = as.character(x$nb_msg)
   )
+  # The API returns one record per satellite reception (ms apart); these
+  # become identical lines once times are written to the second, and the
+  # Kineis portal export lists them once.
+  out <- out[!duplicated(out), ]
   # The Kineis portal export has a UTF-8 BOM, minimal quoting, CRLF endings
   con <- file(path, open = "wb")
   on.exit(close(con), add = TRUE)
