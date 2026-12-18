@@ -61,6 +61,7 @@ corresponding file exists in the archive:\tabular{lll}{
    \code{haulout} \tab \verb{*-HaulOut.csv} \tab \code{\link[=read_haulout]{read_haulout()}} \cr
    \code{histos} \tab \verb{*-Histos.csv} \tab \code{\link[=read_histos]{read_histos()}} \cr
    \code{messages} \tab \verb{*-All.csv} \tab \code{\link[=read_allmsg]{read_allmsg()}} \cr
+   \code{rawargos} \tab \verb{*-RawArgos.csv} (with \verb{*-Corrupt.csv}) \tab \code{\link[=read_rawargos]{read_rawargos()}} \cr
    \code{status} \tab \verb{*-Status.csv} \tab \code{\link[=read_status]{read_status()}} \cr
    \code{minmaxdepth} \tab \verb{*-MinMaxDepth.csv} \tab \code{\link[=read_minmaxdepth]{read_minmaxdepth()}} \cr
    \code{series_range} \tab \verb{*-SeriesRange.csv} \tab \code{\link[=read_series_range]{read_series_range()}} \cr

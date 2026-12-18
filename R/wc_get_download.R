@@ -21,6 +21,7 @@
 #' | `haulout` | `*-HaulOut.csv` | [read_haulout()] |
 #' | `histos` | `*-Histos.csv` | [read_histos()] |
 #' | `messages` | `*-All.csv` | [read_allmsg()] |
+#' | `rawargos` | `*-RawArgos.csv` (with `*-Corrupt.csv`) | [read_rawargos()] |
 #' | `status` | `*-Status.csv` | [read_status()] |
 #' | `minmaxdepth` | `*-MinMaxDepth.csv` | [read_minmaxdepth()] |
 #' | `series_range` | `*-SeriesRange.csv` | [read_series_range()] |
@@ -103,6 +104,8 @@ classify_wc_file <- function(files) {
     haulout = pick(suffix("HaulOut")),
     histos = pick(suffix("Histos")),
     messages = pick(suffix("All")),
+    rawargos = pick(suffix("RawArgos")),
+    corrupt = pick(suffix("Corrupt")),
     status = pick(suffix("Status")),
     minmaxdepth = pick(suffix("MinMaxDepth")),
     series_range = pick(suffix("SeriesRange")),
@@ -121,6 +124,10 @@ parse_deployment_dir <- function(path, tidy = TRUE) {
   out <- list()
   for (nm in intersect(names(files), names(readers))) {
     out[[nm]] <- readers[[nm]](files[[nm]])
+  }
+  # RawArgos is read together with Corrupt, which flags the failed copies
+  if (!is.null(files$rawargos)) {
+    out$rawargos <- read_rawargos(files$rawargos, files$corrupt)
   }
 
   tidiers <- list(

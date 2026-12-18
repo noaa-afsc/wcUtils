@@ -1,5 +1,15 @@
 # wcUtils (development version)
 
+## Argos message receptions
+
+* New `read_rawargos()` reads `*-RawArgos.csv`, the complete record of Argos
+  message copies received (including copies that failed decoding). Each row
+  carries `dups` (extra identical copies folded into the row) and
+  `copies = 1 + dups`; the sum is checked against the file's own message
+  total. A hex `payload` is derived from the sensor bytes. Given the matching
+  `*-Corrupt.csv`, copies that failed a check are flagged `corrupt`.
+* `wc_get_download()` returns this as a new `rawargos` element.
+
 ## Kineis/CLS Telemetry API
 
 * New `kineis_auth()` / `kineis_auth_clear()`: authenticate with the Kineis
